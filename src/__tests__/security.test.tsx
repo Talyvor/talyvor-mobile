@@ -1,8 +1,10 @@
 /// <reference types="node" />
 import { execFileSync, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import * as tls from 'node:tls'
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library'
 import * as ScreenCapture from 'expo-screen-capture'
 
@@ -192,12 +194,87 @@ describe('the bundle', () => {
   })
 })
 
+// B58.12 — the pins app.json gives, primary then backup.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- a plain Node script: node scripts/check-pins.js ios
+const pins = (require(join(root, 'scripts/check-pins.js')) as { wanted: () => string[] }).wanted()
+function introspect() {
+  return JSON.parse(execFileSync('npx', ['expo', 'config', '--type', 'introspect', '--json'], { cwd: root, encoding: 'utf8' }))._internal.modResults
+}
+
 describe('TLS only', () => {
   test('the native projects allow no cleartext traffic', () => {
-    const exp = JSON.parse(execFileSync('npx', ['expo', 'config', '--type', 'introspect', '--json'], { cwd: root, encoding: 'utf8' }))
-    const { android, ios } = exp._internal.modResults
+    const { android, ios } = introspect()
     expect(android.manifest.manifest.application[0].$['android:usesCleartextTraffic']).toBe('false')
-    expect(ios.infoPlist.NSAppTransportSecurity).toEqual({ NSAllowsArbitraryLoads: false })
+    const { NSPinnedDomains: _, ...ats } = ios.infoPlist.NSAppTransportSecurity
+    expect(ats).toEqual({ NSAllowsArbitraryLoads: false })
+  })
+
+  // B58.12 — both pins in what prebuild writes; scripts/check-pins.js checks the generated files themselves in CI's build.
+  test('the native projects pin the BFF with a primary and a backup pin', () => {
+    const app = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'))
+    const opts = app.expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === './plugins/with-certificate-pins')?.[1]
+    expect(opts?.primary.length).toBeGreaterThan(0)
+    expect(opts?.backup.length).toBeGreaterThan(0)
+    const { android, ios } = introspect()
+    expect(ios.infoPlist.NSAppTransportSecurity.NSPinnedDomains).toEqual({
+      'app.talyvor.com': { NSIncludesSubdomains: false, NSPinnedCAIdentities: pins.map((p) => ({ 'SPKI-SHA256-BASE64': p })) },
+    })
+    expect(android.manifest.manifest.application[0].$['android:networkSecurityConfig']).toBe('@xml/network_security_config')
+  })
+
+  // B58.12 — a server presenting a certificate the phone trusts but whose chain carries none of the pinned keys, as a
+  // company proxy's would: the handshake fails and the server reads nothing. Unpinned (main before B58.12), it connected.
+  test('a connection presenting another certificate is refused and sends nothing', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pin-'))
+    execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes', '-days', '1',
+      '-subj', '/CN=app.talyvor.com', '-addext', 'subjectAltName=DNS:app.talyvor.com',
+      '-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')], { stdio: 'ignore' })
+    const cert = readFileSync(join(dir, 'cert.pem'))
+    jest.useRealTimers()
+    let received = 0
+    let done: () => void = () => {}
+    const serverDone = new Promise<void>((r) => (done = r))
+    const server = tls.createServer({ key: readFileSync(join(dir, 'key.pem')), cert }, (s) => {
+      s.on('data', (d) => (received += d.length))
+      s.on('end', done)
+    })
+    server.on('tlsClientError', done)
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+    const ats = introspect().ios.infoPlist.NSAppTransportSecurity
+    const pinned: string[] = ats.NSPinnedDomains?.['app.talyvor.com']?.NSPinnedCAIdentities.map((i: Record<string, string>) => i['SPKI-SHA256-BASE64']) ?? []
+    const outcome = await new Promise<string>((resolve) => {
+      const sock = tls.connect({
+        host: '127.0.0.1',
+        port: (server.address() as { port: number }).port,
+        servername: 'app.talyvor.com',
+        ca: cert,
+        checkServerIdentity: (host, peer) => {
+          const identity = tls.checkServerIdentity(host, peer)
+          if (identity || !pinned.length) return identity
+          const chain: { pubkey?: Buffer }[] = []
+          for (let c = peer as tls.DetailedPeerCertificate | undefined; c && !chain.includes(c); c = c.issuerCertificate) chain.push(c)
+          const ok = chain.some((c) => c.pubkey && pinned.includes(createHash('sha256').update(c.pubkey).digest('base64')))
+          return ok ? undefined : new Error('pin')
+        },
+      })
+      sock.on('secureConnect', () => sock.end('GET /api/session HTTP/1.1\r\nHost: app.talyvor.com\r\n\r\n', () => resolve('connected')))
+      sock.on('error', () => resolve('refused'))
+    })
+    await serverDone
+    server.close()
+    expect(outcome).toBe('refused')
+    expect(received).toBe(0)
+  })
+
+  // A refused pin ends the request before it is sent; the screen says the one sentence it says for any lost connection,
+  // which is true either way (a connection lost after the request left may have reached the BFF, so not "nothing sent").
+  test('a refused connection says so in one sentence', async () => {
+    const { createBffClient, refusalText } = jest.requireActual<typeof import('@talyvor/bff-client')>('@talyvor/bff-client')
+    const client = createBffClient('https://app.talyvor.com', () => null, (async () => {
+      throw new TypeError('Network request failed')
+    }) as typeof fetch)
+    const err = await client.phoneSignIn('check-1', '123456').catch((e: unknown) => e)
+    expect(refusalText(err)).toBe('Nothing changed. You can try again.')
   })
 
   test('a release build refuses an http:// BFF', () => {

@@ -38,6 +38,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx expo prebuild --platform ${{ matrix.platform }} --no-install
+      # B58.12 — the generated project pins the BFF with app.json's primary and backup pins.
+      - run: node scripts/check-pins.js ${{ matrix.platform }}
       - if: matrix.platform == 'ios'
         run: node scripts/check-privacy-manifest.js ios
       - run: npx expo export --platform ${{ matrix.platform }}
