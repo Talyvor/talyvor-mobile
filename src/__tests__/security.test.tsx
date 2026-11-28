@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { execFileSync, spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { createHash, X509Certificate } from 'node:crypto'
 import { mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -194,9 +194,21 @@ describe('the bundle', () => {
   })
 })
 
-// B58.12 — the pins app.json gives, primary then backup.
+// B58.12 — the pins app.json gives, and the plugin and scripts that write and check them.
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- a plain Node script: node scripts/check-pins.js ios
-const pins = (require(join(root, 'scripts/check-pins.js')) as { wanted: () => string[] }).wanted()
+const pinOpts = (require(join(root, 'scripts/check-pins.js')) as { options: () => { primary: string[]; backup: string[] } }).options()
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- a config plugin, plain Node
+const pinsPlugin = require(join(root, 'plugins/with-certificate-pins.js')) as {
+  pinsOf: (o: unknown) => { ios: string[]; android: string[] }
+  pinExpiration: (now?: Date) => string
+  releaseConfig: (host: string, pins: string[], expiration?: string) => string
+}
+type X509 = import('node:crypto').X509Certificate
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- a plain Node script: node scripts/check-live-pins.js
+const live = require(join(root, 'scripts/check-live-pins.js')) as {
+  spki: (c: X509) => string
+  checkChain: (leaf: X509, served: X509[], stores: Record<string, X509[]>, primary: string[]) => { store: string; chain: string[] | null; pin: string | null }[]
+}
 function introspect() {
   return JSON.parse(execFileSync('npx', ['expo', 'config', '--type', 'introspect', '--json'], { cwd: root, encoding: 'utf8' }))._internal.modResults
 }
@@ -217,9 +229,61 @@ describe('TLS only', () => {
     expect(opts?.backup.length).toBeGreaterThan(0)
     const { android, ios } = introspect()
     expect(ios.infoPlist.NSAppTransportSecurity.NSPinnedDomains).toEqual({
-      'app.talyvor.com': { NSIncludesSubdomains: false, NSPinnedCAIdentities: pins.map((p) => ({ 'SPKI-SHA256-BASE64': p })) },
+      'app.talyvor.com': { NSIncludesSubdomains: false, NSPinnedCAIdentities: pinOpts.primary.map((p) => ({ 'SPKI-SHA256-BASE64': p })) },
     })
     expect(android.manifest.manifest.application[0].$['android:networkSecurityConfig']).toBe('@xml/network_security_config')
+  })
+
+  // Review (1): the primary pins are exactly the keys of the four roots letsencrypt.org/certificates lists, hashed here
+  // from the certificates downloaded from it into plugins/certificate-pins.
+  test("the primary pins are Let's Encrypt's root keys", () => {
+    const dir = join(root, 'plugins/certificate-pins')
+    const roots = Object.fromEntries(readdirSync(dir).map((f) => {
+      const cert = new X509Certificate(readFileSync(join(dir, f)))
+      return [cert.subject.match(/CN=(.+)/)?.[1], live.spki(cert)]
+    }))
+    expect(Object.keys(roots).sort()).toEqual(['ISRG Root X1', 'ISRG Root X2', 'Root YE', 'Root YR'])
+    expect([...pinOpts.primary].sort()).toEqual(Object.values(roots).sort())
+  })
+
+  // Review (4): the backup is a server key, which NSPinnedCAIdentities never matches, so iOS carries the roots only and
+  // Android, where a pin matches the server's own key, carries the backup too.
+  test('the backup pin is on Android only', () => {
+    const { ios, android } = pinsPlugin.pinsOf(pinOpts)
+    expect(ios).toEqual(pinOpts.primary)
+    expect(android).toEqual([...pinOpts.primary, ...pinOpts.backup])
+    expect(pinsPlugin.releaseConfig('app.talyvor.com', android)).toContain(`<pin digest="SHA-256">${pinOpts.backup[0]}</pin>`)
+  })
+
+  // Review (3): Android stops enforcing the pins a year after the build, so a pin mistake falls back to normal checks.
+  test("Android's pin-set expires a year after the build", () => {
+    expect(pinsPlugin.pinExpiration(new Date('2026-11-28T18:00:00Z'))).toBe('2027-11-28')
+    const year = pinsPlugin.pinExpiration()
+    expect(Date.parse(year) - Date.now()).toBeGreaterThan(360 * 86_400_000)
+    expect(pinsPlugin.releaseConfig('app.talyvor.com', pinOpts.primary)).toContain(`<pin-set expiration="${year}">`)
+  })
+
+  // Review (2): scripts/check-live-pins.js builds the served chain to a root the way a phone does and needs a pinned key
+  // in it. Here on a local chain: through a pinned root it passes, through another root it fails.
+  test('the live chain check finds a pinned key only in a chain through a pinned root', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'chain-'))
+    const ssl = (...a: string[]) => execFileSync('openssl', a, { cwd: dir, stdio: 'ignore' })
+    const key = (n: string) => ssl('ecparam', '-name', 'prime256v1', '-genkey', '-noout', '-out', `${n}.key`)
+    for (const n of ['root', 'other', 'int', 'leaf']) key(n)
+    for (const n of ['root', 'other']) ssl('req', '-x509', '-key', `${n}.key`, '-subj', `/CN=${n}`, '-days', '1', '-out', `${n}.pem`)
+    writeFileSync(join(dir, 'ca.ext'), 'basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\n')
+    ssl('req', '-new', '-key', 'int.key', '-subj', '/CN=int', '-out', 'int.csr')
+    ssl('x509', '-req', '-in', 'int.csr', '-CA', 'root.pem', '-CAkey', 'root.key', '-CAcreateserial', '-days', '1', '-extfile', 'ca.ext', '-out', 'int.pem')
+    ssl('req', '-new', '-key', 'leaf.key', '-subj', '/CN=app.talyvor.com', '-out', 'leaf.csr')
+    ssl('x509', '-req', '-in', 'leaf.csr', '-CA', 'int.pem', '-CAkey', 'int.key', '-CAcreateserial', '-days', '1', '-out', 'leaf.pem')
+    const cert = (n: string) => new X509Certificate(readFileSync(join(dir, `${n}.pem`)))
+    const [root_, other, int, leaf] = ['root', 'other', 'int', 'leaf'].map(cert)
+    const stores = { root: [root_], other: [other] }
+    expect(live.checkChain(leaf, [int], stores, [live.spki(root_)])).toEqual([
+      { store: 'root', chain: ['app.talyvor.com', 'int', 'root'], pin: `root ${live.spki(root_)}` },
+      { store: 'other', chain: null, pin: null },
+    ])
+    expect(live.checkChain(leaf, [int], stores, [live.spki(other)])[0].pin).toBeNull()
   })
 
   // B58.12 — a server presenting a certificate the phone trusts but whose chain carries none of the pinned keys, as a
