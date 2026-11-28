@@ -117,6 +117,18 @@
       "./plugins/with-android-widget-links",
       "./plugins/with-app-shortcuts",
       "./plugins/with-tls-only",
+      [
+        "./plugins/with-certificate-pins",
+        {
+          "primary": [
+            "sCkq5UWXjg+7mKu9lMhhYF5bGLsy7VI/UNW3tccdR7w=",
+            "fk6IOKit1ild5647BH06ujSIq5XbCgqlbYl6ANhhi88=",
+            "diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=",
+            "C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M="
+          ],
+          "backup": ["DGOC2yqn/0WHoATkE+Wra06hQl5hmkztznjtT4+6lbA="]
+        }
+      ],
       "./plugins/with-gradle-network-retries",
       "./plugins/with-widget-symbol",
       [
