@@ -491,7 +491,7 @@ function endedWords(a: AgentApproval) {
 
 /** B57.208 — why a payment it approved was stopped, as Pocket's note: the sentence on tangerine with the shield's mark,
  * inside the request's card. B57.214: the clock's, for an approval waiting for its second approver. */
-function TangerineNote({ text, icon = 'shield', testID = 'stopped-note' }: { text: string; icon?: IconName; testID?: string }) {
+export function TangerineNote({ text, icon = 'shield', testID = 'stopped-note' }: { text: string; icon?: IconName; testID?: string }) {
   const { c } = useTheme()
   return (
     <View testID={testID} style={{ flexDirection: 'row', gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: c.tangerine50 }}>

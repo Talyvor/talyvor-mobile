@@ -5,7 +5,8 @@ import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-rout
 // words. Approve asks Lens B50.67's challenge for exactly this request, signs it with this phone's key and sends only
 // {"assertion"}; the mocked Lens then posts one fund entry whose ref is the request's key, as Lens's b2873 and b5067
 // real-Postgres tests prove it does. Without this phone's key nothing is sent unsigned (B50.10). Decline sends no body
-// and posts nothing.
+// and posts nothing. B57.245: drawn as the phone's approval sheet draws a request (p-approvals+sheet): Approve with Face ID,
+// the approval sheet's no-key state, and a decided one's chip.
 
 jest.setTimeout(60_000)
 
@@ -123,7 +124,7 @@ test('the link opens the request; Approve, pressed twice, signs its challenge on
   expect(sheet.getByLabelText(/^Asked: 29 Nov at \d\d:\d\d$/)).toBeTruthy()
   expect(sheet.getByText('This approves this amount only, once.')).toBeTruthy()
 
-  const approve = sheet.getByRole('button', { name: 'Approve' })
+  const approve = sheet.getByRole('button', { name: 'Approve with Face ID' })
   await act(async () => {
     void fireEvent.press(approve)
     void fireEvent.press(approve)
@@ -143,17 +144,20 @@ test('Decline sends no body and posts nothing', async () => {
   const sheet = await open()
   await fireEvent.press(sheet.getByRole('button', { name: 'Decline' }))
   expect(await sheet.findByText(/^Declined by you on 29 Nov at \d\d:\d\d\. Nothing moved\.$/)).toBeTruthy()
+  // B57.245: a decided one carries how it ended as the approval landing's chip.
+  expect(sheet.getByText('Declined')).toBeTruthy()
   expect(decisions()).toEqual([{ call: 'POST /api/fund-requests/afr_1/decline', body: undefined }])
   expect(mockSigned).toEqual([])
   expect(postings).toEqual([])
 })
 
-test('without this phone’s key, Approve sends nothing unsigned and says how to turn it on', async () => {
+test('without this phone’s key, the sheet offers no Approve and says how to turn it on, as the approval sheet does', async () => {
   mockBff()
   mockStore.delete('talyvor.device-key')
   const sheet = await open()
-  await fireEvent.press(sheet.getByRole('button', { name: 'Approve' }))
-  expect(await sheet.findByText('Approving takes Face ID on this phone. Turn it on in Approvals, then try again. Nothing moved.')).toBeTruthy()
+  expect(await sheet.findByText('Turn on Approve with Face ID on this phone first.')).toBeTruthy()
+  expect(sheet.getByRole('button', { name: 'Approvals on this phone' })).toBeTruthy()
+  expect(sheet.queryByRole('button', { name: /^Approve/ })).toBeNull()
   expect(decisions()).toEqual([])
   expect(postings).toEqual([])
 })
@@ -161,7 +165,7 @@ test('without this phone’s key, Approve sends nothing unsigned and says how to
 test('a challenge for another amount is never signed', async () => {
   mockBff({ challengeFor: { ...asked, amount_ulxc: 9_000_000_000 } })
   const sheet = await open()
-  await fireEvent.press(sheet.getByRole('button', { name: 'Approve' }))
+  await fireEvent.press(sheet.getByRole('button', { name: 'Approve with Face ID' }))
   expect(await sheet.findByText('What you were asked to sign is not what was shown, so nothing was signed. Nothing moved.')).toBeTruthy()
   await waitFor(() => expect(decisions()).toEqual([{ call: 'POST /api/fund-requests/afr_1/challenge', body: undefined }]))
   expect(mockSigned).toEqual([])
