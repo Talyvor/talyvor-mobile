@@ -694,6 +694,28 @@ export interface DeviceAssertion {
   signature: string
 }
 
+/** B28.475 — Lens economy.AgentFundRequest (B28.73): a key or an assistant asked to fund an agent from the company's
+ * account; nothing moves until a person signed in approves it, and then once, its posting's ref the request's key. */
+export interface AgentFundRequest {
+  id: string
+  agent_id: string
+  amount_ulxc: number
+  status: 'pending' | 'approved' | 'declined'
+  /** who filed it, in Lens's words: "workspace_key:key:<key id>", "jwt:user:<user>" (":role:<role>" for a role) */
+  requested_by: string
+  created_at: string
+  decided_at?: string
+  decided_by?: string
+  approval_url: string
+}
+
+/** B28.475 — the challenge approving a fund request is signed over (Lens B50.67), with the request as it is signed for. */
+export interface FundRequestChallenge {
+  challenge: string
+  allow_credentials: string[] | null
+  fund_request: AgentFundRequest
+}
+
 /** Lens economy.PaymentRequest (B40.3): payments prepared for the owner, each with its decision and the rule that made it. */
 export interface PaymentRequest {
   id: string
@@ -1632,6 +1654,16 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     /** Revokes one device key: Lens refuses its signatures from then on, and never revokes the workspace's last key or
      * one that owns an agent's account (409, B55.15). */
     revokeDevice: (id: string) => call<DeviceKey>('POST', `/api/money/devices/${e(id)}/revoke`),
+    /** B28.475 — a fund request opened from its link, /agents/<agent id>?fund_request=<id>, as it stands (BFF B28.471). */
+    fundRequest: (id: string) => call<AgentFundRequest>('GET', `/api/fund-requests/${e(id)}`),
+    /** The challenge approving it is signed over, naming exactly this request (Lens B50.67, BFF B28.478). */
+    fundRequestChallenge: (id: string) => call<FundRequestChallenge>('POST', `/api/fund-requests/${e(id)}/challenge`),
+    /** Funds the agent once: the amount and the agent are the request's, so only the signature is sent. */
+    approveFundRequest: (id: string, assertion: DeviceAssertion) => call<AgentFundRequest>('POST', `/api/fund-requests/${e(id)}/approve`, { assertion }),
+    /** Nothing moves; no body. */
+    declineFundRequest: (id: string) => call<AgentFundRequest>('POST', `/api/fund-requests/${e(id)}/decline`),
+    /** The workspace's API keys by name, so a request a key filed names it. */
+    workspaceKeys: () => call<{ id: string; name: string }[] | null>('GET', '/api/keys'),
     /** B59.39 — every passkey and phone key that approves for the workspace, by name (Lens B55.15); the owner or an
      * admin alone may read them. */
     approvalKeys: async () => (await call<{ keys: ApprovalKey[] | null }>('GET', '/api/agents/keys')).keys ?? [],

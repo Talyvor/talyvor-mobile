@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 
 import { AgentView } from '@/components/agent'
 import { faceOf } from '@/components/face'
+import { FundRequestSheet } from '@/components/fund-request'
 import { usePageArrival } from '@/components/picture-flight'
 import { Back, Body, LoadState, Screen, useLoad } from '@/components/ui'
 import { phoneKey } from '@/keys'
@@ -16,7 +17,8 @@ import { pinnedAgents } from '@/widget-sync'
 export default function AgentScreen() {
   // B57.77: the home-screen widget's Resume and Fund land here with the sheet they open.
   // B48.45: an agent's top-up link, /agents/<id>?top_up=<move>, lands here with the top-up it asked for.
-  const { id, open, top_up: topUp } = useLocalSearchParams<{ id: string; open?: string; top_up?: string }>()
+  // B28.475: a fund request's approval link, /agents/<id>?fund_request=<request>, lands here with its sheet open.
+  const { id, open, top_up: topUp, fund_request: fundRequest } = useLocalSearchParams<{ id: string; open?: string; top_up?: string; fund_request?: string }>()
   const { client } = useSession()
   // B61.79 — the face pressed in the list grows into this page's face once the page has slid in.
   usePageArrival(id)
@@ -59,6 +61,9 @@ export default function AgentScreen() {
           topUp={topUp || undefined}
           onTopUpClosed={() => router.setParams({ top_up: undefined })}
         /> : null}
+      {fundRequest && data && data !== 'gone' ? (
+        <FundRequestSheet key={fundRequest} id={fundRequest} agent={data.summary.agent} onDecided={reload} onClose={() => router.setParams({ fund_request: undefined })} />
+      ) : null}
     </Screen>
   )
 }
