@@ -1,6 +1,7 @@
 import { BffError, formatLXC, type AgentFundRequest } from '@talyvor/bff-client'
+import { router } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
-import { View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { useAccount } from '../account'
 import { moneyMoved } from '../effects'
@@ -8,12 +9,14 @@ import { biometricName, keyGone, keyGoneText, phoneKey, signWithThisPhone } from
 import { haptic } from '../motion'
 import { useSession } from '../session'
 import { play } from '../sound'
-import { fonts } from '../theme'
-import { Facts } from './approval-card'
+import { fonts, useTheme } from '../theme'
+import { Facts, TangerineNote } from './approval-card'
 import { Face } from './face'
+import { Icon } from './icon'
 import { Money } from './money'
+import { AGENT_CREDIT, MoneyLabel } from './money-label'
 import { BottomSheet } from './pay-sheet'
-import { Body, Button, Headline, useLoad } from './ui'
+import { Body, Button, Chip, Headline, useLoad } from './ui'
 
 // B28.475 — the phone's twin of the web's B28.471 (talyvor-suite FundRequestSheet.tsx), with its words: the approval link
 // the owner's SDK and the owner_fund_agent tool answer (Lens B28.73), https://app.talyvor.com/agents/<agent id>?fund_request=<id>,
@@ -21,6 +24,9 @@ import { Body, Button, Headline, useLoad } from './ui'
 // money, so on a phone it is made only signed (B50.10): Face ID or a fingerprint over the challenge Lens B50.67 writes
 // for exactly this request, and only once that challenge names the amount and the agent the sheet shows. Declining moves
 // nothing and sends no body. One press decides once; a decided one says how it was decided.
+// B57.245 — drawn as the phone's approval sheet draws a request (Pocket p-approvals+sheet): the agent's face and what is
+// asked with its Live or Sandbox label, the amount, the facts, the line with its tick, Approve with Face ID; without this
+// phone's key, the approval sheet's way to turn it on in place of Approve. A decided one carries its chip.
 
 /** "29 Nov at 09:17", on this phone's clock. */
 function whenText(iso: string): string {
@@ -62,16 +68,19 @@ class NotSigned extends Error {}
 /** The fund request `id` asks for, over the agent's screen, until `onClose`. */
 export function FundRequestSheet({ id, agent, onClose, onDecided }: { id: string; agent: { id: string; name: string; colour?: string; face?: string; picture?: string }; onClose: () => void; onDecided: () => void }) {
   const { client, peg } = useSession()
+  const { c } = useTheme()
   const { shows } = useAccount(client)
   const load = useCallback(async () => {
-    const [request, me, keys, book] = await Promise.all([
+    const [request, me, keys, book, key] = await Promise.all([
       client.fundRequest(id),
       // Who asked is said in words; unread, the words that need none are said.
       client.authMe().catch(() => null),
       client.workspaceKeys().catch(() => null),
       client.book().catch(() => null),
+      // Whether this phone signs for this workspace: without it Approve is not offered, as on the approval sheet.
+      phoneKey(client).catch(() => null),
     ])
-    return { request, me: me?.user?.sub ?? '', keys: keys ?? [], holds: book?.unallocated_ulxc }
+    return { request, me: me?.user?.sub ?? '', keys: keys ?? [], holds: book?.unallocated_ulxc, signs: !!key?.here }
   }, [client, id])
   const { data, error } = useLoad(load)
   const [done, setDone] = useState<AgentFundRequest | null>(null)
@@ -157,8 +166,11 @@ export function FundRequestSheet({ id, agent, onClose, onDecided }: { id: string
           <Face agent={r.agent_id === agent.id ? agent : { id: r.agent_id, name }} waiting={pending} size={40} />
           <View style={{ flex: 1 }}>
             <Body style={{ fontFamily: fonts.uiBold }}>{`Add money to ${name}`}</Body>
-            <Body muted>{holds === undefined ? `From ${ours}` : `From ${ours}. It holds ${formatLXC(holds, peg)}.`}</Body>
+            <Text style={{ fontFamily: fonts.ui, fontSize: 13, lineHeight: 18, color: c.ink3 }}>
+              {holds === undefined ? `From ${ours}` : `From ${ours}. It holds ${formatLXC(holds, peg)}.`}
+            </Text>
           </View>
+          {pending ? <MoneyLabel capability={AGENT_CREDIT} /> : <Chip>{r.status === 'approved' ? 'Approved' : 'Declined'}</Chip>}
         </View>
         <Money micros={r.amount_ulxc} peg={peg} size={54} />
         <Facts
@@ -170,12 +182,31 @@ export function FundRequestSheet({ id, agent, onClose, onDecided }: { id: string
         />
         {pending ? (
           <>
-            <Body muted>This approves this amount only, once.</Body>
             {holds !== undefined && r.amount_ulxc > holds && !said ? (
-              <Body>That is more than it holds, so approving it would be refused. Add money to the account first.</Body>
+              <TangerineNote testID="fund-request-over" text="That is more than it holds, so approving it would be refused. Add money to the account first." />
             ) : null}
-            {said ? <Body>{said}</Body> : null}
-            <Button primary label="Approve" hint="Approving…" disabled={busy} onPress={() => void decide('approve')} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Icon name="check" size={16} color={c.ink2} />
+              <Body muted style={{ flex: 1, fontSize: 13, lineHeight: 18 }}>
+                This approves this amount only, once.
+              </Body>
+            </View>
+            {said ? <Body style={{ color: c.critical }}>{said}</Body> : null}
+            {data?.signs ? (
+              <Button primary icon={biometricName === 'Face ID' ? 'faceid' : 'key'} label={`Approve with ${biometricName}`} hint="Approving…" disabled={busy} onPress={() => void decide('approve')} />
+            ) : (
+              <>
+                <Body muted>{`Turn on Approve with ${biometricName} on this phone first.`}</Body>
+                <Button
+                  primary
+                  label="Approvals on this phone"
+                  onPress={() => {
+                    onClose()
+                    router.push('/approvals')
+                  }}
+                />
+              </>
+            )}
             <Button variant="secondary" label="Decline" haptic={false} hint="Declining…" disabled={busy} onPress={() => void decide('decline')} />
           </>
         ) : (

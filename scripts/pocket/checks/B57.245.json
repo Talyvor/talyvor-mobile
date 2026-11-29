@@ -1,0 +1,59 @@
+[
+  {
+    "route": "/agents/agt_research?fund_request=afr_1",
+    "screen": "p-home+psheet-A",
+    "words": "report",
+    "why": "the fund request sheet's words are the web's B28.471, drawn in the approval sheet's frame (psheet-A); the agent's own words are its B57 item's",
+    "phoneKey": true,
+    "answers": {
+      "/api/fund-requests/afr_1": {
+        "id": "afr_1",
+        "agent_id": "agt_research",
+        "amount_ulxc": 1000000000,
+        "status": "pending",
+        "requested_by": "connect:user:usr_sample",
+        "created_at": "2026-10-22T09:17:00Z",
+        "approval_url": "https://app.talyvor.com/agents/agt_research?fund_request=afr_1"
+      }
+    }
+  },
+  {
+    "route": "/agents/agt_research?fund_request=afr_1",
+    "screen": "p-home+psheet-A",
+    "words": "report",
+    "why": "the fund request sheet's words are the web's B28.471, drawn in the approval sheet's frame (psheet-A); the agent's own words are its B57 item's",
+    "answers": {
+      "/api/fund-requests/afr_1": {
+        "id": "afr_1",
+        "agent_id": "agt_research",
+        "amount_ulxc": 1000000000,
+        "status": "pending",
+        "requested_by": "connect:user:usr_sample",
+        "created_at": "2026-10-22T09:17:00Z",
+        "approval_url": "https://app.talyvor.com/agents/agt_research?fund_request=afr_1"
+      }
+    },
+    "name": "nokey"
+  },
+  {
+    "route": "/agents/agt_research?fund_request=afr_1",
+    "screen": "p-home+psheet-A",
+    "name": "approved",
+    "words": "report",
+    "why": "the fund request sheet's words are the web's B28.471, drawn in the approval sheet's frame (psheet-A); the agent's own words are its B57 item's",
+    "phoneKey": true,
+    "answers": {
+      "/api/fund-requests/afr_1": {
+        "id": "afr_1",
+        "agent_id": "agt_research",
+        "amount_ulxc": 1000000000,
+        "status": "approved",
+        "requested_by": "connect:user:usr_sample",
+        "created_at": "2026-10-22T09:17:00Z",
+        "decided_by": "jwt:user:usr_other",
+        "decided_at": "2026-10-22T09:20:00Z",
+        "approval_url": "https://app.talyvor.com/agents/agt_research?fund_request=afr_1"
+      }
+    }
+  }
+]
