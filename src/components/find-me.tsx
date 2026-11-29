@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { FieldError } from '@/components/country-field'
+import { Icon } from '@/components/icon'
 import { rank } from '@/components/identity-checks'
-import { Body, Button, Card, Eyebrow, Field, Note, Toggle } from '@/components/ui'
+import { Press } from '@/components/press'
+import { Body, Button, Card, Eyebrow, Field, Note, Row, Toggle } from '@/components/ui'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
 
@@ -124,9 +126,23 @@ export function FindMeSettings() {
       </Card>
       <Note icon="shield">{FIND_WORDS.findByLine}</Note>
       {level !== undefined && rank(level) < 2 ? (
-        <Note icon="shield" tone="warn" testID="profile-not-found-yet" link={{ label: FIND_WORDS.confirm, onPress: () => router.push('/settings/verification') }}>
-          {FIND_WORDS.notFoundYet}
-        </Note>
+        // B57.247 — a Pocket row, as the web's B57.240 draws it: the person tile, Confirm who you are over the reason, the
+        // whole row its link to Verification
+        <Card tight>
+          <Press kind="row" testID="profile-not-found-yet" accessibilityRole="link" accessibilityLabel={`${FIND_WORDS.confirm}. ${FIND_WORDS.notFoundYet}`} onPress={() => router.push('/settings/verification')}>
+            <Row
+              first
+              left={
+                <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: c.tangerine50 }}>
+                  <Icon name="shield" size={18} color={c.tangerineInk} />
+                </View>
+              }
+              title={FIND_WORDS.confirm}
+              sub={FIND_WORDS.notFoundYet}
+              right={<Icon name="chev" size={16} color={c.ink3} />}
+            />
+          </Press>
+        </Card>
       ) : null}
     </View>
   )

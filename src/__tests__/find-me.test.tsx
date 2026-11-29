@@ -168,9 +168,11 @@ test('the ways to be found are drawn as Pocket’s setting rows, with the line i
 test('B61.155: Profile says you can’t be found yet while your identity check hasn’t passed, with Confirm who you are, and not once it has', async () => {
   mockBff({}, 'L1')
   await openSettings()
-  const note = within(await screen.findByTestId('profile-not-found-yet'))
-  expect(note.getByText('People can’t find you yet: your identity check hasn’t passed.')).toBeTruthy()
-  await fireEvent.press(note.getByRole('link', { name: 'Confirm who you are' }))
+  // B57.247 — a Pocket row, as the web's B57.240 draws it: Confirm who you are its title, the reason its line, the row its link
+  const row = await screen.findByTestId('profile-not-found-yet')
+  expect(within(row).getAllByText(/./).map((t) => t.props.children)).toEqual(['Confirm who you are', 'People can’t find you yet: your identity check hasn’t passed.'])
+  expect(row.props.accessibilityRole).toBe('link')
+  await fireEvent.press(row)
   await waitFor(() => expect(screen).toHavePathname('/settings/verification'))
 })
 

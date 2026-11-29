@@ -6,6 +6,7 @@ import { Text, TextInput, View } from 'react-native'
 
 import { useSession } from '../session'
 import { fonts, useTheme } from '../theme'
+import { FieldError } from './country-field'
 import { Icon } from './icon'
 import { Press } from './press'
 import { Body, Button, Card, Eyebrow, Row } from './ui'
@@ -175,16 +176,26 @@ export function PayToAPerson() {
     setFound(null)
     setTyped('')
   }
+  // B57.247 — the field's one line, under the pill as Pocket draws a field's hint (Profile's name field), and the field's
+  // own description: the ask for a country code, the number looked up with the sender's, or who can be found at all
+  const line = askCode
+    ? { testID: 'pay-a-person-code', text: FIND_WORDS.addCode, ask: true }
+    : completed
+      ? { testID: 'pay-a-person-completed', text: FIND_WORDS.withCode(completed), ask: false }
+      : !found && !said
+        ? { testID: 'pay-a-person-switched-on', text: FIND_WORDS.switchedOn, ask: false }
+        : null
   return (
     <Card white>
       <View testID="pay-a-person" style={{ gap: 10 }}>
         <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 20, color: c.ink }}>
           To a person
         </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, paddingHorizontal: 16, borderRadius: 999, backgroundColor: c.cloud, boxShadow: `inset 0 0 0 1px ${c.frostLine}` }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, paddingHorizontal: 16, borderRadius: 999, backgroundColor: c.cloud, boxShadow: `inset 0 0 0 1px ${askCode ? c.danger : c.frostLine}` }}>
           <Icon name="search" size={18} color={c.ink2} />
           <TextInput
             accessibilityLabel={FIND_WORDS.field}
+            accessibilityHint={line?.text}
             placeholder={FIND_WORDS.field}
             placeholderTextColor={c.ink3}
             autoCapitalize="none"
@@ -200,6 +211,11 @@ export function PayToAPerson() {
             style={{ flex: 1, height: 48, fontFamily: fonts.uiMedium, fontSize: 15, color: c.ink }}
           />
         </View>
+        {line ? (
+          <View testID={line.testID} accessibilityRole={line.ask ? 'alert' : undefined}>
+            {line.ask ? <FieldError>{line.text}</FieldError> : <Text style={{ fontFamily: fonts.ui, fontSize: 13, lineHeight: 19, color: c.ink3 }}>{line.text}</Text>}
+          </View>
+        ) : null}
         {found ? (
           <View testID="pay-a-person-found">
             <Press kind="row" accessibilityRole="button" accessibilityLabel={`Pay ${found.shown_name}`} onPress={() => pay(found)}>
@@ -215,24 +231,6 @@ export function PayToAPerson() {
             onPress={() => void look(typed)}
           />
         )}
-        {completed ? (
-          <View testID="pay-a-person-completed">
-            <Body muted>{FIND_WORDS.withCode(completed)}</Body>
-          </View>
-        ) : null}
-        {askCode ? (
-          <View testID="pay-a-person-code" accessibilityRole="alert" style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
-            <Icon name="x" size={16} color={c.ink} />
-            <View style={{ flex: 1 }}>
-              <Body>{FIND_WORDS.addCode}</Body>
-            </View>
-          </View>
-        ) : null}
-        {!found && !said && !askCode ? (
-          <View testID="pay-a-person-switched-on">
-            <Body muted>{FIND_WORDS.switchedOn}</Body>
-          </View>
-        ) : null}
         {said ? (
           <View accessibilityRole="alert" style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
             <Icon name="x" size={16} color={c.ink} />
