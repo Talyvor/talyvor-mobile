@@ -46,7 +46,7 @@ import { fonts, useTheme } from '@/theme'
 const LEVELS = ['L0', 'L1', 'L2', 'L3'] as const
 
 /** 0 to 3 for "L0" to "L3"; -1 for anything else. */
-const rank = (level: string | undefined) => LEVELS.indexOf(level as (typeof LEVELS)[number])
+export const rank = (level: string | undefined) => LEVELS.indexOf(level as (typeof LEVELS)[number])
 
 type Subject = 'contact' | 'person' | 'company'
 

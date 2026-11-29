@@ -81,7 +81,7 @@ test("a payee's payment screen offers the account at its live balance, on the Fr
 test('Pay a person offers the account at its live balance, on the From chip and in Pay from', async () => {
   await renderRouter('./src/app', { initialUrl: '/pay' })
   const card = within(await screen.findByTestId('pay-a-person'))
-  await fireEvent.changeText(card.getByLabelText('Name, phone number or email'), 'dana')
+  await fireEvent.changeText(card.getByLabelText('Talyvor name, phone number or email'), 'dana')
   await fireEvent.press(card.getByRole('button', { name: 'Find' }))
   await fireEvent.press(await screen.findByRole('button', { name: 'Pay Dana R.' }))
   await fireEvent.press(await screen.findByRole('button', { name: 'From Your account · £0.00' }))
