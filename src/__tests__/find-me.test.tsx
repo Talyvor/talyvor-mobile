@@ -20,7 +20,7 @@ const TAKEN = 'economy: that Talyvor name is taken: choose another'
 const KEPT = 'economy: invalid Talyvor name: that name is kept for Talyvor'
 
 /** The BFF, with Lens's record of how the person is found. Names held by others, and what reads like them, are taken. */
-function mockBff(start: Partial<Record<'name' | 'email' | 'phone', string>> = {}) {
+function mockBff(start: Partial<Record<'name' | 'email' | 'phone', string>> = {}, level = 'L2') {
   const finding = { name: '', email: '', phone: '+447700900456', by_name: false, by_phone: false, by_email: false, ...start }
   const changes: unknown[] = []
   globalThis.fetch = jest.fn(async (url: string, init: RequestInit = {}) => {
@@ -40,6 +40,8 @@ function mockBff(start: Partial<Record<'name' | 'email' | 'phone', string>> = {}
         return json({ settings: { timezone: 'Europe/London', quiet_from: '', quiet_until: '', off: [] }, notices: [] })
       case 'GET /api/people/finding':
         return json(finding)
+      case 'GET /api/verification':
+        return json({ workspace_id: 'ws_maya', level, meaning: '', live_level: 'L0', live_meaning: '', checks: [] })
       case 'POST /api/people/finding': {
         const ch = JSON.parse(init.body as string) as Partial<typeof finding>
         changes.push(ch)
@@ -161,4 +163,21 @@ test('the ways to be found are drawn as Pocket’s setting rows, with the line i
   expect(rule('find-me-by-phone')).toMatchObject({ borderTopWidth: 1 })
   expect(rule('find-me-by-email')).toMatchObject({ borderTopWidth: 1 })
   expect(within(c.getByTestId('note')).getByText('Someone who finds you sees only your first name and the first letter of your last name.')).toBeTruthy()
+})
+
+test('B61.155: Profile says you can’t be found yet while your identity check hasn’t passed, with Confirm who you are, and not once it has', async () => {
+  mockBff({}, 'L1')
+  await openSettings()
+  const note = within(await screen.findByTestId('profile-not-found-yet'))
+  expect(note.getByText('People can’t find you yet: your identity check hasn’t passed.')).toBeTruthy()
+  await fireEvent.press(note.getByRole('link', { name: 'Confirm who you are' }))
+  await waitFor(() => expect(screen).toHavePathname('/settings/verification'))
+})
+
+test('B61.155: Profile says nothing about being found once the identity check has passed', async () => {
+  mockBff({}, 'L2')
+  await openSettings()
+  await card()
+  await waitFor(() => expect((globalThis.fetch as jest.Mock).mock.calls.some(([u]) => String(u).endsWith('/api/verification'))).toBe(true))
+  expect(screen.queryByTestId('profile-not-found-yet')).toBeNull()
 })

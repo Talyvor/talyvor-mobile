@@ -19,6 +19,37 @@ import { Body, Button, Card, Eyebrow, Row } from './ui'
 /** Said when Lens finds nobody; Lens's own words, the same whatever the reason (economy.PersonNotFoundWords). */
 export const NOBODY_FOUND = 'Nobody found. Check the name or number, or ask them to turn on being found in Settings.'
 
+/** B61.155 — the web's B61.152 words (talyvor-suite #1412, PayPerson.tsx FIND_WORDS): what the field finds by, and the
+ *  lines around it. Lens finds a person by their exact Talyvor name, their phone number with its country code, or their
+ *  email, and only once they have turned on being found. */
+export const FIND_WORDS = {
+  field: 'Talyvor name, phone number or email',
+  first: 'Type a Talyvor name, phone number or email first.',
+  switchedOn: 'You can find someone only once they have turned on being found in Settings.',
+  addCode: 'Add their country code, like +447700900123.',
+  withCode: (to: string) => `Looked for ${to}, with your country code.`,
+}
+
+/** The calling codes of the countries the web's sign-up offers (talyvor-suite Door.tsx PHONE_COUNTRIES). They are
+ *  prefix-free, so at most one starts a number. */
+const CALLING_CODES = ['44', '1', '61', '43', '32', '55', '359', '385', '357', '420', '45', '372', '358', '33', '49', '30', '36', '354', '91', '353', '972', '39', '81', '371', '423', '370', '352', '356', '52', '373', '31', '64', '47', '48', '351', '40', '65', '421', '386', '27', '34', '46', '41', '971']
+
+/** The calling code a number in +E.164 starts with; "" when none. */
+export function callingCode(phone: string): string {
+  if (!phone.startsWith('+')) return ''
+  return CALLING_CODES.find((code) => phone.startsWith(`+${code}`)) ?? ''
+}
+
+/** B61.155 — what is looked up for what was typed: a phone number typed without its country code ("07700 900123") gets
+ *  the sender's own, from their own phone number; with no code of their own to give it, they are asked for one. A name,
+ *  an email or a number with its code is looked up as typed. */
+export function completeNumber(typed: string, ownPhone: string): { to: string; completed: boolean } | { ask: true } {
+  const digits = typed.replace(/[^0-9]/g, '')
+  if (!/^[0-9 ()-]+$/.test(typed) || typed.startsWith('00') || digits.length < 6) return { to: typed, completed: false }
+  const code = callingCode(ownPhone)
+  return code ? { to: `+${code}${digits.replace(/^0+/, '')}`, completed: true } : { ask: true }
+}
+
 /** A person as the phone remembers them: what was typed, and the shown name Lens answered. */
 export interface PaidPerson {
   to: string
@@ -97,11 +128,23 @@ export function PayToAPerson() {
   const [said, setSaid] = useState('')
   const [busy, setBusy] = useState(false)
   const [paid, setPaid] = useState<PaidPerson[]>([])
+  // B61.155 — the number looked up when the country code was added, whether one has to be typed, and the sender's own
+  // phone number, whose country code is the one added ("" for a session with no person, which is asked instead)
+  const [completed, setCompleted] = useState('')
+  const [askCode, setAskCode] = useState(false)
+  const [ownPhone, setOwnPhone] = useState('')
+  const clear = () => {
+    setFound(null)
+    setSaid('')
+    setCompleted('')
+    setAskCode(false)
+  }
   // Read again each time Pay shows, so a person just paid is a chip when the person comes back.
   useFocusEffect(
     useCallback(() => {
       let live = true
       void paidPeople(client).then((p) => live && setPaid(p))
+      client.personFinding().then((f) => live && setOwnPhone(f.phone), () => undefined)
       return () => {
         live = false
       }
@@ -109,10 +152,12 @@ export function PayToAPerson() {
   )
   const look = async (to: string) => {
     setTyped(to)
-    setFound(null)
-    setSaid('')
-    const q = to.trim()
-    if (!q) return
+    clear()
+    if (!to.trim()) return
+    const next = completeNumber(to.trim(), ownPhone)
+    if ('ask' in next) return setAskCode(true)
+    const q = next.to
+    if (next.completed) setCompleted(q)
     setBusy(true)
     try {
       const f = await client.findPerson(q)
@@ -139,8 +184,8 @@ export function PayToAPerson() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, paddingHorizontal: 16, borderRadius: 999, backgroundColor: c.cloud, boxShadow: `inset 0 0 0 1px ${c.frostLine}` }}>
           <Icon name="search" size={18} color={c.ink2} />
           <TextInput
-            accessibilityLabel="Name, phone number or email"
-            placeholder="Name, phone number or email"
+            accessibilityLabel={FIND_WORDS.field}
+            placeholder={FIND_WORDS.field}
             placeholderTextColor={c.ink3}
             autoCapitalize="none"
             autoCorrect={false}
@@ -149,8 +194,7 @@ export function PayToAPerson() {
             value={typed}
             onChangeText={(v) => {
               setTyped(v)
-              setFound(null)
-              setSaid('')
+              clear()
             }}
             onSubmitEditing={() => !busy && void look(typed)}
             style={{ flex: 1, height: 48, fontFamily: fonts.uiMedium, fontSize: 15, color: c.ink }}
@@ -167,10 +211,28 @@ export function PayToAPerson() {
             primary
             label={busy ? 'Finding…' : 'Find'}
             disabled={busy || typed.trim() === ''}
-            hint={busy ? 'Finding…' : 'Type a name, phone number or email first.'}
+            hint={busy ? 'Finding…' : FIND_WORDS.first}
             onPress={() => void look(typed)}
           />
         )}
+        {completed ? (
+          <View testID="pay-a-person-completed">
+            <Body muted>{FIND_WORDS.withCode(completed)}</Body>
+          </View>
+        ) : null}
+        {askCode ? (
+          <View testID="pay-a-person-code" accessibilityRole="alert" style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
+            <Icon name="x" size={16} color={c.ink} />
+            <View style={{ flex: 1 }}>
+              <Body>{FIND_WORDS.addCode}</Body>
+            </View>
+          </View>
+        ) : null}
+        {!found && !said && !askCode ? (
+          <View testID="pay-a-person-switched-on">
+            <Body muted>{FIND_WORDS.switchedOn}</Body>
+          </View>
+        ) : null}
         {said ? (
           <View accessibilityRole="alert" style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start' }}>
             <Icon name="x" size={16} color={c.ink} />

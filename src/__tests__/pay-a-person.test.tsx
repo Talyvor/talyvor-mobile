@@ -42,6 +42,9 @@ const accounts = [
   { id: 'acc_r_usd', agent_id: 'ag_1', currency: 'USD', purpose: 'agent', status: 'open', name: 'Research · USD', balance_minor: 1_000, test_minor: 0, live_minor: 1_000 },
 ]
 
+/** The sender's own phone number on /api/people/finding (B61.155); '' is a session the BFF has no person for. */
+let ownPhone = ''
+
 /** Every write the screens sent: its method and path, and its body. */
 let writes: { call: string; body: Record<string, unknown> }[] = []
 
@@ -57,7 +60,7 @@ function mockBff(pay: ('ok' | 'dropped' | { status: number; error: string })[] =
     if (init.method === 'POST') writes.push({ call, body })
     switch (call) {
       case 'POST /api/money/people/find':
-        if (body.to === 'dana' || body.to === 'dana.reyes') return json({ shown_name: 'Dana R.' })
+        if (body.to === 'dana' || body.to === 'dana.reyes' || body.to === '+447700900123') return json({ shown_name: 'Dana R.' })
         if (body.to === 'many') return json({ error: 'economy: too many lookups this hour. Try again in an hour.' }, 429)
         return json({ error: NOBODY }, 404)
       case 'POST /api/money/people/pay/challenge':
@@ -70,6 +73,8 @@ function mockBff(pay: ('ok' | 'dropped' | { status: number; error: string })[] =
       }
       case 'GET /auth/me':
         return json({ workspace_id: 'ws_1' })
+      case 'GET /api/people/finding':
+        return ownPhone ? json({ name: '', email: '', phone: ownPhone, by_name: false, by_phone: false, by_email: false }) : json({ error: 'Confirm your phone number first.' }, 409)
       case 'GET /api/workspace/account':
         return json({ account_type: 'personal', money_kind: 'fiat' })
       case 'GET /api/workspace/areas':
@@ -93,6 +98,7 @@ beforeEach(() => {
   mockStore.set('talyvor.device-key', 'dk_1')
   mockStore.set('talyvor.device-workspace', 'ws_1')
   Object.assign(mockPhone, { signed: [], reasons: [] })
+  ownPhone = ''
 })
 
 const finds = () => writes.filter((w) => w.call === 'POST /api/money/people/find')
@@ -105,8 +111,8 @@ test('the field: "To a person" comes first on Pay, and Find waits for something 
   expect(card.getByText('To a person')).toBeTruthy()
   const find = card.getByRole('button', { name: 'Find' })
   expect(find.props.accessibilityState).toEqual({ disabled: true })
-  expect(find.props.accessibilityHint).toBe('Type a name, phone number or email first.')
-  await fireEvent.changeText(card.getByLabelText('Name, phone number or email'), '  ')
+  expect(find.props.accessibilityHint).toBe('Type a Talyvor name, phone number or email first.')
+  await fireEvent.changeText(card.getByLabelText('Talyvor name, phone number or email'), '  ')
   await fireEvent.press(find)
   expect(finds()).toEqual([])
 })
@@ -115,7 +121,7 @@ test('a match shows the shown name Lens answers, with Pay, and Find gives way to
   mockBff()
   await renderRouter('./src/app', { initialUrl: '/pay' })
   const card = within(await screen.findByTestId('pay-a-person'))
-  await fireEvent.changeText(card.getByLabelText('Name, phone number or email'), ' dana ')
+  await fireEvent.changeText(card.getByLabelText('Talyvor name, phone number or email'), ' dana ')
   await fireEvent.press(card.getByRole('button', { name: 'Find' }))
   const found = within(await screen.findByTestId('pay-a-person-found'))
   expect(found.getByText('Dana R.')).toBeTruthy()
@@ -129,11 +135,11 @@ test("no match says Lens's words, and so does the lookup limit", async () => {
   mockBff()
   await renderRouter('./src/app', { initialUrl: '/pay' })
   const card = within(await screen.findByTestId('pay-a-person'))
-  await fireEvent.changeText(card.getByLabelText('Name, phone number or email'), '+44 7700 900999')
+  await fireEvent.changeText(card.getByLabelText('Talyvor name, phone number or email'), '+44 7700 900999')
   await fireEvent.press(card.getByRole('button', { name: 'Find' }))
   expect(await screen.findByText(NOBODY)).toBeTruthy()
   expect(screen.queryByTestId('pay-a-person-found')).toBeNull()
-  await fireEvent.changeText(card.getByLabelText('Name, phone number or email'), 'many')
+  await fireEvent.changeText(card.getByLabelText('Talyvor name, phone number or email'), 'many')
   expect(screen.queryByText(NOBODY)).toBeNull()
   await fireEvent.press(card.getByRole('button', { name: 'Find' }))
   expect(await screen.findByText('Too many lookups this hour. Try again in an hour.')).toBeTruthy()
@@ -143,7 +149,7 @@ test('the pay sheet: amount, account and note, one review, Send with Face ID, pa
   mockBff(['dropped', 'ok'])
   await renderRouter('./src/app', { initialUrl: '/pay' })
   const card = within(await screen.findByTestId('pay-a-person'))
-  await fireEvent.changeText(card.getByLabelText('Name, phone number or email'), 'dana')
+  await fireEvent.changeText(card.getByLabelText('Talyvor name, phone number or email'), 'dana')
   await fireEvent.press(card.getByRole('button', { name: 'Find' }))
   await fireEvent.press(await screen.findByRole('button', { name: 'Pay Dana R.' }))
 
@@ -198,7 +204,7 @@ test('Check and send opens as a sheet, and Close returns to the amount with noth
   mockBff(['ok'])
   await renderRouter('./src/app', { initialUrl: '/pay' })
   const card = within(await screen.findByTestId('pay-a-person'))
-  await fireEvent.changeText(card.getByLabelText('Name, phone number or email'), 'dana')
+  await fireEvent.changeText(card.getByLabelText('Talyvor name, phone number or email'), 'dana')
   await fireEvent.press(card.getByRole('button', { name: 'Find' }))
   await fireEvent.press(await screen.findByRole('button', { name: 'Pay Dana R.' }))
   await screen.findByLabelText('Amount in USD')
@@ -257,9 +263,9 @@ test('B57.183: Pay and Pay a person are drawn as Pocket Live draws them: the pil
   await renderRouter('./src/app', { initialUrl: '/pay' })
   const card = within(await screen.findByTestId('pay-a-person'))
   // The search pill: its words are its placeholder, with no label above it that says them again.
-  const pill = card.getByLabelText('Name, phone number or email')
-  expect(pill.props.placeholder).toBe('Name, phone number or email')
-  expect(card.queryAllByText('Name, phone number or email')).toEqual([])
+  const pill = card.getByLabelText('Talyvor name, phone number or email')
+  expect(pill.props.placeholder).toBe('Talyvor name, phone number or email')
+  expect(card.queryAllByText('Talyvor name, phone number or email')).toEqual([])
   await fireEvent.changeText(pill, 'dana')
   await fireEvent.press(card.getByRole('button', { name: 'Find' }))
   // The person found is one row to press, as the reference's rows are: no Pay button of its own.
@@ -298,4 +304,39 @@ test('B57.183: Pay and Pay a person are drawn as Pocket Live draws them: the pil
   expect(done.getAllByRole('button').map((b) => b.props.children ?? b.props.accessibilityLabel)).toHaveLength(2)
   expect(done.getByRole('button', { name: 'Done' })).toBeTruthy()
   expect(done.getByRole('button', { name: 'See it in Activity' })).toBeTruthy()
+})
+
+test('B61.155: the field says it takes a Talyvor name, and before a search says the person must have turned on being found', async () => {
+  mockBff()
+  await renderRouter('./src/app', { initialUrl: '/pay' })
+  const card = within(await screen.findByTestId('pay-a-person'))
+  expect(card.getByLabelText('Talyvor name, phone number or email')).toBeTruthy()
+  expect(card.getByRole('button', { name: 'Find' }).props.accessibilityHint).toBe('Type a Talyvor name, phone number or email first.')
+  expect(within(card.getByTestId('pay-a-person-switched-on')).getByText('You can find someone only once they have turned on being found in Settings.')).toBeTruthy()
+  await fireEvent.changeText(card.getByLabelText('Talyvor name, phone number or email'), 'dana')
+  await fireEvent.press(card.getByRole('button', { name: 'Find' }))
+  await screen.findByTestId('pay-a-person-found')
+  expect(card.queryByTestId('pay-a-person-switched-on')).toBeNull()
+})
+
+test('B61.155: a phone number without its country code is looked up with the sender’s own, and asked for when they have none', async () => {
+  ownPhone = '+447700900456'
+  mockBff()
+  await renderRouter('./src/app', { initialUrl: '/pay' })
+  let card = within(await screen.findByTestId('pay-a-person'))
+  await waitFor(() => expect((globalThis.fetch as jest.Mock).mock.calls.some(([u]) => String(u).endsWith('/api/people/finding'))).toBe(true))
+  await fireEvent.changeText(card.getByLabelText('Talyvor name, phone number or email'), '07700 900123')
+  await fireEvent.press(card.getByRole('button', { name: 'Find' }))
+  await screen.findByTestId('pay-a-person-found')
+  expect(finds()).toEqual([{ call: 'POST /api/money/people/find', body: { to: '+447700900123' } }])
+  expect(within(card.getByTestId('pay-a-person-completed')).getByText('Looked for +447700900123, with your country code.')).toBeTruthy()
+
+  ownPhone = ''
+  mockBff()
+  await renderRouter('./src/app', { initialUrl: '/pay' })
+  card = within(await screen.findByTestId('pay-a-person'))
+  await fireEvent.changeText(card.getByLabelText('Talyvor name, phone number or email'), '07700 900123')
+  await fireEvent.press(card.getByRole('button', { name: 'Find' }))
+  expect(within(await screen.findByTestId('pay-a-person-code')).getByText('Add their country code, like +447700900123.')).toBeTruthy()
+  expect(finds()).toEqual([])
 })

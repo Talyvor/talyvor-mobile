@@ -1,0 +1,347 @@
+[
+  {
+    "route": "/pay",
+    "screen": "p-pay",
+    "account": "personal:fiat",
+    "name": "pay-before",
+    "live": "await P.unlock(); await P.goTab('pay'); ",
+    "words": "report",
+    "why": "B61.155 adds the web's B61.152 lines to this screen; the Pocket reference does not draw them yet (Words to confirm)",
+    "answers": {
+      "/api/money/accounts": {
+        "accounts": [
+          {
+            "id": "acc_usd",
+            "currency": "USD",
+            "purpose": "company",
+            "status": "open",
+            "name": "",
+            "balance_minor": 200000,
+            "test_minor": 0,
+            "live_minor": 200000
+          }
+        ]
+      },
+      "/api/money/people/find": {
+        "shown_name": "Dana R."
+      },
+      "/api/money/people/pay/challenge": {
+        "challenge": "ch-1",
+        "allow_credentials": [
+          "dk_1"
+        ]
+      },
+      "/api/money/people/pay": {
+        "id": "pp_1",
+        "to_shown_name": "Dana Reyes",
+        "from_account_id": "acc_usd",
+        "amount_minor": 4200,
+        "currency": "USD",
+        "note": "",
+        "idempotency_key": "k",
+        "created_at": "2026-11-16T10:00:00Z"
+      },
+      "/api/people/finding": {
+        "name": "",
+        "email": "",
+        "phone": "+447700900456",
+        "by_name": false,
+        "by_phone": false,
+        "by_email": false
+      }
+    },
+    "steps": []
+  },
+  {
+    "route": "/pay",
+    "screen": "p-pay",
+    "account": "personal:fiat",
+    "name": "pay-country-code",
+    "live": "await P.unlock(); await P.goTab('pay'); ",
+    "words": "report",
+    "why": "B61.155 adds the web's B61.152 lines to this screen; the Pocket reference does not draw them yet (Words to confirm)",
+    "answers": {
+      "/api/money/accounts": {
+        "accounts": [
+          {
+            "id": "acc_usd",
+            "currency": "USD",
+            "purpose": "company",
+            "status": "open",
+            "name": "",
+            "balance_minor": 200000,
+            "test_minor": 0,
+            "live_minor": 200000
+          }
+        ]
+      },
+      "/api/money/people/find": {
+        "shown_name": "Dana R."
+      },
+      "/api/money/people/pay/challenge": {
+        "challenge": "ch-1",
+        "allow_credentials": [
+          "dk_1"
+        ]
+      },
+      "/api/money/people/pay": {
+        "id": "pp_1",
+        "to_shown_name": "Dana Reyes",
+        "from_account_id": "acc_usd",
+        "amount_minor": 4200,
+        "currency": "USD",
+        "note": "",
+        "idempotency_key": "k",
+        "created_at": "2026-11-16T10:00:00Z"
+      },
+      "/api/people/finding": {
+        "name": "",
+        "email": "",
+        "phone": "+447700900456",
+        "by_name": false,
+        "by_phone": false,
+        "by_email": false
+      }
+    },
+    "steps": [
+      [
+        "fill",
+        "Talyvor name, phone number or email",
+        "07700 900123"
+      ],
+      [
+        "press",
+        "Find"
+      ]
+    ]
+  },
+  {
+    "route": "/settings",
+    "screen": "p-settings",
+    "locked": true,
+    "live": "await P.unlock(); await P.push('sub', ['profile']);",
+    "words": "report",
+    "why": "B61.155 adds the web's B61.152 lines to this screen; the Pocket reference does not draw them yet (Words to confirm)",
+    "name": "profile-not-found-yet",
+    "answers": {
+      "/auth/unlock": {},
+      "/api/people/finding": {
+        "name": "maya.lind",
+        "email": "maya@northwind.example",
+        "phone": "+447700900456",
+        "by_name": true,
+        "by_phone": true,
+        "by_email": false
+      },
+      "/api/verification": {
+        "workspace_id": "ws_1",
+        "level": "L1",
+        "meaning": "contact checked",
+        "live_level": "L0",
+        "live_meaning": "signed in",
+        "checks": []
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "4"
+      ],
+      [
+        "press",
+        "1"
+      ],
+      [
+        "press",
+        "8"
+      ],
+      [
+        "press",
+        "2"
+      ],
+      [
+        "press",
+        "6"
+      ],
+      [
+        "press",
+        "3"
+      ]
+    ],
+    "scroll": "People can’t find you yet: your identity check hasn’t passed."
+  },
+  {
+    "route": "/pay",
+    "screen": "p-pay",
+    "account": "personal:fiat",
+    "name": "pay-before",
+    "live": "await P.unlock(); await P.goTab('pay'); ",
+    "words": "report",
+    "why": "B61.155 adds the web's B61.152 lines to this screen; the Pocket reference does not draw them yet (Words to confirm)",
+    "answers": {
+      "/api/money/accounts": {
+        "accounts": [
+          {
+            "id": "acc_usd",
+            "currency": "USD",
+            "purpose": "company",
+            "status": "open",
+            "name": "",
+            "balance_minor": 200000,
+            "test_minor": 0,
+            "live_minor": 200000
+          }
+        ]
+      },
+      "/api/money/people/find": {
+        "shown_name": "Dana R."
+      },
+      "/api/money/people/pay/challenge": {
+        "challenge": "ch-1",
+        "allow_credentials": [
+          "dk_1"
+        ]
+      },
+      "/api/money/people/pay": {
+        "id": "pp_1",
+        "to_shown_name": "Dana Reyes",
+        "from_account_id": "acc_usd",
+        "amount_minor": 4200,
+        "currency": "USD",
+        "note": "",
+        "idempotency_key": "k",
+        "created_at": "2026-11-16T10:00:00Z"
+      },
+      "/api/people/finding": {
+        "name": "",
+        "email": "",
+        "phone": "+447700900456",
+        "by_name": false,
+        "by_phone": false,
+        "by_email": false
+      }
+    },
+    "steps": [],
+    "dark": true
+  },
+  {
+    "route": "/pay",
+    "screen": "p-pay",
+    "account": "personal:fiat",
+    "name": "pay-country-code",
+    "live": "await P.unlock(); await P.goTab('pay'); ",
+    "words": "report",
+    "why": "B61.155 adds the web's B61.152 lines to this screen; the Pocket reference does not draw them yet (Words to confirm)",
+    "answers": {
+      "/api/money/accounts": {
+        "accounts": [
+          {
+            "id": "acc_usd",
+            "currency": "USD",
+            "purpose": "company",
+            "status": "open",
+            "name": "",
+            "balance_minor": 200000,
+            "test_minor": 0,
+            "live_minor": 200000
+          }
+        ]
+      },
+      "/api/money/people/find": {
+        "shown_name": "Dana R."
+      },
+      "/api/money/people/pay/challenge": {
+        "challenge": "ch-1",
+        "allow_credentials": [
+          "dk_1"
+        ]
+      },
+      "/api/money/people/pay": {
+        "id": "pp_1",
+        "to_shown_name": "Dana Reyes",
+        "from_account_id": "acc_usd",
+        "amount_minor": 4200,
+        "currency": "USD",
+        "note": "",
+        "idempotency_key": "k",
+        "created_at": "2026-11-16T10:00:00Z"
+      },
+      "/api/people/finding": {
+        "name": "",
+        "email": "",
+        "phone": "+447700900456",
+        "by_name": false,
+        "by_phone": false,
+        "by_email": false
+      }
+    },
+    "steps": [
+      [
+        "fill",
+        "Talyvor name, phone number or email",
+        "07700 900123"
+      ],
+      [
+        "press",
+        "Find"
+      ]
+    ],
+    "dark": true
+  },
+  {
+    "route": "/settings",
+    "screen": "p-settings",
+    "locked": true,
+    "live": "await P.unlock(); await P.push('sub', ['profile']);",
+    "words": "report",
+    "why": "B61.155 adds the web's B61.152 lines to this screen; the Pocket reference does not draw them yet (Words to confirm)",
+    "name": "profile-not-found-yet",
+    "answers": {
+      "/auth/unlock": {},
+      "/api/people/finding": {
+        "name": "maya.lind",
+        "email": "maya@northwind.example",
+        "phone": "+447700900456",
+        "by_name": true,
+        "by_phone": true,
+        "by_email": false
+      },
+      "/api/verification": {
+        "workspace_id": "ws_1",
+        "level": "L1",
+        "meaning": "contact checked",
+        "live_level": "L0",
+        "live_meaning": "signed in",
+        "checks": []
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "4"
+      ],
+      [
+        "press",
+        "1"
+      ],
+      [
+        "press",
+        "8"
+      ],
+      [
+        "press",
+        "2"
+      ],
+      [
+        "press",
+        "6"
+      ],
+      [
+        "press",
+        "3"
+      ]
+    ],
+    "scroll": "People can’t find you yet: your identity check hasn’t passed.",
+    "dark": true
+  }
+]

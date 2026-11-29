@@ -1,8 +1,10 @@
 import { BffError, refusalText, type PersonFinding, type PersonFindingChange } from '@talyvor/bff-client'
+import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { FieldError } from '@/components/country-field'
+import { rank } from '@/components/identity-checks'
 import { Body, Button, Card, Eyebrow, Field, Note, Toggle } from '@/components/ui'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
@@ -39,6 +41,8 @@ export const FIND_WORDS = {
   no: 'No',
   noLine: 'People need your account details to pay you.',
   open: 'Open my account',
+  notFoundYet: 'People can’t find you yet: your identity check hasn’t passed.',
+  confirm: 'Confirm who you are',
 }
 
 /** Sign-up's Yes: found by name too once there is one, and by phone number. Nothing else is switched on. */
@@ -56,9 +60,11 @@ export function FindMeSettings() {
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState('')
+  const [level, setLevel] = useState<string | undefined>(undefined)
   useEffect(() => {
     if (!person) return
     let live = true
+    client.verification().then((v) => live && setLevel(v.level), () => undefined)
     client.personFinding().then(
       (v) => {
         if (!live) return
@@ -117,6 +123,11 @@ export function FindMeSettings() {
         ) : null}
       </Card>
       <Note icon="shield">{FIND_WORDS.findByLine}</Note>
+      {level !== undefined && rank(level) < 2 ? (
+        <Note icon="shield" tone="warn" testID="profile-not-found-yet" link={{ label: FIND_WORDS.confirm, onPress: () => router.push('/settings/verification') }}>
+          {FIND_WORDS.notFoundYet}
+        </Note>
+      ) : null}
     </View>
   )
 }
