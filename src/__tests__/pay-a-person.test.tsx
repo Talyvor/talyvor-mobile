@@ -319,6 +319,25 @@ test('B61.155: the field says it takes a Talyvor name, and before a search says 
   expect(card.queryByTestId('pay-a-person-switched-on')).toBeNull()
 })
 
+test('B57.247: the field’s one line sits under the pill, before Find, and the field is described by it', async () => {
+  ownPhone = ''
+  mockBff()
+  await renderRouter('./src/app', { initialUrl: '/pay' })
+  const card = within(await screen.findByTestId('pay-a-person'))
+  const field = card.getByLabelText('Talyvor name, phone number or email')
+  const order = () => card.getAllByText(/./).map((t) => t.props.children)
+  const before = order()
+  expect(before.indexOf('You can find someone only once they have turned on being found in Settings.')).toBeLessThan(before.indexOf('Find'))
+  expect(field.props.accessibilityHint).toBe('You can find someone only once they have turned on being found in Settings.')
+  await fireEvent.changeText(field, '07700 900123')
+  await fireEvent.press(card.getByRole('button', { name: 'Find' }))
+  await screen.findByTestId('pay-a-person-code')
+  const asked = order()
+  expect(asked.indexOf('Add their country code, like +447700900123.')).toBeLessThan(asked.indexOf('Find'))
+  expect(card.getByLabelText('Talyvor name, phone number or email').props.accessibilityHint).toBe('Add their country code, like +447700900123.')
+  expect(card.queryByTestId('pay-a-person-switched-on')).toBeNull()
+})
+
 test('B61.155: a phone number without its country code is looked up with the sender’s own, and asked for when they have none', async () => {
   ownPhone = '+447700900456'
   mockBff()
