@@ -1250,6 +1250,39 @@ export interface AccountRequest {
   updated_at: string
 }
 
+/** An amount in a chat row: minor units of its currency, or µLXC when the currency is LXC (Lens economy.ThreadMoney). */
+export interface ChatMoney {
+  minor: number
+  currency: string
+}
+
+/** B68.15 — one row of the chat list (Lens economy.ChatRow, B68.5, through the BFF's /api/chats, B68.6). Lens words the
+ * preview as CHAT-DESIGN.md section 2's table says it and orders the rows: requests waiting first, then the newest,
+ * Talyvor Help last. */
+export interface ChatRow {
+  kind: 'agent' | 'room' | 'help'
+  id: string
+  name: string
+  colour?: string
+  face?: string
+  picture?: string
+  /** an agent's */
+  state?: 'active' | 'paused' | 'new'
+  /** what the second line is about */
+  line: 'request' | 'receipt' | 'decision' | 'paused' | 'new' | 'message' | 'room' | 'help'
+  preview: string
+  /** on a message line: whose it is */
+  author?: 'owner' | 'agent'
+  amount?: ChatMoney
+  at: string | null
+  /** requests waiting for a yes */
+  waiting: number
+  /** the agent's messages after the caller's read marker */
+  unread: number
+  tasks?: { total: number; taken: number }
+  held?: ChatMoney
+}
+
 /** B61.39 — the Help chat (suite B61.38, the BFF's help_chat.go): who wrote a line is the person, Help's AI, or a person
  * on Talyvor's team, who answers in the same chat later. */
 export type HelpBy = 'you' | 'ai' | 'team'
@@ -1882,6 +1915,8 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     setSecondApprover: (line: SecondApproverLine, assertion?: DeviceAssertion) =>
       call<SecondApproverLine>('PUT', '/api/workspace/second-approver', assertion ? { ...line, assertion } : line),
     /** B61.39 — the Help chat the BFF keeps for the workspace, 30 days. */
+    /** B68.15 — the chat list: every agent, every Room the workspace is in, and Talyvor Help last, in Lens's order. */
+    chats: async () => (await call<{ chats: ChatRow[] | null }>('GET', '/api/chats')).chats ?? [],
     helpChat: async () => (await call<{ messages: HelpMessage[] | null }>('GET', '/api/help/chat')).messages ?? [],
     /** Asks one question from `page`; answers the chat with the reply last. Past the day's questions: HelpLimitError. */
     askHelp: async (question: string, page: string) => (await call<{ messages: HelpMessage[] | null }>('POST', '/api/help/ask', { question, page })).messages ?? [],

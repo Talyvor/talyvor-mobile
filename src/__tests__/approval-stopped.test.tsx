@@ -70,6 +70,8 @@ function mockBff() {
         return json({ enrolments: [] })
       case 'GET /api/wallets/capabilities':
         return json({ capabilities: [] })
+      case 'GET /api/chats':
+        return json({ chats: [] })
     }
     return new Response(JSON.stringify({ error: 'not found' }), { status: 404 })
   }) as unknown as typeof fetch

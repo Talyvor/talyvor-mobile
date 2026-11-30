@@ -137,6 +137,24 @@ function mockBff(
     }),
     'GET /api/agents/ag_1/rules': () => ({ max_per_request_ulxc: 1_000_000, daily_limit_ulxc: 0, monthly_limit_ulxc: 0, approval_above_ulxc: 500_000, allowed_models: null, allowed_providers: null, active_from: '', active_until: '', timezone: 'UTC' }),
     'POST /api/agents/ag_1/fund': () => ({ balance_ulxc: 15_000_000 }),
+    // B68.15: the chat list as Lens words it (B68.5): an agent with a request waiting first, then the rest, Help last.
+    'GET /api/chats': () => {
+      const pending = (start.approvals ?? [{ agent_id: 'ag_2', status: approvalStatus }]) as { agent_id: string; status: string }[]
+      const waiting = (id: string) => pending.filter((a) => a.agent_id === id && a.status === 'pending').length
+      const rows = agents().map((a) => ({
+        kind: 'agent',
+        id: a.id,
+        name: a.name,
+        state: a.paused_at || allPausedAt ? 'paused' : 'active',
+        line: waiting(a.id) ? 'request' : a.paused_at || allPausedAt ? 'paused' : 'new',
+        preview: waiting(a.id) ? 'Needs your yes · $0.20' : a.paused_at || allPausedAt ? 'Paused. It pays nothing' : 'Ready. Add money to start',
+        at: '2026-10-17T08:00:00Z',
+        waiting: waiting(a.id),
+        unread: 0,
+      }))
+      rows.sort((x, y) => y.waiting - x.waiting)
+      return { chats: [...rows, { kind: 'help', id: 'help', name: 'Talyvor Help', line: 'help', preview: 'Ask how anything in Talyvor works', at: null, waiting: 0, unread: 0 }] }
+    },
     'GET /api/money/payees': () => ({
       payees: [
         { id: 'py_1', name: 'Acme Hosting', country: 'GB', needs_confirmation: false, created_at: '2026-10-01T00:00:00Z' },
@@ -367,7 +385,7 @@ describe('B55.20 decline on the phone', () => {
 
   test('Decline asks why, signs with Face ID and posts the assertion and the reason, then says what declining does', async () => {
     const calls = mockBff()
-    await renderRouter('./src/app', { initialUrl: '/approvals' })
+    await renderRouter('./src/app', { initialUrl: '/approvals/apr_1' })
     await fireEvent.press(await screen.findByRole('button', { name: 'Review: Buyer wants to use GPU hour' }))
     await fireEvent.press(await screen.findByRole('button', { name: 'Decline' }))
     await fireEvent.changeText(screen.getByLabelText('Why (optional, the agent sees it)'), 'not this month')
@@ -384,7 +402,7 @@ describe('B55.20 decline on the phone', () => {
 
   test('Cancel closes the reason and sends nothing', async () => {
     const calls = mockBff()
-    await renderRouter('./src/app', { initialUrl: '/approvals' })
+    await renderRouter('./src/app', { initialUrl: '/approvals/apr_1' })
     await fireEvent.press(await screen.findByRole('button', { name: 'Review: Buyer wants to use GPU hour' }))
     await fireEvent.press(await screen.findByRole('button', { name: 'Decline' }))
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }))
@@ -1297,17 +1315,18 @@ describe('B57.68 Approvals', () => {
     // Newest decision first, whoever made the request.
     const titles = screen.getAllByText(/^(Chat|Your assistant|Buyer) · /).map((t) => t.props.children)
     expect(titles).toEqual(['Chat · Northwind Data', 'Your assistant · Acme Hosting', 'Buyer · Acme Hosting'])
-    // Nothing is waiting: a decided request is never counted as one.
-    expect(screen.getByText('Nothing is waiting for you.')).toBeTruthy()
+    // Nothing is waiting: a decided request is never counted as one (B68.15: no row carries a tangerine count).
+    expect(screen.queryAllByTestId('chat-count-waiting')).toHaveLength(0)
 
     await fireEvent.press(screen.getByText('Chat · Northwind Data'))
     await waitFor(() => expect(calls.some((c) => c.path === '/api/money/payment-requests/preq_paid')).toBe(true))
   })
 
-  test('nothing waiting says so, and this phone reads Off with Turn on', async () => {
+  test('nothing waiting counts nothing, and this phone reads Off with Turn on', async () => {
     mockBff({ approvals: [] })
     await renderRouter('./src/app', { initialUrl: '/approvals' })
-    expect(await screen.findByText('Nothing is waiting for you.')).toBeTruthy()
+    expect(await screen.findAllByText('Ready. Add money to start')).toHaveLength(2)
+    expect(screen.queryAllByTestId('chat-count-waiting')).toHaveLength(0)
     expect(await screen.findByText('This phone: Approve with Face ID')).toBeTruthy()
     expect(screen.getByText('Off. This phone has no key, so it cannot approve or decline.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Turn on' })).toBeTruthy()
@@ -1388,7 +1407,7 @@ describe('B56.12 labels on the phone', () => {
   // prepared payment and its approval; one on every other screen, Chats' at its top (B57.68, B68.14).
   const screens: [string, string, string, number][] = [
     ['Home', '/money', 'Your team’s agents', 3],
-    ['Chats', '/', 'Buyer wants to use GPU hour', 1],
+    ['Chats', '/', 'Needs your yes · $0.20', 1],
     ['the approval sheet', '/approve/preq_1', 'Acme Hosting', 1],
     // Where a notification lands, the approval's row and its sheet, open over it (B57.67).
     ["an agent's approval", '/approvals/apr_1', 'Buyer wants to use GPU hour', 2],
@@ -1489,11 +1508,12 @@ describe('B57.65 the tab bar', () => {
   test('B68.14: the bar is Chats, Money, Cards and You, in that order, each icon over its word, and pressing each opens it', async () => {
     mockBff()
     await renderRouter('./src/app', { initialUrl: '/' })
-    await screen.findByText('Buyer wants to use GPU hour')
+    await screen.findByText('Needs your yes · $0.20')
     expect(tabs()).toEqual(['Chats, 1 waiting', 'Money', 'Cards', 'You'])
     for (const icon of ['chats', 'wallet', 'card', 'user']) expect(screen.getAllByTestId(`icon-${icon}`, { includeHiddenElements: true }).length).toBeGreaterThan(0)
     // Agents, Approvals, Pay and the AI chat are not tabs: Agents and Approvals are in Chats, Pay opens from Money.
-    for (const icon of ['agents', 'approvals', 'payments', 'chat', 'home']) expect(screen.queryAllByTestId(`icon-${icon}`, { includeHiddenElements: true })).toHaveLength(0)
+    for (const tab of screen.getAllByTestId(/^tab-/))
+      for (const icon of ['agents', 'approvals', 'payments', 'chat', 'home']) expect(within(tab).queryAllByTestId(`icon-${icon}`, { includeHiddenElements: true })).toHaveLength(0)
     // Every tab, pressed, is the one you are on: none leads nowhere.
     for (const label of ['Money', 'Cards', 'You', 'Chats, 1 waiting']) {
       await fireEvent.press(screen.getByRole('button', { name: label }))
@@ -1514,15 +1534,15 @@ describe('B57.65 the tab bar', () => {
     await renderRouter('./src/app', { initialUrl: '/agents' })
     expect(await screen.findByRole('tab', { name: 'Agents', selected: true })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Chats, 1 waiting', selected: true })).toBeTruthy()
-    expect(await screen.findByRole('link', { name: 'Researcher, running' })).toBeTruthy()
-    // The Agents filter is the agents alone: what waits for your yes is under All.
-    expect(screen.queryByText('Buyer wants to use GPU hour')).toBeNull()
+    expect(await screen.findByRole('link', { name: /^Researcher, AI agent, / })).toBeTruthy()
+    // The Agents filter is the agents alone: Talyvor Help is under All.
+    expect(screen.queryByText('Talyvor Help')).toBeNull()
     await fireEvent.press(screen.getByRole('tab', { name: 'All' }))
-    expect(await screen.findByText('Buyer wants to use GPU hour')).toBeTruthy()
+    expect(await screen.findByText('Talyvor Help')).toBeTruthy()
 
     await renderRouter('./src/app', { initialUrl: '/approvals' })
     expect(await screen.findByRole('tab', { name: 'All', selected: true })).toBeTruthy()
-    expect(await screen.findByText('Buyer wants to use GPU hour')).toBeTruthy()
+    expect(await screen.findByText('Needs your yes · $0.20')).toBeTruthy()
     expect(screen).toHavePathname('/')
 
     await renderRouter('./src/app', { initialUrl: '/pay' })
@@ -1580,7 +1600,7 @@ describe('B61.76 the floating tab bar', () => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
     mockBff()
     await renderRouter('./src/app', { initialUrl: '/' })
-    await screen.findByText('Buyer wants to use GPU hour')
+    await screen.findByText('Needs your yes · $0.20')
     fireEvent(screen.getByTestId('tabbar-marker-track'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 364, height: 66 } } })
     const at = () => StyleSheet.flatten(screen.getByTestId('tabbar-marker').props.style).transform?.[0]
     await waitFor(() => expect(at()).toEqual({ translateX: 0 }))
@@ -1612,17 +1632,13 @@ describe('B61.54 the Agents tab', () => {
     { id: 'acc_ag2_usdc', currency: 'USDC', purpose: 'agent', agent_id: 'ag_2', status: 'open', name: 'Buyer · USDC', balance_minor: 12_000_000, test_minor: 0, live_minor: 12_000_000 },
   ]
 
-  test('lists every agent with its picture, what it holds in its own currency and Paused, and opens its page', async () => {
+  test('B68.15: the Agents filter lists every agent as a row with its face and the AI agent label, and a row opens its page', async () => {
     mockBff({ paused: true, accounts })
     await renderRouter('./src/app', { initialUrl: '/agents' })
-    const researcher = await screen.findByRole('link', { name: 'Researcher, paused' })
-    const buyer = screen.getByRole('link', { name: 'Buyer, running' })
-    expect(within(researcher).getByText('Paused')).toBeTruthy()
-    expect(within(buyer).queryByText('Paused')).toBeNull()
-    expect(within(researcher).getByText('£42.50')).toBeTruthy()
-    expect(within(buyer).getByText(/12\.00 USDC/)).toBeTruthy()
-    // The company's own account is not an agent's.
-    expect(screen.queryByText('£1,000.00')).toBeNull()
+    const researcher = await screen.findByRole('link', { name: /^Researcher, AI agent, Paused\. It pays nothing/ })
+    expect(screen.getByRole('link', { name: /^Buyer, AI agent, Needs your yes/ })).toBeTruthy()
+    expect(within(researcher).getByTestId(/^face-.*-asleep$/)).toBeTruthy()
+    expect(screen.getAllByTestId('chat-label-agent')).toHaveLength(2)
     expect(screen.queryByText(/LXC/)).toBeNull()
     expect(screen.getByRole('tab', { name: 'Agents', selected: true })).toBeTruthy()
 
@@ -1630,9 +1646,9 @@ describe('B61.54 the Agents tab', () => {
     expect(await screen.findByTestId('agent-head')).toBeTruthy()
   })
 
-  test('Pause every agent at the top right opens the pause-all screen', async () => {
+  test('Pause every agent on Money opens the pause-all screen', async () => {
     mockBff({ accounts })
-    await renderRouter('./src/app', { initialUrl: '/agents' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await fireEvent.press(await screen.findByRole('link', { name: 'Pause every agent' }))
     expect(await screen.findByRole('button', { name: /Pause every agent/ })).toBeTruthy()
   })
@@ -1656,56 +1672,108 @@ describe('B61.54 the Agents tab', () => {
   })
 })
 
-describe('B57.176 the Agents tab as Pocket Live draws it', () => {
+describe('B68.15 the chat list', () => {
   beforeEach(() => {
     mockStore.clear()
     mockStore.set('talyvor.session', JSON.stringify({ token: 'session-1', expires_at: '2099-01-01T00:00:00Z' }))
   })
-  const accounts = [
-    { id: 'acc_ag1_gbp', currency: 'GBP', purpose: 'agent', agent_id: 'ag_1', status: 'open', name: 'Researcher · GBP', balance_minor: 4_250, test_minor: 0, live_minor: 4_250 },
-    { id: 'acc_ag2_usdc', currency: 'USDC', purpose: 'agent', agent_id: 'ag_2', status: 'open', name: 'Buyer · USDC', balance_minor: 12_000_000, test_minor: 0, live_minor: 12_000_000 },
+  const today = new Date()
+  const at = (daysAgo: number, h = 9, m = 17) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - daysAgo, h, m).toISOString()
+  const fiveDaysAgo = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 5)
+  const agent = (id: string, name: string, rest: object) => ({ kind: 'agent', id, name, state: 'active', waiting: 0, unread: 0, ...rest })
+  // Lens's answer (B68.5), in its order: a request waiting first, then the newest, Talyvor Help last.
+  const CHATS = [
+    agent('ag_2', 'Buyer', { line: 'request', preview: 'Needs your yes · €412.00', at: at(0), waiting: 1 }),
+    agent('ag_1', 'Researcher', { line: 'message', author: 'agent', preview: 'I found three flats', at: at(0, 8, 41), unread: 2 }),
+    { kind: 'room', id: 'rm_1', name: 'Lisbon trip', line: 'room', preview: '2 of 5 tasks taken · €1,240.00 held', at: at(1), waiting: 0, unread: 0 },
+    agent('ag_3', 'Pixel', { line: 'receipt', preview: 'Paid £86.00 to Harbour Print Co', at: at(5) }),
+    { kind: 'help', id: 'help', name: 'Talyvor Help', line: 'help', preview: 'Ask how anything in Talyvor works', at: null, waiting: 0, unread: 0 },
   ]
-  // Each agent's rules in its own currency (B61.88) and this month's spending by agent (B53.9), which mockBff leaves out.
-  const withMonth = () => {
+  const HELP = CHATS.slice(-1)
+  /** mockBff, with Lens's chat list answering `chats`. */
+  const withChats = (chats: unknown[]) => {
     const inner = globalThis.fetch
-    const extra: Record<string, unknown> = {
-      '/api/agents/ag_1/rules': { max_per_request_ulxc: 0, daily_limit_ulxc: 0, monthly_limit_ulxc: 0, approval_above_ulxc: 0, allowed_models: null, allowed_providers: null, active_from: '', active_until: '', timezone: 'UTC', currency: 'GBP', monthly_limit_minor: 0 },
-      '/api/agents/ag_2/rules': { max_per_request_ulxc: 0, daily_limit_ulxc: 0, monthly_limit_ulxc: 0, approval_above_ulxc: 0, allowed_models: null, allowed_providers: null, active_from: '', active_until: '', timezone: 'UTC', currency: 'USDC', monthly_limit_minor: 50_000_000 },
-      '/api/money/spending': { from: '', to: '', payments: [], totals: [{ agent_id: 'ag_2', currency: 'USDC', total_minor: 8_000_000, by_category: null }, { agent_id: 'ag_2', currency: 'GBP', total_minor: 999, by_category: null }] },
-    }
-    globalThis.fetch = jest.fn(async (url: string, init?: RequestInit) => {
-      const path = url.replace('https://bff.test', '').split('?')[0]
-      return path in extra ? new Response(JSON.stringify(extra[path]), { status: 200 }) : inner(url, init)
-    }) as unknown as typeof fetch
+    globalThis.fetch = jest.fn(async (url: string, init?: RequestInit) =>
+      url.replace('https://bff.test', '') === '/api/chats' ? new Response(JSON.stringify({ chats }), { status: 200 }) : inner(url, init),
+    ) as unknown as typeof fetch
+  }
+  const names = () => within(screen.getByTestId('chat-list')).getAllByText(/^(Buyer|Researcher|Lisbon trip|Pixel|Talyvor Help)$/).map((t) => t.props.children)
+  const open = async (chats: unknown[] = CHATS) => {
+    mockBff()
+    withChats(chats)
+    await renderRouter('./src/app', { initialUrl: '/' })
+    await screen.findByTestId('chat-list')
   }
 
-  test('each agent is a card with Running or Paused, and what it spent this month of its monthly limit in its own currency', async () => {
-    mockBff({ paused: true, accounts })
-    withMonth()
-    await renderRouter('./src/app', { initialUrl: '/agents' })
-    const researcher = await screen.findByRole('link', { name: 'Researcher, paused' })
-    const buyer = screen.getByRole('link', { name: 'Buyer, running' })
-    expect(within(researcher).getByText('Paused')).toBeTruthy()
-    expect(within(buyer).getByText('Running')).toBeTruthy()
-    expect(await within(buyer).findByText('8.00 USDC of 50.00 USDC this month')).toBeTruthy()
-    expect(within(buyer).getByLabelText('Buyer: 8.00 USDC of 50.00 USDC this month').props.accessibilityValue.now).toBe(16)
-    // No monthly limit, no line: nothing is drawn against a limit the owner never set.
-    expect(within(researcher).queryByText(/this month/)).toBeNull()
+  test('rows keep Lens’s order with Help last; tangerine counts only a yes, unread is ink; every agent says AI agent; the time is the clock, Yesterday, then the date', async () => {
+    await open()
+    expect(names()).toEqual(['Buyer', 'Researcher', 'Lisbon trip', 'Pixel', 'Talyvor Help'])
+    expect(screen.getByText('Needs your yes · €412.00')).toBeTruthy()
+    expect(screen.getByText('2 of 5 tasks taken · €1,240.00 held')).toBeTruthy()
+    expect(screen.getAllByTestId('chat-count-waiting').map((b) => within(b).getByText(/\d/).props.children)).toEqual([1])
+    expect(screen.getAllByTestId('chat-count-unread').map((b) => within(b).getByText(/\d/).props.children)).toEqual([2])
+    expect(screen.getAllByTestId('chat-label-agent')).toHaveLength(3)
+    expect(screen.getAllByTestId('chat-label-room')).toHaveLength(1)
+    expect(screen.getAllByTestId('chat-label-help')).toHaveLength(1)
+    expect(screen.getByText('09:17')).toBeTruthy()
+    expect(screen.getByText('08:41')).toBeTruthy()
+    expect(screen.getByText('Yesterday')).toBeTruthy()
+    expect(screen.getByText(`${fiveDaysAgo.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][fiveDaysAgo.getMonth()]}`)).toBeTruthy()
+    // The tab's count is the requests waiting.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Chats, 1 waiting' })).toBeTruthy())
   })
 
-  test('the top right has Pause every agent and New agent, and Resume every agent once all are paused', async () => {
-    mockBff({ accounts })
-    withMonth()
-    await renderRouter('./src/app', { initialUrl: '/agents' })
-    expect(await screen.findByRole('link', { name: 'Pause every agent' })).toBeTruthy()
+  test('Agents and Rooms each show their own kind, and say so when there is none', async () => {
+    await open()
+    await fireEvent.press(screen.getByRole('tab', { name: 'Agents' }))
+    expect(names()).toEqual(['Buyer', 'Researcher', 'Pixel'])
+    await fireEvent.press(screen.getByRole('tab', { name: 'Rooms' }))
+    expect(names()).toEqual(['Lisbon trip'])
+
+    await open(HELP)
+    await fireEvent.press(screen.getByRole('tab', { name: 'Agents' }))
+    expect(screen.getByText('No agents yet. Press the plus to make one.')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('tab', { name: 'Rooms' }))
+    expect(screen.getByText('Nothing here yet.')).toBeTruthy()
+  })
+
+  test('Search filters by name as you type, says when nothing matches, and pressed again clears', async () => {
+    await open()
+    await fireEvent.press(screen.getByRole('button', { name: 'Search chats' }))
+    await fireEvent.changeText(screen.getByPlaceholderText('Search chats'), 'pix')
+    expect(names()).toEqual(['Pixel'])
+    await fireEvent.changeText(screen.getByPlaceholderText('Search chats'), 'nobody')
+    expect(screen.getByText('No chat with that name.')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: 'Search chats' }))
+    expect(screen.queryByPlaceholderText('Search chats')).toBeNull()
+    expect(names()).toEqual(['Buyer', 'Researcher', 'Lisbon trip', 'Pixel', 'Talyvor Help'])
+  })
+
+  test('an agent’s row opens its page, Help opens Help, the total opens Money and Pay opens Pay; a Room’s row opens nothing yet', async () => {
+    await open()
+    expect(screen.queryByRole('link', { name: /^Lisbon trip, / })).toBeNull()
+    await fireEvent.press(screen.getByRole('link', { name: /^Researcher, AI agent, I found three flats/ }))
+    expect(await screen.findByTestId('agent-head')).toBeTruthy()
+
+    await open()
+    await fireEvent.press(screen.getByRole('link', { name: /^Talyvor Help, AI, / }))
+    await waitFor(() => expect(screen).toHavePathname('/help'))
+
+    await open()
+    await fireEvent.press(await screen.findByRole('link', { name: /total, open Money$/ }))
+    await waitFor(() => expect(screen).toHavePathname('/money'))
+
+    await open()
+    await fireEvent.press(await screen.findByRole('button', { name: 'Pay' }))
+    expect(await screen.findByRole('header', { name: 'Pay' })).toBeTruthy()
+  })
+
+  test('New opens its sheet, and New agent opens the new agent', async () => {
+    await open()
+    await fireEvent.press(screen.getByRole('button', { name: 'New' }))
+    expect(await screen.findByText('Its own account, card and limits')).toBeTruthy()
     await fireEvent.press(screen.getByRole('link', { name: 'New agent' }))
     expect(await screen.findByText('Which agent?')).toBeTruthy()
-
-    mockBff({ accounts, allPaused: true })
-    withMonth()
-    await renderRouter('./src/app', { initialUrl: '/agents' })
-    await fireEvent.press(await screen.findByRole('link', { name: 'Resume every agent' }))
-    expect(await screen.findByText('Every agent is paused')).toBeTruthy()
   })
 })
 
@@ -1723,7 +1791,7 @@ describe('B59.3 a hidden area is not there', () => {
     expect(chatTab()).toHaveLength(0)
 
     await renderRouter('./src/app', { initialUrl: '/chat' })
-    expect(await screen.findByText('Buyer wants to use GPU hour')).toBeTruthy()
+    expect(await screen.findByText('Needs your yes · $0.20')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Chats, 1 waiting', selected: true })).toBeTruthy()
     expect(chatTab()).toHaveLength(0)
   })
@@ -1754,13 +1822,13 @@ describe('B61.77 a decision that is its own screen opens as a sheet', () => {
     expect(screen.queryByText('Pay Kite Accounting £180.00')).toBeNull()
   })
 
-  test('Pause every agent opens over Chats, and Close returns to Chats', async () => {
+  test('Pause every agent opens over Money, and Close returns to Money', async () => {
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await fireEvent.press(await screen.findByRole('link', { name: 'Pause every agent' }))
     expect(await screen.findByText('Pause every agent?')).toBeTruthy()
     await fireEvent.press(screen.getByRole('button', { name: 'Close' }))
-    await waitFor(() => expect(screen).toHavePathname('/'))
+    await waitFor(() => expect(screen).toHavePathname('/money'))
     expect(screen.queryByText('Pause every agent?')).toBeNull()
   })
 
@@ -1872,7 +1940,7 @@ describe('B61.15 no LXC on any screen', () => {
   test.each([
     ['Home', '/money', 'Your team’s agents'],
     ["an agent's page", '/agents/ag_1', 'Spent this month: $0.40'],
-    ['Chats', '/', 'Buyer wants to use GPU hour'],
+    ['Chats', '/', 'Needs your yes · $0.20'],
     ["an agent's approval", '/approvals/apr_1', 'Budget left after'],
     ['the statement', '/statement', 'Spent on a request'],
     ['Activity', '/activity', 'Activity'],

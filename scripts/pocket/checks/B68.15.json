@@ -1,0 +1,38 @@
+[
+ {
+  "route": "/",
+  "screen": "b68-15",
+  "name": "chats",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the reference's rows are its own sample (Juno, Scout, Pixel); the app's rows are the shots' sample workspace from /api/chats"
+ },
+ {
+  "route": "/",
+  "screen": "b68-15",
+  "name": "chats",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the reference's rows are its own sample (Juno, Scout, Pixel); the app's rows are the shots' sample workspace from /api/chats",
+  "dark": true
+ },
+ {
+  "route": "/?filter=rooms",
+  "screen": "b68-15",
+  "name": "rooms",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); P.top().st.f = 'Rooms'; P.redrawTop()",
+  "words": "report",
+  "why": "the reference's rows are its own sample; the app's rows are the shots' sample workspace from /api/chats"
+ },
+ {
+  "route": "/",
+  "screen": "b68-15",
+  "name": "new",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); await P.openSheet('newChat')",
+  "press": [
+   "New"
+  ],
+  "words": "report",
+  "why": "New Room and Scan a code: the phone has no Room maker and no scanner yet (owed in the PR)"
+ }
+]

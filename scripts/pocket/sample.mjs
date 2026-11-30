@@ -53,6 +53,16 @@ const sandbox = (capability, name) => ({ capability, name, class: 'GREEN', real_
 const ANSWERS = {
   '/api/agents': { workspace_balance_ulxc: lxc(124_800), allocated_ulxc: lxc(33_900), unallocated_ulxc: lxc(90_900), spent_ulxc: lxc(28_000), agents },
   '/api/agents/approvals': { approvals },
+  // B68.15: the chat list as Lens words and orders it (B68.5): requests waiting first, then the newest, Help last.
+  '/api/chats': {
+    chats: [
+      { kind: 'agent', id: 'agt_research', name: 'Research', colour: 'cobalt', face: 'circle', state: 'active', line: 'request', preview: 'Needs your yes · $340.00', at: '2026-10-22T08:17:00Z', waiting: 1, unread: 0 },
+      { kind: 'agent', id: 'agt_sales', name: 'Sales', colour: 'orchid', face: 'squircle', state: 'active', line: 'request', preview: 'Needs your yes · $90.00', at: '2026-10-22T07:41:00Z', waiting: 1, unread: 0 },
+      { kind: 'room', id: 'room_lisbon', name: 'Lisbon trip', line: 'room', preview: '2 of 5 tasks taken · €1,240.00 held', at: '2026-10-21T18:20:00Z', waiting: 0, unread: 0, tasks: { total: 5, taken: 2 }, held: { minor: 124_000, currency: 'EUR' } },
+      { kind: 'agent', id: 'agt_ops', name: 'Ops', colour: 'lemon', face: 'flower', state: 'paused', line: 'paused', preview: 'Paused. It pays nothing', at: '2026-10-21T17:00:00Z', waiting: 0, unread: 0 },
+      { kind: 'help', id: 'help', name: 'Talyvor Help', line: 'help', preview: 'Ask how anything in Talyvor works', at: null, waiting: 0, unread: 0 },
+    ],
+  },
   // B57.71: Pause every agent, instant; starting them again is signed over the resume-all challenge.
   '/api/agents/pause-all': { all_paused: true },
   '/api/agents/resume-all/challenge': { challenge: 'ch_resume_all' },
@@ -117,7 +127,7 @@ const ANSWERS = {
   '/api/money/payments': {
     payments: [{ id: 'pm_kite', payee_id: 'py_kite', payee_name: 'Kite Accounting', amount_minor: 45_000, currency: 'USD', reference: 'October bookkeeping', status: 'completed', created_at: '2026-10-01T10:00:00Z' }],
   },
-  '/api/money/accounts': { accounts: [{ id: 'acc_usd', currency: 'USD', purpose: 'company', status: 'open', name: '', balance_minor: 320_000 }] },
+  '/api/money/accounts': { accounts: [{ id: 'acc_usd', currency: 'USD', purpose: 'company', status: 'open', name: '', balance_minor: 320_000, test_minor: 0, live_minor: 320_000 }] },
   // B59.26 — the dollar account's card payments: one to dispute, one with the card issuer, one won and one refunded.
   '/api/money/accounts/acc_usd/statement': {
     account_id: 'acc_usd',
