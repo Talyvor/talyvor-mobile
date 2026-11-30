@@ -388,7 +388,7 @@ function Round({ icon, label, accessibilityLabel, disabled, hint, onPress }: { i
       accessibilityHint={disabled ? hint : undefined}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [{ alignItems: 'center', gap: 6, minWidth: 72 }, (pressed || disabled) && { opacity: 0.6 }]}>
+      style={({ pressed }) => [{ alignItems: 'center', gap: 6, minWidth: 72 }, pressed && !disabled && { opacity: 0.6 }, disabled && { opacity: 0.45 }]}>
       <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.cloud, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} color={c.ink} />
       </View>

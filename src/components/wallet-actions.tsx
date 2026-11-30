@@ -58,8 +58,9 @@ function Round({ icon, label, primary, onPress, link, held }: { icon: IconName; 
       accessibilityHint={held}
       disabled={held !== undefined}
       onPress={onPress}
-      style={{ flex: 1, maxWidth: 84, alignItems: 'center', gap: 7, opacity: held !== undefined ? 0.6 : 1 }}>
-      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: primary ? c.primary : c.cloud, boxShadow: primary ? undefined : `inset 0 0 0 1px ${c.frostLine}`, alignItems: 'center', justifyContent: 'center' }}>
+      style={{ flex: 1, maxWidth: 84, alignItems: 'center', gap: 7, opacity: held !== undefined ? 0.45 : 1 }}>
+      {/* B57.251 — greyed out as Pocket's .btn[disabled]: .45 and no ring */}
+      <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: primary ? c.primary : c.cloud, boxShadow: primary || held !== undefined ? undefined : `inset 0 0 0 1px ${c.frostLine}`, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} color={primary ? c.onPrimary : c.ink} />
       </View>
       <Text style={{ fontFamily: fonts.uiBold, fontSize: 12.5, color: c.ink, textAlign: 'center' }}>{label}</Text>
