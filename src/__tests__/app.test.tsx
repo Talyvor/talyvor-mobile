@@ -1632,7 +1632,7 @@ describe('B61.54 the Agents tab', () => {
     { id: 'acc_ag2_usdc', currency: 'USDC', purpose: 'agent', agent_id: 'ag_2', status: 'open', name: 'Buyer · USDC', balance_minor: 12_000_000, test_minor: 0, live_minor: 12_000_000 },
   ]
 
-  test('B68.15: the Agents filter lists every agent as a row with its face and the AI agent label, and a row opens its page', async () => {
+  test('B68.15: the Agents filter lists every agent as a row with its face and the AI agent label, and a row opens its chat (B68.16)', async () => {
     mockBff({ paused: true, accounts })
     await renderRouter('./src/app', { initialUrl: '/agents' })
     const researcher = await screen.findByRole('link', { name: /^Researcher, AI agent, Paused\. It pays nothing/ })
@@ -1643,7 +1643,7 @@ describe('B61.54 the Agents tab', () => {
     expect(screen.getByRole('tab', { name: 'Agents', selected: true })).toBeTruthy()
 
     await fireEvent.press(researcher)
-    expect(await screen.findByTestId('agent-head')).toBeTruthy()
+    await waitFor(() => expect(screen).toHavePathname('/chats/ag_1'))
   })
 
   test('Pause every agent on Money opens the pause-all screen', async () => {
@@ -1749,11 +1749,11 @@ describe('B68.15 the chat list', () => {
     expect(names()).toEqual(['Buyer', 'Researcher', 'Lisbon trip', 'Pixel', 'Talyvor Help'])
   })
 
-  test('an agent’s row opens its page, Help opens Help, the total opens Money and Pay opens Pay; a Room’s row opens nothing yet', async () => {
+  test('an agent’s row opens its chat (B68.16), Help opens Help, the total opens Money and Pay opens Pay; a Room’s row opens nothing yet', async () => {
     await open()
     expect(screen.queryByRole('link', { name: /^Lisbon trip, / })).toBeNull()
     await fireEvent.press(screen.getByRole('link', { name: /^Researcher, AI agent, I found three flats/ }))
-    expect(await screen.findByTestId('agent-head')).toBeTruthy()
+    await waitFor(() => expect(screen).toHavePathname('/chats/ag_1'))
 
     await open()
     await fireEvent.press(screen.getByRole('link', { name: /^Talyvor Help, AI, / }))

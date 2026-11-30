@@ -45,7 +45,8 @@ export type AgentData = {
 }
 
 /** One agent's screen; `onChanged` reads it again after a write. */
-/** `opens` draws the screen with a sheet open, as the home-screen widget's Resume and Fund ask (B57.77). */
+/** `opens` draws the screen with a sheet open, as the home-screen widget's Resume and Fund ask (B57.77), and a chat's
+ * Take back (B68.16). */
 /** `topUp` is the move an agent's top-up link asks for (B48.45), drawn under the actions until `onTopUpClosed`. */
 export function AgentView({
   data,
@@ -56,7 +57,7 @@ export function AgentView({
 }: {
   data: AgentData
   onChanged: () => void
-  opens?: 'resume' | 'fund'
+  opens?: 'resume' | 'fund' | 'take_back'
   topUp?: string
   onTopUpClosed?: () => void
 }) {
@@ -80,7 +81,7 @@ export function AgentView({
   const instant = shows?.instantTransfer === true
   const held = shows ? balancesByCurrency(summary.currency_accounts ?? [], shows) : []
   const [instantSaid, setInstantSaid] = useState('')
-  const [funding, setFunding] = useState<FundingDirection | null>(opens === 'fund' ? 'to_agent' : null)
+  const [funding, setFunding] = useState<FundingDirection | null>(opens === 'fund' ? 'to_agent' : opens === 'take_back' ? 'to_company' : null)
   const [moved, setMoved] = useState('')
   const [rulesOpen, setRulesOpen] = useState(false)
   // B61.120 — the Merchants and categories row: Edit opens its choices, Save sends them only when they changed.

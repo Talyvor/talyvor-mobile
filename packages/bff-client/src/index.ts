@@ -1283,6 +1283,73 @@ export interface ChatRow {
   held?: ChatMoney
 }
 
+/** B68.16 — who decided a request in an agent's thread: the owner, a person by their role, or an approver agent. */
+export interface ThreadBy {
+  kind: 'owner' | 'role' | 'agent' | ''
+  user_id?: string
+  role?: string
+  agent_id?: string
+}
+
+/** B68.16 — a message in an agent's thread (Lens economy.ThreadMessage, B68.2): the owner's or the agent's, plain text. */
+export interface ThreadMessage {
+  id: string
+  author: 'owner' | 'agent'
+  author_id: string
+  body: string
+  created_at: string
+  /** on an owner's message: why the agent wrote no reply to it (B68.3) */
+  stopped?: string
+}
+
+/** B68.16 — an approval the agent asked for, as a request while it waits and as a decision once decided or run out. */
+export interface ThreadRequest {
+  approval_id: string
+  kind?: string
+  amount: ChatMoney
+  payee?: { kind: string; id: string; name: string }
+  model?: string
+  rule: string
+  asks_above: ChatMoney | null
+  left_this_month_after: ChatMoney | null
+  expires_at: string | null
+  /** approved, declined or expired on a decision */
+  outcome?: 'approved' | 'declined' | 'expired'
+  decided_at?: string | null
+  by?: ThreadBy | null
+}
+
+/** B68.16 — a payment the agent made: inside its rules (`approved` false), or one a person or an approver agent approved. */
+export interface ThreadReceipt {
+  id: string
+  amount: ChatMoney
+  payee: { kind: string; id: string; name: string }
+  rail: 'account' | 'card' | 'lxc' | 'marketplace_bill' | string
+  approved: boolean
+  approval_id?: string
+  by?: ThreadBy | null
+}
+
+/** B68.16 — one item of an agent's thread (Lens economy.ThreadItem, B68.4): a message, a request, a decision or a receipt,
+ * read from Lens's own records. */
+export interface ThreadItem {
+  kind: 'message' | 'request' | 'decision' | 'receipt'
+  at: string
+  /** on an agent's message that is the task of the card after it */
+  about?: string
+  message?: ThreadMessage
+  request?: ThreadRequest
+  receipt?: ThreadReceipt
+}
+
+/** B68.16 — one page of an agent's thread, oldest first; next_cursor reads the page before it. */
+export interface ThreadTimeline {
+  agent_id: string
+  items: ThreadItem[] | null
+  next_cursor?: string
+  read_at: string | null
+}
+
 /** B61.39 — the Help chat (suite B61.38, the BFF's help_chat.go): who wrote a line is the person, Help's AI, or a person
  * on Talyvor's team, who answers in the same chat later. */
 export type HelpBy = 'you' | 'ai' | 'team'
@@ -1917,6 +1984,12 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     /** B61.39 — the Help chat the BFF keeps for the workspace, 30 days. */
     /** B68.15 — the chat list: every agent, every Room the workspace is in, and Talyvor Help last, in Lens's order. */
     chats: async () => (await call<{ chats: ChatRow[] | null }>('GET', '/api/chats')).chats ?? [],
+    /** B68.16 — the newest page of an agent's thread, oldest first: its messages, requests, decisions and receipts (B68.4). */
+    agentThread: (id: string) => call<ThreadTimeline>('GET', `/api/agents/${e(id)}/thread`),
+    /** B68.16 — the owner writes to the agent; its reply lands in the thread later (B68.3). A message moves no money. */
+    sendAgentMessage: (id: string, body: string) => call<ThreadMessage>('POST', `/api/agents/${e(id)}/messages`, { body }),
+    /** B68.16 — marks the agent's thread read for this person. */
+    markAgentThreadRead: (id: string) => call<{ agent_id: string; read_at: string }>('POST', `/api/agents/${e(id)}/read`),
     helpChat: async () => (await call<{ messages: HelpMessage[] | null }>('GET', '/api/help/chat')).messages ?? [],
     /** Asks one question from `page`; answers the chat with the reply last. Past the day's questions: HelpLimitError. */
     askHelp: async (question: string, page: string) => (await call<{ messages: HelpMessage[] | null }>('POST', '/api/help/ask', { question, page })).messages ?? [],

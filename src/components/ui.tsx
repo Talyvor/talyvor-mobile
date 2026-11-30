@@ -68,8 +68,11 @@ export function Screen({
   fill,
   sheet,
   still,
+  header,
 }: {
   children: ReactNode
+  /** B68.16 — what stays put above the scroll, as a chat's header does */
+  header?: ReactNode
   onRefresh?: () => void
   refreshing?: boolean
   footer?: ReactNode
@@ -85,7 +88,7 @@ export function Screen({
   return (
     <ScreenHues hues={hues}>
       <SurfaceContext.Provider value={sheet ? 'sheet' : 'glass'}>
-        <ScreenBody {...{ onRefresh, refreshing, footer, backdrop, agent, hues, toEnd, fill, sheet, still }}>{children}</ScreenBody>
+        <ScreenBody {...{ onRefresh, refreshing, footer, backdrop, agent, hues, toEnd, fill, sheet, still, header }}>{children}</ScreenBody>
       </SurfaceContext.Provider>
     </ScreenHues>
   )
@@ -103,6 +106,7 @@ function ScreenBody({
   fill,
   sheet,
   still,
+  header,
 }: Parameters<typeof Screen>[0]) {
   const { c } = useTheme()
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null)
@@ -126,6 +130,7 @@ function ScreenBody({
     <View style={{ flex: 1, backgroundColor: c.page }}>
       {sheet ? <SheetWash /> : <Backdrop strength={backdrop ?? 'calm'} agent={agent} hues={hues} scrollY={scrollY} still={still} />}
       <SafeAreaView style={{ flex: 1 }} edges={footer ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']}>
+        {header ? <View style={styles.header}>{header}</View> : null}
         {footer ? (
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             {body}
@@ -548,6 +553,7 @@ export function LoadState({ loading, error }: { loading: boolean; error: unknown
 const styles = StyleSheet.create({
   screen: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 40, gap: 14 },
   footer: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12, gap: 4 },
+  header: { paddingHorizontal: 18, paddingVertical: 6 },
   eyebrow: { fontFamily: fonts.uiMedium, fontSize: 12, lineHeight: 16, letterSpacing: 0.48, textTransform: 'uppercase', marginTop: 10 },
   headline: { fontFamily: fonts.display, fontSize: 29, lineHeight: 34, letterSpacing: -0.45 },
   body: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 22 },

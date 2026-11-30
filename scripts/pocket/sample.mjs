@@ -63,6 +63,20 @@ const ANSWERS = {
       { kind: 'help', id: 'help', name: 'Talyvor Help', line: 'help', preview: 'Ask how anything in Talyvor works', at: null, waiting: 0, unread: 0 },
     ],
   },
+  // B68.16: Research's chat as Lens's timeline draws it (B68.4): what the owner asked, a receipt inside its rules, its
+  // words on the request, and the request waiting for a yes.
+  '/api/agents/agt_research/thread': {
+    agent_id: 'agt_research',
+    read_at: null,
+    items: [
+      { kind: 'message', at: '2026-10-21T13:58:00Z', message: { id: '41', author: 'owner', author_id: 'usr_maya', body: 'Buy the October market report when it is out', created_at: '2026-10-21T13:58:00Z' } },
+      { kind: 'message', at: '2026-10-21T14:05:00Z', about: 'prf_report', message: { id: '42', author: 'agent', author_id: 'agt_research', body: 'It is out. Bought it from Northwind Data, inside my limits.', created_at: '2026-10-21T14:05:00Z' } },
+      { kind: 'receipt', at: '2026-10-21T14:05:00Z', receipt: { id: 'prf_report', amount: { minor: 18_640, currency: 'USD' }, payee: { kind: 'merchant', id: 'm_northwind', name: 'Northwind Data' }, rail: 'card', approved: false } },
+      { kind: 'message', at: '2026-10-22T08:17:00Z', message: { id: '43', author: 'agent', author_id: 'agt_research', body: 'The October hosting invoice is $340.00. That is above my $250.00 limit, so it needs your yes.', created_at: '2026-10-22T08:17:00Z' } },
+      { kind: 'request', at: '2026-10-22T08:17:00Z', request: { approval_id: 'apr_acme', amount: { minor: 34_000, currency: 'USD' }, payee: { kind: 'outside', id: 'py_acme', name: 'Acme Hosting' }, rule: 'approval_above', asks_above: { minor: 25_000, currency: 'USD' }, left_this_month_after: { minor: 42_000, currency: 'USD' }, expires_at: '2026-10-23T08:17:00Z' } },
+    ],
+  },
+  '/api/agents/agt_research/read': { agent_id: 'agt_research', read_at: SAMPLE_NOW },
   // B57.71: Pause every agent, instant; starting them again is signed over the resume-all challenge.
   '/api/agents/pause-all': { all_paused: true },
   '/api/agents/resume-all/challenge': { challenge: 'ch_resume_all' },
