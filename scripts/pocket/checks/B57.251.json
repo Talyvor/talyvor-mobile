@@ -1,0 +1,246 @@
+[
+ {
+  "route": "/",
+  "screen": "p-home",
+  "name": "home-held",
+  "words": "report",
+  "why": "B57.251: the held-for-review state in Pocket (.note2 and .btn[disabled]), which the Pocket reference does not draw; Words to confirm",
+  "answers": {
+   "/api/workspace/account": {
+    "workspace_id": "ws_1",
+    "account_type": "business",
+    "money_kind": "hybrid",
+    "under_review": true,
+    "notice": "We’re checking a few details on your account. We’ll be in touch."
+   },
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/wallets",
+  "screen": "p-home",
+  "name": "wallets-held",
+  "words": "report",
+  "why": "B57.251: the held-for-review state in Pocket (.note2 and .btn[disabled]), which the Pocket reference does not draw; Words to confirm",
+  "answers": {
+   "/api/workspace/account": {
+    "workspace_id": "ws_1",
+    "account_type": "business",
+    "money_kind": "hybrid",
+    "under_review": true,
+    "notice": "We’re checking a few details on your account. We’ll be in touch."
+   },
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/payees/py_kite",
+  "screen": "p-pay-kite",
+  "name": "payee-held",
+  "words": "report",
+  "why": "B57.251: the held-for-review state in Pocket (.note2 and .btn[disabled]), which the Pocket reference does not draw; Words to confirm",
+  "answers": {
+   "/api/workspace/account": {
+    "workspace_id": "ws_1",
+    "account_type": "business",
+    "money_kind": "hybrid",
+    "under_review": true,
+    "notice": "We’re checking a few details on your account. We’ll be in touch."
+   },
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/agents/agt_research",
+  "screen": "p-agent-research",
+  "name": "agent-held",
+  "words": "report",
+  "why": "B57.251: the held-for-review state in Pocket (.note2 and .btn[disabled]), which the Pocket reference does not draw; Words to confirm",
+  "answers": {
+   "/api/workspace/account": {
+    "workspace_id": "ws_1",
+    "account_type": "business",
+    "money_kind": "hybrid",
+    "under_review": true,
+    "notice": "We’re checking a few details on your account. We’ll be in touch."
+   },
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/",
+  "screen": "p-home",
+  "name": "home-held",
+  "words": "report",
+  "why": "B57.251: the held-for-review state in Pocket (.note2 and .btn[disabled]), which the Pocket reference does not draw; Words to confirm",
+  "answers": {
+   "/api/workspace/account": {
+    "workspace_id": "ws_1",
+    "account_type": "business",
+    "money_kind": "hybrid",
+    "under_review": true,
+    "notice": "We’re checking a few details on your account. We’ll be in touch."
+   },
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     }
+    ]
+   }
+  },
+  "dark": true
+ },
+ {
+  "route": "/wallets",
+  "screen": "p-home",
+  "name": "wallets-held",
+  "words": "report",
+  "why": "B57.251: the held-for-review state in Pocket (.note2 and .btn[disabled]), which the Pocket reference does not draw; Words to confirm",
+  "answers": {
+   "/api/workspace/account": {
+    "workspace_id": "ws_1",
+    "account_type": "business",
+    "money_kind": "hybrid",
+    "under_review": true,
+    "notice": "We’re checking a few details on your account. We’ll be in touch."
+   },
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     }
+    ]
+   }
+  },
+  "dark": true
+ },
+ {
+  "route": "/payees/py_kite",
+  "screen": "p-pay-kite",
+  "name": "payee-held",
+  "words": "report",
+  "why": "B57.251: the held-for-review state in Pocket (.note2 and .btn[disabled]), which the Pocket reference does not draw; Words to confirm",
+  "answers": {
+   "/api/workspace/account": {
+    "workspace_id": "ws_1",
+    "account_type": "business",
+    "money_kind": "hybrid",
+    "under_review": true,
+    "notice": "We’re checking a few details on your account. We’ll be in touch."
+   },
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     }
+    ]
+   }
+  },
+  "dark": true
+ },
+ {
+  "route": "/agents/agt_research",
+  "screen": "p-agent-research",
+  "name": "agent-held",
+  "words": "report",
+  "why": "B57.251: the held-for-review state in Pocket (.note2 and .btn[disabled]), which the Pocket reference does not draw; Words to confirm",
+  "answers": {
+   "/api/workspace/account": {
+    "workspace_id": "ws_1",
+    "account_type": "business",
+    "money_kind": "hybrid",
+    "under_review": true,
+    "notice": "We’re checking a few details on your account. We’ll be in touch."
+   },
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     }
+    ]
+   }
+  },
+  "dark": true
+ }
+]

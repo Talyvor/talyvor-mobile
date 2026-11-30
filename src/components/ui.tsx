@@ -282,7 +282,7 @@ export function Button({
       hitSlop={small ? 8 : undefined}
       ripple={variant === 'primary' ? 'onPrimary' : variant === 'ghost' ? undefined : 'ink'}
       radius={small ? 17 : 26}
-      style={({ pressed }) => [styles.button, box, glow, did, small ? styles.small : variant === 'primary' && { alignSelf: 'stretch' }, ((pressed || disabled) && !done) && { opacity: 0.6 }]}>
+      style={({ pressed }) => [styles.button, box, glow, did, small ? styles.small : variant === 'primary' && { alignSelf: 'stretch' }, pressed && !disabled && !done && { opacity: 0.6 }, disabled && !done && { opacity: 0.45 }]}>
       {done ? (
         <DoneTick colour={dark ? '#06281A' : '#FFFFFF'} />
       ) : icon ? (

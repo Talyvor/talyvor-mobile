@@ -162,10 +162,11 @@ function QuickAction({ href, label, words, icon, held }: { href: '/pay' | '/inst
   const [lifted, setLifted] = useState(0)
   const ripple = useRipple('ink', 24)
   const outer = useRef(72)
-  // B30.151 — greyed out while the account is held for review, with the held sentence as its reason.
+  // B30.151 — greyed out while the account is held for review, with the held sentence as its reason; B57.251: at Pocket's
+  // .btn[disabled] .45.
   if (held !== undefined)
     return (
-      <View accessible accessibilityRole="link" accessibilityLabel={label} accessibilityState={{ disabled: true }} accessibilityHint={held} style={{ alignItems: 'center', gap: 6, minWidth: 72, opacity: 0.6 }}>
+      <View accessible accessibilityRole="link" accessibilityLabel={label} accessibilityState={{ disabled: true }} accessibilityHint={held} style={{ alignItems: 'center', gap: 6, minWidth: 72, opacity: 0.45 }}>
         <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.cloud, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={icon} color={c.ink} />
         </View>
