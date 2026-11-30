@@ -28,11 +28,19 @@ export default function AgentScreen() {
       if (err instanceof BffError && err.status === 404) return null
       throw err
     }
-    const [summary, rules, pins, device] = await Promise.all([
+    const [summary, rules, pins, device, schedules] = await Promise.all([
       client.summary(id).catch(gone),
       client.rules(id).catch(gone),
       pinnedAgents(),
       phoneKey(client),
+      // B57.253 — the Scheduled payments row's line; without the list the row keeps its own words.
+      client.schedules().then(
+        (list) => list.schedules ?? [],
+        (err: unknown) => {
+          if (err instanceof BffError) return null
+          throw err
+        },
+      ),
     ])
     return summary && rules
       ? {
@@ -40,6 +48,7 @@ export default function AgentScreen() {
           rules,
           pinned: pins.includes(id),
           signs: !!device?.here,
+          schedules,
         }
       : 'gone'
   }, [client, id])

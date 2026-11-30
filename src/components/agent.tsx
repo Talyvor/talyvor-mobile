@@ -1,4 +1,4 @@
-import { BffError, type AgentRules, type AgentRulesSave, type AgentSummary, formatLXC, merchantCategoriesText, merchantsSave, merchantsSummary, refusalText, rulesInWords, rulesSave } from '@talyvor/bff-client'
+import { BffError, type AgentRules, type AgentRulesSave, type AgentSchedule, type AgentSummary, formatLXC, merchantCategoriesText, merchantsSave, merchantsSummary, refusalText, rulesInWords, rulesSave } from '@talyvor/bff-client'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
@@ -12,6 +12,7 @@ import { fonts, useTheme } from '../theme'
 import { setPinned, syncWidget } from '../widget-sync'
 import { PendingApprovals } from './approval-card'
 import { AgentFundingSheet, type FundingDirection } from './agent-funding'
+import { schedulesLine } from './agent-schedules'
 import { TopUpLink } from './agent-wallet'
 import { Face } from './face'
 import { Icon, type IconName } from './icon'
@@ -39,6 +40,8 @@ export type AgentData = {
   rules: AgentRules
   pinned: boolean
   signs: boolean
+  /** B57.253 — the workspace's schedules, for the Scheduled payments row's line; null when they could not be read */
+  schedules?: AgentSchedule[] | null
 }
 
 /** One agent's screen; `onChanged` reads it again after a write. */
@@ -239,7 +242,7 @@ export function AgentView({
         <Row
           left={<Icon name="clock" color={c.ink} />}
           title="Scheduled payments"
-          sub="Set up, edit, pause or stop"
+          sub={schedulesLine(agent, data.schedules) ?? 'Set up, edit, pause or stop'}
           right={<Icon name="chev" color={c.ink3} />}
           onPress={() => router.push({ pathname: '/schedules/[id]', params: { id: agent.id } })}
         />
