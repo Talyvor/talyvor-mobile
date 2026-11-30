@@ -46,7 +46,7 @@ export default function SpendingScreen() {
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
       {/* B61.54 — off the tab bar: it opens from Home and from Activity. */}
-      <Back home="/" />
+      <Back home="/money" />
       <Eyebrow>Spending</Eyebrow>
       <Headline>Where your money went</Headline>
       <LoadState loading={loading && !data} error={error} />

@@ -132,7 +132,7 @@ const sheet = () => within(screen.getByTestId('approval-sheet'))
 
 test('Review opens the sheet over Home: what pays it, the budget left after, when it expires, Sandbox, and Face ID', async () => {
   mockBff()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Review: Research wants to pay Acme Hosting' }))
 
   await waitFor(() => expect(sheet().getByText('$420.00 of $2,000.00')).toBeTruthy())
@@ -161,7 +161,7 @@ test('Review opens the sheet over Home: what pays it, the budget left after, whe
 
 test('Approve with Face ID signs this approval’s challenge, then the result screen says what happens next', async () => {
   const { calls } = mockBff()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Review: Research wants to pay Acme Hosting' }))
   await fireEvent.press(await screen.findByRole('button', { name: 'Approve with Face ID' }))
 
@@ -183,7 +183,7 @@ test('Approve with Face ID signs this approval’s challenge, then the result sc
 
 test('over a Business’s second approver line, says why it asks and that the first approval waits for a second approver', async () => {
   mockBff({ over: true })
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Review: Research wants to pay Acme Hosting' }))
   await waitFor(() => expect(sheet().getByLabelText('Why it’s asking: Over the second approver line')).toBeTruthy())
   expect(sheet().queryByLabelText('Why it’s asking: It asks you above $250.00')).toBeNull()
@@ -199,7 +199,7 @@ test('over a Business’s second approver line, says why it asks and that the fi
 
 test('refuses the same person’s second approval over the line in words', async () => {
   mockBff({ over: true, waiting: true })
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Review: Research wants to pay Acme Hosting' }))
   await waitFor(() => expect(within(sheet().getByTestId('second-note')).getByText('Approved once. Waiting for a second approver.')).toBeTruthy())
   await fireEvent.press(sheet().getByRole('button', { name: 'Approve with Face ID' }))
@@ -210,7 +210,7 @@ test('refuses the same person’s second approval over the line in words', async
 
 test('Decline signs, keeps the reason, and the declined screen says what declining does and the budget left', async () => {
   const { calls } = mockBff()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Review: Research wants to pay Acme Hosting' }))
   await fireEvent.press(await screen.findByRole('button', { name: 'Decline' }))
   await fireEvent.changeText(screen.getByLabelText('Why (optional, the agent sees it)'), 'not this month')
@@ -231,7 +231,7 @@ test('Decline signs, keeps the reason, and the declined screen says what declini
 
 test('Next opens the next request’s sheet, and Done closes the result', async () => {
   mockBff()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Review: Research wants to pay Acme Hosting' }))
   await fireEvent.press(await screen.findByRole('button', { name: 'Approve with Face ID' }))
   await fireEvent.press(await screen.findByRole('button', { name: 'Next: Sales wants to use Lead finder' }))

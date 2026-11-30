@@ -94,7 +94,7 @@ export default function ActivityScreen() {
   const [tab, setTab] = useState<'All' | 'Statements'>(params.tab === 'statements' ? 'Statements' : 'All')
   return tab === 'Statements' ? (
     <Screen>
-      <Back home="/" />
+      <Back home="/money" />
       <Headline>Activity</Headline>
       <Tabs tabs={['All', 'Statements'] as const} value={tab} onChange={setTab} />
       <StatementsTab />
@@ -154,7 +154,7 @@ function Movements({ agent: agentParam, tabs }: { agent?: string; tabs: ReactNod
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
-      <Back home="/" />
+      <Back home="/money" />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <Headline>Activity</Headline>
         <MoneyLabel capability={AGENT_CREDIT} />

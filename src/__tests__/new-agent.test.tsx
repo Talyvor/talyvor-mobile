@@ -88,7 +88,7 @@ async function setRule(row: RegExp, field: string, value: string) {
 
 async function openNewAgent() {
   await renderRouter('./src/app', { initialUrl: '/agents' })
-  await fireEvent.press(await screen.findByText('New agent'))
+  await fireEvent.press(await screen.findByRole('link', { name: 'New agent' }))
   expect(await screen.findByText('Which agent?')).toBeTruthy()
 }
 

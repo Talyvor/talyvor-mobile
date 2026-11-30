@@ -7,7 +7,7 @@ import { AccountHeldNotice } from '@/components/account-held'
 import { Icon } from '@/components/icon'
 import { MoneyLabel, PAY_OUT } from '@/components/money-label'
 import { PayToAPerson } from '@/components/pay-a-person'
-import { Body, Card, Eyebrow, Headline, LoadState, Row, Screen, useLoad } from '@/components/ui'
+import { Back, Body, Card, Eyebrow, Headline, LoadState, Row, Screen, useLoad } from '@/components/ui'
 import { useSession } from '@/session'
 import { useTheme } from '@/theme'
 import { lastPaid } from '@/widget-sync'
@@ -26,6 +26,8 @@ export default function PayScreen() {
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
+      {/* B68.14 — a page opened from Money and from Chats, no longer a tab: it has its way back. */}
+      <Back home="/money" />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <Headline>Pay</Headline>
         <MoneyLabel capability={PAY_OUT} />

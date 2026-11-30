@@ -76,7 +76,7 @@ export default function StatementScreen() {
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
       {/* B61.54 — off the tab bar: it opens from Home and from Activity. */}
-      <Back home="/" />
+      <Back home="/money" />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <Headline>Statement</Headline>
         <MoneyLabel capability={AGENT_CREDIT} />

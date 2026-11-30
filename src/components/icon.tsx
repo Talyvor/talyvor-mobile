@@ -62,6 +62,21 @@ const ICONS = {
     </>
   ),
   chat: <Path d="M5 6.5h14v9.5H11l-4 3.5v-3.5H5z" />,
+  // B68.14 — the four tabs' icons, path for path from design/talyvor-chat (src/chat.js) and Pocket Live (user).
+  chats: <Path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 17 17h-5l-4.5 3.5V17H7a2.5 2.5 0 0 1-2.5-2.5z" />,
+  wallet: (
+    <>
+      <Path d="M4 8.5V7.5A2.5 2.5 0 0 1 6.5 5H16a2 2 0 0 1 2 2v1.5" />
+      <Rect x="4" y="8.5" width="16.5" height="11" rx="2.5" />
+      <Path d="M16 14h.6" />
+    </>
+  ),
+  user: (
+    <>
+      <Circle cx="12" cy="8" r="4" />
+      <Path d="M4.5 20c1-3.6 4-5.5 7.5-5.5s6.5 1.9 7.5 5.5" />
+    </>
+  ),
   help: (
     <>
       <Path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 17 17h-5l-4.5 3.5V17H7a2.5 2.5 0 0 1-2.5-2.5z" />

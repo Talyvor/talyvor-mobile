@@ -124,7 +124,7 @@ test("a payment's push opens that payment", async () => {
   mockLens()
   const data = { type: 'spend_notice', kind: 'payment', notice_id: 'ntc_1', workspace_id: 'ws_1' }
   mockTapResponse = { actionIdentifier: 'expo.modules.notifications.actions.DEFAULT', notification: { request: { content: { data } } } }
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
 
   expect(await screen.findByText('Pret A Manger', {}, { timeout: 5000 })).toBeTruthy()
   await waitFor(() => expect(screen.getByText('£12.50')).toBeTruthy())

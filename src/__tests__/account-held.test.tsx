@@ -91,7 +91,7 @@ beforeEach(() => {
 
 test('a held account: Home says the line, and Pay is greyed out with it as the reason', async () => {
   mockBff(true)
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   expect(await screen.findByText(SENTENCE)).toBeTruthy()
   await waitFor(() => expect(isDisabled(control('Pay'))).toBe(true))
   expect(control('Pay').props.accessibilityHint).toBe(SENTENCE)
@@ -101,7 +101,7 @@ test('a held account: Home says the line, and Pay is greyed out with it as the r
 
 test('an account that is not held is unchanged: no line on Home, and its Pay works', async () => {
   mockBff(false)
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   expect(await screen.findByText('Your team’s agents')).toBeTruthy()
   expect(screen.queryByText(SENTENCE)).toBeNull()
   expect(screen.queryByTestId('account-held')).toBeNull()

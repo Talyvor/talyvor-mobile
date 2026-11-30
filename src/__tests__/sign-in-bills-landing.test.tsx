@@ -63,7 +63,7 @@ beforeEach(() => mockStore.clear())
 
 test('B61.27: sign-in is the door: the logo, the phone number and Continue', async () => {
   mockBff()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   // B61.161 — the door opens on Sign up and Log in, under the logo; Log in is the phone number.
   expect(await screen.findByLabelText('Talyvor')).toBeTruthy()
   await fireEvent.press(await screen.findByRole('button', { name: 'Log in' }))
@@ -78,7 +78,7 @@ test('B61.27: sign-in is the door: the logo, the phone number and Continue', asy
 // where an older BFF still says Google is offered, and nothing in the app calls the endpoints that went with it.
 test('B61.119: the door offers no Google, and the app has no call to /auth/mobile/session or /auth/google/move', async () => {
   mockBff({ me: { authenticated: false, google_signin: true } })
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   expect(await screen.findByText('Welcome to Talyvor')).toBeTruthy()
   await expect(screen.findByText(/Google/, {}, { timeout: 500 })).rejects.toThrow()
   const client = createBffClient('https://bff.test', () => null) as unknown as Record<string, unknown>
@@ -120,7 +120,7 @@ test('a decided request lands on p-approval-landing: what it was, how it ended, 
   expect(screen.getByText('Declined 14 Oct. Nothing is waiting for you here.')).toBeTruthy()
   expect(screen.getByText('A notification for a request still waiting opens its approval sheet. One that was decided, or expired after 24 hours, says so here.')).toBeTruthy()
   await fireEvent.press(screen.getByRole('button', { name: 'Approvals' }))
-  expect(await screen.findByText('What your agents asked for')).toBeTruthy()
+  expect(await screen.findByRole('header', { name: 'Chats' })).toBeTruthy()
 })
 
 test('an expired request says it expired, and why', async () => {

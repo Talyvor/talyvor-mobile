@@ -1,0 +1,53 @@
+[
+ {
+  "route": "/",
+  "screen": "b68-14",
+  "name": "chats",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "B68.15 draws Chats as the chat list (rows, money strip, Rooms); B68.14 is the four tabs, so the reference's list words are listed, not checked"
+ },
+ {
+  "route": "/money",
+  "screen": "b68-14",
+  "name": "money",
+  "live": "P.S.phase = 'p1'; await P.goTab('money')",
+  "words": "report",
+  "why": "B68.15 draws Chats as the chat list (rows, money strip, Rooms); B68.14 is the four tabs, so the reference's list words are listed, not checked"
+ },
+ {
+  "route": "/settings",
+  "screen": "b68-14",
+  "name": "you",
+  "live": "P.S.phase = 'p1'; await P.goTab('you')",
+  "words": "report",
+  "why": "B68.15 draws Chats as the chat list (rows, money strip, Rooms); B68.14 is the four tabs, so the reference's list words are listed, not checked"
+ },
+ {
+  "route": "/",
+  "screen": "b68-14",
+  "name": "chats",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "B68.15 draws Chats as the chat list (rows, money strip, Rooms); B68.14 is the four tabs, so the reference's list words are listed, not checked",
+  "dark": true
+ },
+ {
+  "route": "/money",
+  "screen": "b68-14",
+  "name": "money",
+  "live": "P.S.phase = 'p1'; await P.goTab('money')",
+  "words": "report",
+  "why": "B68.15 draws Chats as the chat list (rows, money strip, Rooms); B68.14 is the four tabs, so the reference's list words are listed, not checked",
+  "dark": true
+ },
+ {
+  "route": "/settings",
+  "screen": "b68-14",
+  "name": "you",
+  "live": "P.S.phase = 'p1'; await P.goTab('you')",
+  "words": "report",
+  "why": "B68.15 draws Chats as the chat list (rows, money strip, Rooms); B68.14 is the four tabs, so the reference's list words are listed, not checked",
+  "dark": true
+ }
+]

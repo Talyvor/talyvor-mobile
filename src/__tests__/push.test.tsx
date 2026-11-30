@@ -129,7 +129,7 @@ function tap(data: Record<string, string>, action = 'expo.modules.notifications.
 test('a request notification opens its approval card; approving the ticked payment signs it with the device key and Lens approves it', async () => {
   const lens = mockLens()
   tap({ type: 'payment_request', request_id: 'preq_1', workspace_id: 'ws_1', url: 'talyvor://approve/preq_1' })
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/' })
 
   expect(await screen.findByText('Pay October suppliers')).toBeTruthy()
   expect(screen.queryByText(/test money|preview/i)).toBeNull()
@@ -146,7 +146,7 @@ test('a request notification opens its approval card; approving the ticked payme
 test('a held-payment notification opens its approval sheet, and Approve with Face ID signs its challenge with the device key', async () => {
   const lens = mockLens()
   tap({ type: 'agent_approval', approval_id: 'apr_1', workspace_id: 'ws_1', agent_id: 'ag_1' })
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/' })
 
   expect(await screen.findByText('Buyer is waiting for you')).toBeTruthy()
   await fireEvent.press(await screen.findByRole('button', { name: 'Approve with Face ID' }))
@@ -161,7 +161,7 @@ test('without this phone\'s key, a held payment\'s sheet offers no approve, send
   const lens = mockLens()
   mockStore.delete('talyvor.device-key')
   tap({ type: 'agent_approval', approval_id: 'apr_1', workspace_id: 'ws_1', agent_id: 'ag_1' })
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/' })
 
   expect(await screen.findByText('Buyer is waiting for you')).toBeTruthy()
   expect(await screen.findByText('Turn on Approve with Face ID on this phone first.')).toBeTruthy()
@@ -173,9 +173,9 @@ test('without this phone\'s key, a held payment\'s sheet offers no approve, send
 
 // B55.4: Lens (B55.1) pushes the workspace's phones when a key asks to join it. B57.69: tapping it opens Approvals with
 // that browser's sheet already open, its code and Let it approve in it.
-test('a key_enrolment notification opens the waiting browser\'s sheet on Approvals, with its code', async () => {
+test('a key_enrolment notification opens the waiting browser\'s sheet on Chats (B68.14), with its code', async () => {
   mockLens()
-  expect(approvalHref({ type: 'key_enrolment', enrolment_id: 'enr_1' })).toEqual({ pathname: '/approvals', params: { enrolment: 'enr_1' } })
+  expect(approvalHref({ type: 'key_enrolment', enrolment_id: 'enr_1' })).toEqual({ pathname: '/', params: { enrolment: 'enr_1' } })
   tap({ type: 'key_enrolment', enrolment_id: 'enr_1', workspace_id: 'ws_1' })
   await renderRouter('./src/app', { initialUrl: '/statement' })
 
@@ -214,7 +214,7 @@ const shownItems = [
 test("Approve with Face ID on a request's notification signs the hash of exactly the items it names, and Lens approves them", async () => {
   const lens = mockLens()
   tap({ type: 'payment_request', request_id: 'preq_1', workspace_id: 'ws_1', items: JSON.stringify(shownItems) }, 'approve')
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/' })
 
   expect(await screen.findByText('Approved.')).toBeTruthy()
   // mockLens approves only a device-key signature over the statement's SHA-256, the batch hash.
@@ -231,7 +231,7 @@ test('on an iPhone, where the data Lens sends is the top of the APNs payload, Ap
     type: 'payment_request', request_id: 'preq_1', workspace_id: 'ws_1', url: 'talyvor://approve/preq_1', items: JSON.stringify(shownItems) }
   mockTap.data = {}
   mockTapResponse = { actionIdentifier: 'approve', notification: { request: { content: { data: {}, categoryIdentifier: 'payment_request' }, trigger: { type: 'push', payload } } } }
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/' })
 
   expect(await screen.findByText('Approved.')).toBeTruthy()
   expect(JSON.parse(lens.approvedStatement).items).toEqual(shownItems.map(({ payee_name: _, ...it }) => it))
@@ -241,7 +241,7 @@ test('a notification whose items are not what Lens would have signed approves no
   const lens = mockLens()
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined).mockClear()
   tap({ type: 'payment_request', request_id: 'preq_1', workspace_id: 'ws_1', items: JSON.stringify([{ ...shownItems[0], amount_minor: 25 }]) }, 'approve')
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/' })
 
   expect(await screen.findByText('Nothing was approved. What you were asked to sign is not what was shown, so nothing was signed.')).toBeTruthy()
   expect(screen.getByText('Pay October suppliers')).toBeTruthy()
@@ -254,7 +254,7 @@ test('a notification whose items are not what Lens would have signed approves no
 test("Approve with Face ID on a prepared payment's notification lands on its card, which says what was paid", async () => {
   mockLens()
   tap({ type: 'payment_request', request_id: 'preq_1', workspace_id: 'ws_1', items: JSON.stringify(shownItems) }, 'approve')
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/' })
 
   expect(await screen.findByText('Approved.')).toBeTruthy()
   expect(screen.getByText('Acme Hosting, £25.00: Paid.')).toBeTruthy()
@@ -266,7 +266,7 @@ test("a prepared payment Lens refuses from its notification lands on its card: N
   lens.refusal = 'economy: this phone’s key was removed from the workspace'
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined).mockClear()
   tap({ type: 'payment_request', request_id: 'preq_1', workspace_id: 'ws_1', items: JSON.stringify(shownItems) }, 'approve')
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/' })
 
   expect(await screen.findByText('Nothing was approved. This phone’s key was removed from the workspace.')).toBeTruthy()
   expect(screen.getByText('Approve 2 payments with Face ID')).toBeTruthy()
@@ -282,7 +282,7 @@ const agentPush = { type: 'agent_approval', approval_id: 'apr_1', workspace_id: 
 test("Approve with Face ID on an agent's approval signs exactly that approval's challenge, and Lens approves it", async () => {
   const lens = mockLens()
   tap(agentPush, 'approve')
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/' })
 
   // B57.105: it lands on Pocket's Approved screen, p-approved-acme, as approving in the sheet does.
   const result = await screen.findByTestId('approval-result')
@@ -303,7 +303,7 @@ test.each([
   // The spy outlives a test, so it is cleared: a refusal another test caused must not count here.
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined).mockClear()
   tap({ ...agentPush, ...changed }, 'approve')
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/' })
 
   expect(await screen.findByText('Buyer is waiting for you')).toBeTruthy()
   // B57.105: said on the approval sheet the notification opens, never in an alert over it.
@@ -322,7 +322,7 @@ test("an agent's approval Lens refuses from its notification says Nothing was ap
   lens.refusal = 'economy: this phone’s key was removed from the workspace'
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined).mockClear()
   tap(agentPush, 'approve')
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/' })
 
   const sheet = await screen.findByTestId('approval-sheet')
   expect(await within(sheet).findByText('Nothing was approved. This phone’s key was removed from the workspace.')).toBeTruthy()

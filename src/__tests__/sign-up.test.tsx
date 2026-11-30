@@ -724,7 +724,7 @@ test('B61.21: Home says the account cannot move money until the check is finishe
   const bff = mockBff(false, { level: 'L1' })
   bff.sessions.push({ account_type: 'personal', money_kind: 'hybrid' })
   mockStore.set('talyvor.session', JSON.stringify({ token: 'session-1', expires_at: '2099-01-01T00:00:00Z' }))
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   expect(await screen.findByText(WEB.identity.gate)).toBeTruthy()
   await fireEvent.press(screen.getByRole('button', { name: WEB.identity.finish }))
   await waitFor(() => expect(screen).toHavePathname('/settings/verification'))

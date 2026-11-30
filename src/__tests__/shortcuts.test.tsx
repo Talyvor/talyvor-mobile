@@ -56,7 +56,8 @@ const opens: Record<string, string | RegExp> = {
   whats_due: 'Bills due Friday · £34.00',
   pay_bills: 'Bills due Friday',
   pause_agents: 'Pause every agent?',
-  approve: 'What your agents asked for',
+  // B68.14 — Approvals is in Chats: the shortcut lands on its filters.
+  approve: 'All',
   agent_spend: /^This month: /,
 }
 

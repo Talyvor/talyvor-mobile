@@ -320,3 +320,23 @@ test.each(['sandbox', 'live', 'unread'] as const)('B56.12: Chat’s card of the 
     expect(await screen.findByTestId(`money-label-${labels}`)).toBeTruthy()
   }
 })
+
+test('B68.14: the AI chat is no tab; it opens from You, with Back to You', async () => {
+  mockLens('')
+  // What You reads beside the chat's own mock: the account's name and its notices.
+  const inner = globalThis.fetch
+  const extra: Record<string, unknown> = {
+    '/api/workspace/name': { id: 'ws_1', name: 'Northwind' },
+    '/api/money/notices': { settings: { timezone: 'UTC', quiet_from: '', quiet_until: '', off: null }, notices: [] },
+  }
+  globalThis.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+    const path = url.replace('https://bff.test', '').split('?')[0]
+    return path in extra ? new Response(JSON.stringify(extra[path]), { status: 200 }) : inner(url, init)
+  }) as unknown as typeof fetch
+  await renderRouter('./src/app', { initialUrl: '/settings' })
+  expect(screen.queryByTestId('tab-chat')).toBeNull()
+  await fireEvent.press(await screen.findByText('Ask Talyvor'))
+  expect(await screen.findByRole('header', { name: 'Ask Talyvor' })).toBeTruthy()
+  await fireEvent.press(screen.getByRole('button', { name: 'Back' }))
+  expect(await screen.findByRole('header', { name: 'You' })).toBeTruthy()
+})

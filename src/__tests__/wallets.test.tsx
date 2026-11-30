@@ -142,7 +142,7 @@ test('Hybrid: both sides, fiat first', async () => {
 
 test("Home's total opens Wallets", async () => {
   mockBff('hybrid')
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('link', { name: 'See all in Wallets' }))
   expect(await screen.findByLabelText('US dollar, $2,800.00, Agents hold $400.00')).toBeTruthy()
 })

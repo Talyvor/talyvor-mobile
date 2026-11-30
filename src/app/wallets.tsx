@@ -35,7 +35,7 @@ export default function WalletsScreen() {
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
-      <Back home="/" />
+      <Back home="/money" />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <Headline>Wallets</Headline>
         <MoneyLabel capability={HOME_MONEY} />

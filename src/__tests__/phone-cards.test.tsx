@@ -148,7 +148,7 @@ beforeEach(() => {
 
 test('opens from Home and draws each agent card in its art', async () => {
   mockBff()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByLabelText('See all cards'))
   expect(await screen.findByText('Your agents’ cards')).toBeTruthy()
   expect(screen.getByLabelText("Research, Research's agent card")).toBeTruthy()
@@ -498,7 +498,8 @@ test('B59.55: a spend still waiting for the owner says so and opens Approvals', 
   expect(within(waiting).getByText('€12.00')).toBeTruthy()
   expect(within(waiting).getByText('Waiting for your approval')).toBeTruthy()
   await fireEvent.press(screen.getByText('Open Approvals'))
-  await waitFor(() => expect(screen).toHavePathname('/approvals'))
+  // B68.14 — Approvals is in Chats.
+  await waitFor(() => expect(screen).toHavePathname('/'))
 })
 
 // B57.169 — in Pocket: each one-time or standing card is a row of Pocket Live's Cards panel, with its kind's round picture
@@ -513,5 +514,6 @@ test('B57.169: each spend row has its kind’s round picture, and the waiting on
   expect(row.props.accessibilityLabel).toBe('Open Approvals, 1 waiting')
   expect(within(row).getByTestId('card-spends-waiting-count')).toHaveTextContent('1')
   await fireEvent.press(row)
-  await waitFor(() => expect(screen).toHavePathname('/approvals'))
+  // B68.14 — Approvals is in Chats.
+  await waitFor(() => expect(screen).toHavePathname('/'))
 })

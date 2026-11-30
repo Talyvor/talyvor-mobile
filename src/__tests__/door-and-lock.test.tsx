@@ -140,7 +140,7 @@ async function toCode() {
 
 test('the door: a known number, its code and its passcode open the app on the account', async () => {
   const bff = mockBff()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await logIn()
   expect(await screen.findByText('What’s your phone number?')).toBeTruthy()
   await toCode()
@@ -163,7 +163,7 @@ test('the door: a known number, its code and its passcode open the app on the ac
 
 test('the door: a new number chooses a passcode, typed twice, and goes on to sign-up', async () => {
   const bff = mockBff({ known: false })
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await logIn()
   await toCode()
   await fireEvent.changeText(screen.getByLabelText('Code'), '482913')
@@ -188,7 +188,7 @@ const noPassword = () => expect(screen.queryAllByText(/password/i)).toEqual([])
 
 test('B61.161: the door offers Sign up and Log in; Log in is today’s number, and Back comes to the door again', async () => {
   const bff = mockBff()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   expect(await screen.findByText('Welcome to Talyvor')).toBeTruthy()
   expect(screen.getByText('New here? Sign up. Have an account? Log in.')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Sign up' })).toBeTruthy()
@@ -203,7 +203,7 @@ test('B61.161: the door offers Sign up and Log in; Log in is today’s number, a
 
 test('B61.161: Sign up asks the name and an email proved by its code before sign-up’s steps, and no password', async () => {
   const bff = mockBff({ known: false })
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Sign up' }))
   expect(await screen.findByText('What’s your name?')).toBeTruthy()
   expect(screen.getByText('Your full name, as it is on your ID.')).toBeTruthy()
@@ -252,7 +252,7 @@ const reached = () => within(stepBar()).queryAllByTestId('step-bar-reached').len
 
 test('B57.254: Sign up carries P1’s step bar on each of its six steps, a bar a step reached; Log in has none', async () => {
   mockBff({ known: false })
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await screen.findByText('Welcome to Talyvor')
   expect(screen.queryByTestId('door-steps')).toBeNull()
   await fireEvent.press(screen.getByRole('button', { name: 'Sign up' }))
@@ -284,7 +284,7 @@ test('B57.254: Sign up carries P1’s step bar on each of its six steps, a bar a
 
 test('B57.254: "Log in instead" under Sign up’s first question, and "Sign up instead" under Log in’s phone number', async () => {
   mockBff()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Sign up' }))
   await screen.findByText('What’s your name?')
   await fireEvent.press(screen.getByRole('button', { name: 'Log in instead' }))
@@ -300,7 +300,7 @@ test('B57.254: "Log in instead" under Sign up’s first question, and "Sign up i
 test('the lock on opening: nothing of the account is drawn behind it, and the passcode opens it', async () => {
   const bff = mockBff()
   signedInBefore()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   expect(await screen.findByTestId('lock-screen')).toBeTruthy()
   expect(screen.getByText('Enter your passcode')).toBeTruthy()
   // The lock is drawn instead of the app: no tab, no screen of the account, and nothing asked of the account.
@@ -323,7 +323,7 @@ test('the lock on opening: nothing of the account is drawn behind it, and the pa
 test('the lock after 2 minutes away, and not before', async () => {
   const bff = mockBff()
   signedInBefore()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await screen.findByTestId('lock-screen')
   await typeDigits(PASSCODE)
   await waitFor(() => expect(screen.queryByTestId('lock-screen')).toBeNull())
@@ -349,7 +349,7 @@ test('the lock after 2 minutes away, and not before', async () => {
 test('a 423 from the BFF shows the lock, whatever the phone believed', async () => {
   const bff = mockBff()
   signedInBefore()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await screen.findByTestId('lock-screen')
   await typeDigits(PASSCODE)
   await waitFor(() => expect(screen.queryByTestId('lock-screen')).toBeNull())
@@ -362,7 +362,7 @@ test('Face ID first, once it is on: the lock opens with the sign-in key and no d
   const bff = mockBff()
   signedInBefore()
   mockStore.set('talyvor.signin-key', 'pk_1')
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await waitFor(() => expect(bff.calls.find((c) => c.route === 'POST /auth/unlock')?.body).toEqual({ device_id: 'pk_1', challenge: 'ch_unlock', signature: 'signed:talyvor-device-v1:ch_unlock' }))
   await waitFor(() => expect(screen.queryByTestId('lock-screen')).toBeNull())
   expect(mockPhone.signed).toEqual(['talyvor-device-v1:ch_unlock'])
@@ -374,7 +374,7 @@ test('Face ID that does not pass leaves the passcode, with the Face ID key to tr
   signedInBefore()
   mockStore.set('talyvor.signin-key', 'pk_1')
   mockPhone.fail = true
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   expect(await screen.findByRole('button', { name: 'Face ID' })).toBeTruthy()
   expect(screen.getByTestId('lock-screen')).toBeTruthy()
   mockPhone.fail = false
@@ -385,7 +385,7 @@ test('Face ID that does not pass leaves the passcode, with the Face ID key to tr
 test('after five wrong passcodes the lock shows the wait, and the pad is off until it ends', async () => {
   const bff = mockBff()
   signedInBefore()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await screen.findByTestId('lock-screen')
   for (let i = 0; i < 4; i++) {
     await typeDigits('000000')
@@ -403,7 +403,7 @@ test('Forgot your passcode? points to help, from the lock', async () => {
   mockBff()
   signedInBefore()
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Forgot your passcode?' }))
   expect(await screen.findByText('Our help team can set you up with a new one once they have checked it’s you. Write to us from the email on your account.')).toBeTruthy()
   await fireEvent.press(screen.getByRole('button', { name: 'Write to us' }))
@@ -430,7 +430,7 @@ test('Settings, Security: Face ID off leaves the lock asking for the passcode al
 test('the lock is drawn as Pocket Live draws it: the dots under the words, the number pad at the foot, keys 70 high and round', async () => {
   mockBff()
   signedInBefore()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   const lock = await screen.findByTestId('lock-screen')
   const keys = within(lock).getByTestId('passcode-keys')
   expect(within(keys).getAllByRole('button').map((b) => b.props.accessibilityLabel)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Delete'])
@@ -440,7 +440,7 @@ test('the lock is drawn as Pocket Live draws it: the dots under the words, the n
 
 test('the code is six dots typed with the phone’s own keyboard, and the Sandbox code sits in a note', async () => {
   mockBff()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await logIn()
   await toCode()
   const dots = screen.getByTestId('code-dots')
@@ -501,7 +501,7 @@ test('Forgot your passcode? with Face ID: the number’s code, Face ID, a new pa
   signedInBefore()
   mockStore.set('talyvor.signin-key', 'pk_1')
   mockPhone.fail = true
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Forgot your passcode?' }))
   mockPhone.fail = false
   await toCode()
@@ -553,7 +553,7 @@ test('Forgot your passcode? in Pocket: Face ID that does not pass waits on su6�
   signedInBefore()
   mockStore.set('talyvor.signin-key', 'pk_1')
   mockPhone.fail = true
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Forgot your passcode?' }))
   await toCode()
   await fireEvent.changeText(screen.getByLabelText('Code'), '482913')

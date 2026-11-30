@@ -101,7 +101,7 @@ const openSheet = async () => {
 describe('Your accounts', () => {
   test('the pill lists both accounts, each with its chip, the one this session is on marked Current', async () => {
     mockBff([NORTHWIND, MAYA])
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     const sheet = await openSheet()
     expect(sheet.getByText('Your accounts')).toBeTruthy()
     const rows = await sheet.findAllByTestId('account-row')
@@ -114,10 +114,12 @@ describe('Your accounts', () => {
 
   test('a row switches: the session takes the new token and Home reads the other account, with its words', async () => {
     const { calls } = mockBff([NORTHWIND, MAYA])
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     expect(await screen.findByText('Your company’s total')).toBeTruthy()
     const sheet = await openSheet()
     await fireEvent.press((await sheet.findAllByTestId('account-row'))[1])
+    // B68.14 — the app lands in the other account on Chats, its first screen; its Money reads the other account.
+    await fireEvent.press(await screen.findByRole('button', { name: 'Money' }))
     expect(await screen.findByRole('button', { name: 'Switch account. Maya Lind, Personal · Fiat' })).toBeTruthy()
     expect(await screen.findByText('Your total')).toBeTruthy()
     expect(calls.find((c) => c.path === '/api/accounts/switch')?.body).toEqual({ account_id: 'ws_maya' })
@@ -129,7 +131,7 @@ describe('Your accounts', () => {
 
   test('B28.463: an account shared through a role shows the role on its row, as the web’s switcher does', async () => {
     mockBff([NORTHWIND, MAYA, { id: 'ws_acme', name: 'Acme Ltd', type: 'business', kind: 'fiat', level: 'L3', role: 'finance' }])
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     const sheet = await openSheet()
     const rows = await sheet.findAllByTestId('account-row')
     expect(rows.map((r) => r.props.accessibilityLabel)).toEqual(['Northwind Studio, Business · Hybrid, Current', 'Maya Lind, Personal · Fiat', 'Acme Ltd, Business · Fiat, Finance'])
@@ -139,7 +141,7 @@ describe('Your accounts', () => {
 
   test('B61.77: Your accounts opens as a sheet over Home, and Close returns to Home', async () => {
     mockBff([NORTHWIND, MAYA])
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     const sheet = await openSheet()
     await fireEvent.press(sheet.getByRole('button', { name: 'Close' }))
     await waitFor(() => expect(screen.queryByTestId('your-accounts')).toBeNull())
@@ -157,7 +159,7 @@ describe('Your accounts', () => {
 
   test('Open another account: a Personal account opened beside a Business one, and the app lands in it', async () => {
     const { calls, accounts } = mockBff([NORTHWIND])
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     const sheet = await openSheet()
     await fireEvent.press(sheet.getByRole('button', { name: 'Open another account' }))
     expect(await screen.findByLabelText('Step 1 of 3, Who is this account for?')).toBeTruthy()
@@ -178,6 +180,7 @@ describe('Your accounts', () => {
       ['Maya Lind', 'personal', 'fiat'],
     ])
     await fireEvent.press(await screen.findByRole('button', { name: 'Open the app' }))
+    await fireEvent.press(await screen.findByRole('button', { name: 'Money' }))
     expect(await screen.findByRole('button', { name: 'Switch account. Maya Lind, Personal · Fiat' })).toBeTruthy()
     expect(await screen.findByText('Your total')).toBeTruthy()
     await waitFor(() => expect(calls.at(-1)?.token).toBe('session-2'))
