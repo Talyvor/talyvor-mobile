@@ -1,0 +1,941 @@
+[
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); ",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "name",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ]
+    ]
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); ",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "email",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ]
+    ]
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); ",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "phone",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Your email",
+        "maya@northwind.example"
+      ],
+      [
+        "press",
+        "Continue"
+      ]
+    ]
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); await P.push('su', [1]);",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "code",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Your email",
+        "maya@northwind.example"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Phone number",
+        "7700 900456"
+      ],
+      [
+        "press",
+        "Continue"
+      ]
+    ]
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); await P.push('su', [2]);",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "choose",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Your email",
+        "maya@northwind.example"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Phone number",
+        "7700 900456"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Code",
+        "482913"
+      ]
+    ]
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "email-code",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Your email",
+        "maya@northwind.example"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Phone number",
+        "7700 900456"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Code",
+        "482913"
+      ],
+      [
+        "press",
+        "4"
+      ],
+      [
+        "press",
+        "1"
+      ],
+      [
+        "press",
+        "8"
+      ],
+      [
+        "press",
+        "2"
+      ],
+      [
+        "press",
+        "6"
+      ],
+      [
+        "press",
+        "3"
+      ],
+      [
+        "press",
+        "4"
+      ],
+      [
+        "press",
+        "1"
+      ],
+      [
+        "press",
+        "8"
+      ],
+      [
+        "press",
+        "2"
+      ],
+      [
+        "press",
+        "6"
+      ],
+      [
+        "press",
+        "3"
+      ]
+    ]
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); ",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "login",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Log in"
+      ]
+    ]
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); ",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "name",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ]
+    ],
+    "dark": true
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); ",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "email",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ]
+    ],
+    "dark": true
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); ",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "phone",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Your email",
+        "maya@northwind.example"
+      ],
+      [
+        "press",
+        "Continue"
+      ]
+    ],
+    "dark": true
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); await P.push('su', [1]);",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "code",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Your email",
+        "maya@northwind.example"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Phone number",
+        "7700 900456"
+      ],
+      [
+        "press",
+        "Continue"
+      ]
+    ],
+    "dark": true
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); await P.push('su', [2]);",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "choose",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Your email",
+        "maya@northwind.example"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Phone number",
+        "7700 900456"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Code",
+        "482913"
+      ]
+    ],
+    "dark": true
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "email-code",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Your email",
+        "maya@northwind.example"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Phone number",
+        "7700 900456"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Code",
+        "482913"
+      ],
+      [
+        "press",
+        "4"
+      ],
+      [
+        "press",
+        "1"
+      ],
+      [
+        "press",
+        "8"
+      ],
+      [
+        "press",
+        "2"
+      ],
+      [
+        "press",
+        "6"
+      ],
+      [
+        "press",
+        "3"
+      ],
+      [
+        "press",
+        "4"
+      ],
+      [
+        "press",
+        "1"
+      ],
+      [
+        "press",
+        "8"
+      ],
+      [
+        "press",
+        "2"
+      ],
+      [
+        "press",
+        "6"
+      ],
+      [
+        "press",
+        "3"
+      ]
+    ],
+    "dark": true
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "live": "await P.flow('su', { type: 'Personal', kind: 'Fiat', find: 'yes' }); ",
+    "words": "report",
+    "why": "B57.254 draws Sign up's step bar and the other way in (the web's B57.252), which Pocket Live's su steps do not draw; the door's words are the web's, reported, not failed",
+    "name": "login",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Log in"
+      ]
+    ],
+    "dark": true
+  }
+]

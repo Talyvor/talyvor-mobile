@@ -31,6 +31,9 @@ import { fonts, useTheme } from '@/theme'
 // Sign up asks the person's full name and email first, then the number, its code and a passcode chosen twice, then the
 // email's code (mailed, or in Sandbox on the screen) on the sign-up session's token; only a right code opens that session
 // on the phone and goes on to sign-up's steps, which start with the name. No password anywhere.
+// B57.254 — the web's B57.252: Sign up's six steps carry P1's step bar under the top ("Step n of 6", a bar a step,
+// tangerine once reached), and the other way in sits under the main button as P1's "Sign in instead": "Log in instead"
+// on Sign up's first question, "Sign up instead" on Log in's phone number.
 
 type Stage = 'door' | 'name' | 'email' | 'phone' | 'code' | 'emailCode' | 'face' | 'enter' | 'choose' | 'again'
 
@@ -39,6 +42,26 @@ const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim()
 function SandboxLabel() {
   const labels = useMoneyLabels()
   return <MoneyLabel capability={Object.keys(labels ?? {})} />
+}
+
+/** B57.254 — Sign up's steps at the door, in order; "Type it again" is the passcode's step still. */
+const SIGNUP_DOOR_STEPS = ['name', 'email', 'phone', 'code', 'choose', 'emailCode'] as const
+
+/** P1's step bar as Pocket Live's .steps: a bar a step across the width (5 high, tangerine once reached, the tint ahead),
+ * then the web's "Step n of 6". */
+function DoorSteps({ at }: { at: number }) {
+  const { c } = useTheme()
+  const of = SIGNUP_DOOR_STEPS.length
+  return (
+    <View testID="door-steps" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 6, marginBottom: 4 }}>
+      <View style={{ flex: 1, flexDirection: 'row', gap: 5 }}>
+        {SIGNUP_DOOR_STEPS.map((s, i) => (
+          <View key={s} testID={i < at ? 'step-bar-reached' : 'step-bar-ahead'} style={{ flex: 1, height: 5, borderRadius: 999, backgroundColor: i < at ? c.tangerine : c.tint }} />
+        ))}
+      </View>
+      <Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: c.ink2 }}>{DOOR_WORDS.stepOf(at, of)}</Text>
+    </View>
+  )
 }
 
 export function DoorTop({ onBack }: { onBack?: () => void }) {
@@ -231,6 +254,21 @@ export function Door({ forgot }: { forgot?: { back: () => void } } = {}) {
   const error = said ? <FieldError>{said}</FieldError> : null
   const backTo: Partial<Record<Stage, Stage>> = { name: 'door', email: 'name', emailCode: 'email', again: 'choose', phone: way === 'signup' ? 'email' : 'door' }
   const back = busy ? undefined : stage === 'door' || (stage === 'phone' && forgot) ? forgot?.back : () => go(backTo[stage] ?? 'phone')
+  // Where Sign up is in its steps, for the step bar; nothing on the door, Log in or Forgot your passcode.
+  const signupAt = SIGNUP_DOOR_STEPS.indexOf((stage === 'again' ? 'choose' : stage) as (typeof SIGNUP_DOOR_STEPS)[number]) + 1
+  const steps = way === 'signup' && !forgot && signupAt > 0 ? <DoorSteps at={signupAt} /> : null
+  // The other way in, as P1's second choice under the main button.
+  const otherWay = (to: 'signup' | 'login') => (
+    <Button
+      variant="ghost"
+      label={to === 'login' ? DOOR_WORDS.logInInstead : DOOR_WORDS.signUpInstead}
+      disabled={busy}
+      onPress={() => {
+        setWay(to)
+        go(to === 'login' ? 'phone' : 'name')
+      }}
+    />
+  )
 
   // The six dots over the phone's own keyboard, which can fill a texted code in.
   const codeDots = (value: string, label: string, onChange: (v: string) => void, texted: boolean) => (
@@ -300,9 +338,11 @@ export function Door({ forgot }: { forgot?: { back: () => void } } = {}) {
           <>
             {error}
             <Button primary label={DOOR_WORDS.phone.go} disabled={busy || !ready} onPress={next} />
+            {asking ? otherWay('login') : null}
           </>
         }>
         <DoorTop onBack={back} />
+        {steps}
         <Headline>{words.title}</Headline>
         <Body muted>{words.line}</Body>
         <TextInput
@@ -331,6 +371,7 @@ export function Door({ forgot }: { forgot?: { back: () => void } } = {}) {
           </>
         }>
         <DoorTop onBack={back} />
+        {steps}
         <Headline>{DOOR_WORDS.emailCode.title}</Headline>
         <Body muted>{DOOR_WORDS.emailCode.sentTo(emailTo)}</Body>
         {codeDots(emailCode, DOOR_WORDS.emailCode.field, typedEmailCode, false)}
@@ -345,9 +386,11 @@ export function Door({ forgot }: { forgot?: { back: () => void } } = {}) {
           <>
             {error}
             <Button primary label={DOOR_WORDS.phone.go} disabled={busy || number.replace(/\D/g, '').length < 6} onPress={() => void start()} />
+            {way === 'login' && !forgot ? otherWay('signup') : null}
           </>
         }>
         <DoorTop onBack={back} />
+        {steps}
         <Headline>{DOOR_WORDS.phone.title}</Headline>
         <Body muted>{DOOR_WORDS.phone.line}</Body>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
@@ -383,6 +426,7 @@ export function Door({ forgot }: { forgot?: { back: () => void } } = {}) {
     return (
       <Screen footer={error}>
         <DoorTop onBack={back} />
+        {steps}
         <Headline>{DOOR_WORDS.code.title}</Headline>
         <Body muted>{DOOR_WORDS.code.sentTo(`${dial} ${number.trim()}`)}</Body>
         {codeDots(code, DOOR_WORDS.code.field, typedCode, true)}
@@ -407,6 +451,7 @@ export function Door({ forgot }: { forgot?: { back: () => void } } = {}) {
   const pad = (title: string, line: string | null, onDone: (p: string) => Promise<void> | void) => (
     <Screen fill>
       <DoorTop onBack={back} />
+      {steps}
       <Headline>{title}</Headline>
       {line ? <Body muted>{line}</Body> : null}
       <PasscodePad spread onDone={onDone} disabled={busy || waiting} reset={`${stage}-${round}`}>

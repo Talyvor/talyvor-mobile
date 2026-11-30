@@ -6,6 +6,10 @@ import { BffError } from '@talyvor/bff-client'
 export const DOOR_WORDS = {
   // B61.161 — the door's two choices, and Sign up's name, email and email code, in the web's words (suite B61.160).
   door: { title: 'Welcome to Talyvor', line: 'New here? Sign up. Have an account? Log in.', signUp: 'Sign up', logIn: 'Log in' },
+  // B57.254 — the web's B57.252: P1's step bar on Sign up's steps, and the other way in under the main button.
+  stepOf: (n: number, of: number) => `Step ${n} of ${of}`,
+  logInInstead: 'Log in instead',
+  signUpInstead: 'Sign up instead',
   name: { title: 'What’s your name?', line: 'Your full name, as it is on your ID.', field: 'Your full name' },
   email: { title: 'What’s your email?', line: 'We email you a code to check it’s yours.', field: 'Your email' },
   emailCode: {
