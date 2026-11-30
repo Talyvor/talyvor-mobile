@@ -64,8 +64,10 @@ beforeEach(() => mockStore.clear())
 test('B61.27: sign-in is the door: the logo, the phone number and Continue', async () => {
   mockBff()
   await renderRouter('./src/app', { initialUrl: '/' })
+  // B61.161 — the door opens on Sign up and Log in, under the logo; Log in is the phone number.
+  expect(await screen.findByLabelText('Talyvor')).toBeTruthy()
+  await fireEvent.press(await screen.findByRole('button', { name: 'Log in' }))
   expect(await screen.findByText('What’s your phone number?')).toBeTruthy()
-  expect(screen.getByLabelText('Talyvor')).toBeTruthy()
   expect(screen.getByText('We text you a code to check it’s yours.')).toBeTruthy()
   expect(screen.getByLabelText('Phone number')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy()
@@ -77,7 +79,7 @@ test('B61.27: sign-in is the door: the logo, the phone number and Continue', asy
 test('B61.119: the door offers no Google, and the app has no call to /auth/mobile/session or /auth/google/move', async () => {
   mockBff({ me: { authenticated: false, google_signin: true } })
   await renderRouter('./src/app', { initialUrl: '/' })
-  expect(await screen.findByText('What’s your phone number?')).toBeTruthy()
+  expect(await screen.findByText('Welcome to Talyvor')).toBeTruthy()
   await expect(screen.findByText(/Google/, {}, { timeout: 500 })).rejects.toThrow()
   const client = createBffClient('https://bff.test', () => null) as unknown as Record<string, unknown>
   expect(client.signIn).toBeUndefined()

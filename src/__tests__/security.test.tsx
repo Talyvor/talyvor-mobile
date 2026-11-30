@@ -90,6 +90,7 @@ describe('storage', () => {
 
     mockBff()
     await renderRouter('./src/app', { initialUrl: '/' })
+    await fireEvent.press(await screen.findByRole('button', { name: 'Log in' }))
     await fireEvent.changeText(await screen.findByLabelText('Phone number'), '7700 900456')
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }))
     await fireEvent.changeText(await screen.findByLabelText('Code'), '482913')
@@ -388,7 +389,7 @@ describe('the app switcher', () => {
   test('not signed in, nothing is hidden', async () => {
     mockBff()
     await renderRouter('./src/app', { initialUrl: '/' })
-    await screen.findByLabelText('Phone number')
+    await screen.findByText('Welcome to Talyvor')
     expect(ScreenCapture.preventScreenCaptureAsync).not.toHaveBeenCalled()
   })
 })

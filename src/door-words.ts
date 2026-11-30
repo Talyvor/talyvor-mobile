@@ -4,6 +4,17 @@ import { BffError } from '@talyvor/bff-client'
 // `ph su2`, `ph su6`, `ph lock`). Lines Pocket Live does not draw are listed under "Words to confirm" on the PR.
 
 export const DOOR_WORDS = {
+  // B61.161 — the door's two choices, and Sign up's name, email and email code, in the web's words (suite B61.160).
+  door: { title: 'Welcome to Talyvor', line: 'New here? Sign up. Have an account? Log in.', signUp: 'Sign up', logIn: 'Log in' },
+  name: { title: 'What’s your name?', line: 'Your full name, as it is on your ID.', field: 'Your full name' },
+  email: { title: 'What’s your email?', line: 'We email you a code to check it’s yours.', field: 'Your email' },
+  emailCode: {
+    title: 'Check your email',
+    sentTo: (email: string) => `We sent a code to ${email}.`,
+    sandbox: (code: string) => `In Sandbox no email is sent. Your code is ${code.replace(/^(\d{3})(\d{3})$/, '$1 $2')}.`,
+    field: 'The email code',
+    again: 'Send again',
+  },
   phone: { title: 'What’s your phone number?', line: 'We text you a code to check it’s yours.', code: 'Country code', number: 'Phone number', go: 'Continue' },
   code: {
     title: 'Enter the code',

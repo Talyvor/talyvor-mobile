@@ -225,8 +225,10 @@ function PartnerNote() {
  * note, the main button, then Open the app as the quiet one under it). B65.3: `onPassed` runs once the checks pass after
  * a check waited for the person at the partner's page.
  */
-export function IdentityChecks({ head, done, wayIn = false, onPassed, onOpen = () => router.replace('/') }: {
+export function IdentityChecks({ head, done, wayIn = false, start, onPassed, onOpen = () => router.replace('/') }: {
   head: ReactNode
+  /** B61.161 — what the door's Sign up was given, for the check's fields to start with */
+  start?: { email: string; phone: string; name: string }
   done?: ReactNode
   wayIn?: boolean
   onPassed?: () => void
@@ -249,7 +251,7 @@ export function IdentityChecks({ head, done, wayIn = false, onPassed, onOpen = (
   // B61.111 — the country Lens refused (country_not_served) and its sentence, said on the country until another is picked.
   const [refused, setRefused] = useState<{ country: string; sentence: string } | null>(null)
   const [tried, setTried] = useState(false)
-  const [d, setD] = useState<Draft>({ email: '', phone: '', name: '', dob: '', line1: '', line2: '', town: '', postcode: '', country: '' })
+  const [d, setD] = useState<Draft>({ email: start?.email ?? '', phone: start?.phone ?? '', name: start?.name ?? '', dob: '', line1: '', line2: '', town: '', postcode: '', country: '' })
   if (failed && !v)
     return (
       <Screen>

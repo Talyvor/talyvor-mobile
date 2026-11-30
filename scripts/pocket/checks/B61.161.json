@@ -1,0 +1,169 @@
+[
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "words": "report",
+    "why": "B61.161 draws the door's two choices and Sign up's name, email and email code, which the Pocket reference does not draw (filed for Pocket as B57.252's phone side); the words are the web's B61.160, reported, not failed",
+    "name": "door"
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "words": "report",
+    "why": "B61.161 draws the door's two choices and Sign up's name, email and email code, which the Pocket reference does not draw (filed for Pocket as B57.252's phone side); the words are the web's B61.160, reported, not failed",
+    "name": "name",
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ]
+    ]
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "words": "report",
+    "why": "B61.161 draws the door's two choices and Sign up's name, email and email code, which the Pocket reference does not draw (filed for Pocket as B57.252's phone side); the words are the web's B61.160, reported, not failed",
+    "name": "email",
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ]
+    ]
+  },
+  {
+    "route": "/sign-in",
+    "screen": "p-signin",
+    "signedOut": true,
+    "words": "report",
+    "why": "B61.161 draws the door's two choices and Sign up's name, email and email code, which the Pocket reference does not draw (filed for Pocket as B57.252's phone side); the words are the web's B61.160, reported, not failed",
+    "name": "email-code",
+    "answers": {
+      "/auth/me": {
+        "authenticated": false
+      },
+      "/auth/phone/start": {
+        "expires_at": "2099-01-01T00:00:00Z",
+        "sandbox": true,
+        "sandbox_code": "482913"
+      },
+      "/auth/phone/finish": {
+        "check": "chk_1",
+        "has_person": false,
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/phone/join": {
+        "signed_in": true,
+        "signup_unfinished": true,
+        "account_id": "",
+        "token": "signup-1",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/auth/signup/email/code": {
+        "sent": false,
+        "email": "maya@northwind.example",
+        "sandbox": true,
+        "sandbox_code": "730215"
+      }
+    },
+    "steps": [
+      [
+        "press",
+        "Sign up"
+      ],
+      [
+        "fill",
+        "Your full name",
+        "Maya Lind"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Your email",
+        "maya@northwind.example"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Phone number",
+        "7700 900456"
+      ],
+      [
+        "press",
+        "Continue"
+      ],
+      [
+        "fill",
+        "Code",
+        "482913"
+      ],
+      [
+        "press",
+        "4"
+      ],
+      [
+        "press",
+        "1"
+      ],
+      [
+        "press",
+        "8"
+      ],
+      [
+        "press",
+        "2"
+      ],
+      [
+        "press",
+        "6"
+      ],
+      [
+        "press",
+        "3"
+      ],
+      [
+        "press",
+        "4"
+      ],
+      [
+        "press",
+        "1"
+      ],
+      [
+        "press",
+        "8"
+      ],
+      [
+        "press",
+        "2"
+      ],
+      [
+        "press",
+        "6"
+      ],
+      [
+        "press",
+        "3"
+      ]
+    ]
+  }
+]

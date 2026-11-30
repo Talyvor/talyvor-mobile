@@ -153,15 +153,16 @@ const holdKey = (workspace = 'ws_1') => {
 /** Home gets a 401, so the app signs out; the key must still be on the phone then. */
 async function signedOutOnHome() {
   await renderRouter('./src/app', { initialUrl: '/' })
-  await screen.findByLabelText('Phone number')
+  await screen.findByText('Welcome to Talyvor')
   expect(mockPhone.keys.has('approval')).toBe(true)
   expect(mockStore.get('talyvor.device-key')).toBe('dev_1')
   expect(mockStore.has('talyvor.session')).toBe(false)
 }
 
-/** The door again: the number, its code and its passcode. */
+/** The door again: Log in, the number, its code and its passcode. */
 async function signInAgain() {
-  await fireEvent.changeText(screen.getByLabelText('Phone number'), '7700 900456')
+  await fireEvent.press(await screen.findByRole('button', { name: 'Log in' }))
+  await fireEvent.changeText(await screen.findByLabelText('Phone number'), '7700 900456')
   await fireEvent.press(screen.getByRole('button', { name: 'Continue' }))
   await fireEvent.changeText(await screen.findByLabelText('Code'), '482913')
   await screen.findByText('Enter your passcode')
