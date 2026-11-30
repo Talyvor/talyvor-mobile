@@ -1,4 +1,4 @@
-import { BffError, formatLXC, formatMinor, refusalText, type Agent, type AgentApproval, type PaymentRequest } from '@talyvor/bff-client'
+import { BffError, formatLXC, formatMinor, refusalText, type Agent, type AgentApproval, type BffClient, type PaymentRequest } from '@talyvor/bff-client'
 import { router } from 'expo-router'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native'
@@ -34,12 +34,12 @@ type Who = Pick<Agent, 'id' | 'name' | 'colour' | 'face' | 'paused_at'>
 const agentOf = (agents: readonly Who[], id: string): Who => agents.find((a) => a.id === id) ?? { id, name: id }
 
 /** What the agent wants: pay a payee, use a listing, or ask a model. */
-const verb = (a: AgentApproval) => (!a.payee ? 'ask' : a.payee.kind === 'listing' ? 'use' : 'pay')
-const subject = (a: AgentApproval) => (a.payee ? a.payee.name || a.payee.id : a.model)
+export const verb = (a: AgentApproval) => (!a.payee ? 'ask' : a.payee.kind === 'listing' ? 'use' : 'pay')
+export const subject = (a: AgentApproval) => (a.payee ? a.payee.name || a.payee.id : a.model)
 
 /** B59.23 — a 3-D Secure check on the agent's card (Lens B59.22): the merchant asked, not the agent, and Lens takes its
  * answer only signed, a decline too. */
-const isCardCheck = (a: AgentApproval) => a.kind === 'card_challenge'
+export const isCardCheck = (a: AgentApproval) => a.kind === 'card_challenge'
 
 /** `Research wants to pay Acme Hosting`: a row's title, and Next's. */
 export const approvalTitle = (name: string, a: AgentApproval) =>
@@ -204,6 +204,42 @@ export type Decided = {
   waiting?: boolean
 }
 
+/** What a decision came to: Lens's answer, or the sentence that says why nothing was decided. */
+export type DecideResult = { approved: boolean; signed: boolean; waiting: boolean; approval: AgentApproval | null } | { refusal: string }
+
+/** Decides `a` as the approval sheet does, and as the request card in an agent's chat does (B68.17), through this one
+ * function: the same challenge, the same signature, the same body to Lens. */
+export async function decideApproval(client: BffClient, a: AgentApproval, agentName: string, decision: 'approve' | 'deny', why: string, peg: number | null): Promise<DecideResult> {
+  const { large, small } = amountParts(a, peg)
+  const card = isCardCheck(a)
+  try {
+    // With this phone's key on, Lens takes the decision only signed: Face ID or a fingerprint, over this approval's challenge.
+    // Approving moves money, so on a phone it is never made unsigned (B50.10); declining moves none and may be.
+    // A key made in another workspace is no key here: Lens refuses it.
+    // A card check is answered only signed, so its decline needs the key as much as its approval does.
+    const key = await phoneKey(client)
+    const mustSign = decision === 'approve' || card
+    if (mustSign && !key) throw new Error(`turn on approving with ${biometricName} on this phone first.`)
+    if (mustSign && !key?.here) throw new Error(`approving with ${biometricName} is off for this workspace.`)
+    // Face ID shows the amount as the sheet does.
+    const what = `${decision === 'approve' ? 'Approve' : 'Decline'} ${small ? `${large} (${small})` : large}`
+    const assertion = key?.here
+      ? await signWithThisPhone(client, (await client.approvalChallenge(a.id)).challenge, card ? `${what} at ${subject(a)} on ${a.paid_from?.name ?? `${agentName}’s card`}` : `${what} for ${agentName}`)
+      : undefined
+    const got = decision === 'approve' ? await client.approve(a.id, assertion) : await client.deny(a.id, assertion, why.trim())
+    void syncLiveActivities(client)
+    if (decision === 'approve') haptic('success')
+    // B61.127 — the outcome's sound once Lens has answered: approved, or declined.
+    play(decision === 'approve' ? 'approved' : 'declined')
+    return { approved: decision === 'approve', signed: !!assertion, waiting: decision === 'approve' && !!got?.waiting_for_second_approver, approval: got ?? null }
+  } catch (err) {
+    if (decision === 'approve' && err instanceof BffError) haptic('warning')
+    if (err instanceof BffError) play('refused')
+    // B57.105: an approval that did not happen says so as the notification's Approve does: Nothing was approved.
+    return { refusal: secondApproverRefusal(err) || (decision === 'approve' ? notApproved(err) : err instanceof BffError ? refusalText(err) : `Nothing changed: ${(err as Error).message}`) }
+  }
+}
+
 /** The approval sheet: what is asked, what pays it, the budget left after, when it expires, and approve or decline with
  * this phone's key. Decline asks why first: optional, kept by Lens and shown to the agent (B55.18). */
 export function ApprovalSheet({
@@ -258,34 +294,10 @@ export function ApprovalSheet({
   const decide = async (decision: 'approve' | 'deny') => {
     setBusy(true)
     setRefusal('')
-    try {
-      // With this phone's key on, Lens takes the decision only signed: Face ID or a fingerprint, over this approval's challenge.
-      // Approving moves money, so on a phone it is never made unsigned (B50.10); declining moves none and may be.
-      // A key made in another workspace is no key here: Lens refuses it.
-      // A card check is answered only signed, so its decline needs the key as much as its approval does.
-      const key = await phoneKey(client)
-      const mustSign = decision === 'approve' || card
-      if (mustSign && !key) throw new Error(`turn on approving with ${biometricName} on this phone first.`)
-      if (mustSign && !key?.here) throw new Error(`approving with ${biometricName} is off for this workspace.`)
-      // Face ID shows the amount as the sheet does.
-      const what = `${decision === 'approve' ? 'Approve' : 'Decline'} ${small ? `${large} (${small})` : large}`
-      const assertion = key?.here
-        ? await signWithThisPhone(client, (await client.approvalChallenge(a.id)).challenge, card ? `${what} at ${subject(a)} on ${a.paid_from?.name ?? `${agent.name}’s card`}` : `${what} for ${agent.name}`)
-        : undefined
-      const got = decision === 'approve' ? await client.approve(a.id, assertion) : await client.deny(a.id, assertion, why.trim())
-      void syncLiveActivities(client)
-      if (decision === 'approve') haptic('success')
-      // B61.127 — the outcome's sound once Lens has answered: approved, or declined.
-      play(decision === 'approve' ? 'approved' : 'declined')
-      onDecided(decision === 'approve', !!assertion, decision === 'approve' && !!got?.waiting_for_second_approver)
-    } catch (err) {
-      if (decision === 'approve' && err instanceof BffError) haptic('warning')
-      if (err instanceof BffError) play('refused')
-      // B57.105: an approval that did not happen says so as the notification's Approve does: Nothing was approved.
-      setRefusal(secondApproverRefusal(err) || (decision === 'approve' ? notApproved(err) : err instanceof BffError ? refusalText(err) : `Nothing changed: ${(err as Error).message}`))
-    } finally {
-      setBusy(false)
-    }
+    const got = await decideApproval(client, a, agent.name, decision, why, peg)
+    if ('refusal' in got) setRefusal(got.refusal)
+    else onDecided(got.approved, got.signed, got.waiting)
+    setBusy(false)
   }
 
   return (

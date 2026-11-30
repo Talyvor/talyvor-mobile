@@ -1,0 +1,158 @@
+[
+ {
+  "route": "/chats/agt_research",
+  "screen": "b68-17",
+  "name": "request",
+  "live": "P.S.phase = 'p1'; await P.push('thread', ['juno'])",
+  "phoneKey": true,
+  "scroll": "Needs your yes",
+  "words": "report",
+  "why": "the reference's thread is its own sample (Juno in Lisbon, €412.00 to Lisbon Stay); the app's is the shots' sample workspace, Research's $340.00 to Acme Hosting, from /api/agents/{id}/thread and the approval Lens holds for it",
+  "answers": {
+   "/api/agents/agt_research/summary": {
+    "as_of": "2026-10-22T09:30:00Z",
+    "agent": {
+     "id": "agt_research",
+     "name": "Research",
+     "description": "Finds, reads and buys data and reports",
+     "colour": "cobalt",
+     "face": "circle",
+     "balance_ulxc": 0,
+     "spent_ulxc": 0,
+     "created_at": "2026-09-14T09:00:00Z",
+     "fiat_currency": "USD",
+     "wallet_kind": "fiat"
+    },
+    "month": {
+     "start": "2026-10-01T00:00:00Z",
+     "end": "2026-11-01T00:00:00Z",
+     "spent_ulxc": 0,
+     "forecast_ulxc": 0,
+     "monthly_limit_ulxc": 0
+    },
+    "approvals": [],
+    "card": {
+     "status": "active"
+    },
+    "currency_accounts": [
+     {
+      "id": "acc_research_usd",
+      "agent_id": "agt_research",
+      "currency": "USD",
+      "purpose": "agent",
+      "status": "open",
+      "name": "Research · USD",
+      "balance_minor": 40000,
+      "test_minor": 0,
+      "live_minor": 40000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b68-17",
+  "name": "request",
+  "live": "P.S.phase = 'p1'; await P.push('thread', ['juno'])",
+  "phoneKey": true,
+  "scroll": "Needs your yes",
+  "words": "report",
+  "why": "the reference's thread is its own sample (Juno in Lisbon, €412.00 to Lisbon Stay); the app's is the shots' sample workspace, Research's $340.00 to Acme Hosting, from /api/agents/{id}/thread and the approval Lens holds for it",
+  "dark": true,
+  "answers": {
+   "/api/agents/agt_research/summary": {
+    "as_of": "2026-10-22T09:30:00Z",
+    "agent": {
+     "id": "agt_research",
+     "name": "Research",
+     "description": "Finds, reads and buys data and reports",
+     "colour": "cobalt",
+     "face": "circle",
+     "balance_ulxc": 0,
+     "spent_ulxc": 0,
+     "created_at": "2026-09-14T09:00:00Z",
+     "fiat_currency": "USD",
+     "wallet_kind": "fiat"
+    },
+    "month": {
+     "start": "2026-10-01T00:00:00Z",
+     "end": "2026-11-01T00:00:00Z",
+     "spent_ulxc": 0,
+     "forecast_ulxc": 0,
+     "monthly_limit_ulxc": 0
+    },
+    "approvals": [],
+    "card": {
+     "status": "active"
+    },
+    "currency_accounts": [
+     {
+      "id": "acc_research_usd",
+      "agent_id": "agt_research",
+      "currency": "USD",
+      "purpose": "agent",
+      "status": "open",
+      "name": "Research · USD",
+      "balance_minor": 40000,
+      "test_minor": 0,
+      "live_minor": 40000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b68-17",
+  "name": "approved",
+  "live": "P.S.phase = 'p1'; await P.push('thread', ['juno'])",
+  "phoneKey": true,
+  "press": [
+   "Approve"
+  ],
+  "words": "report",
+  "why": "the reference's thread is its own sample (Juno in Lisbon, €412.00 to Lisbon Stay); the app's is the shots' sample workspace, Research's $340.00 to Acme Hosting, from /api/agents/{id}/thread and the approval Lens holds for it; after Approve the card is the decision, and the sample's BFF holds no answer or receipt to follow it",
+  "answers": {
+   "/api/agents/agt_research/summary": {
+    "as_of": "2026-10-22T09:30:00Z",
+    "agent": {
+     "id": "agt_research",
+     "name": "Research",
+     "description": "Finds, reads and buys data and reports",
+     "colour": "cobalt",
+     "face": "circle",
+     "balance_ulxc": 0,
+     "spent_ulxc": 0,
+     "created_at": "2026-09-14T09:00:00Z",
+     "fiat_currency": "USD",
+     "wallet_kind": "fiat"
+    },
+    "month": {
+     "start": "2026-10-01T00:00:00Z",
+     "end": "2026-11-01T00:00:00Z",
+     "spent_ulxc": 0,
+     "forecast_ulxc": 0,
+     "monthly_limit_ulxc": 0
+    },
+    "approvals": [],
+    "card": {
+     "status": "active"
+    },
+    "currency_accounts": [
+     {
+      "id": "acc_research_usd",
+      "agent_id": "agt_research",
+      "currency": "USD",
+      "purpose": "agent",
+      "status": "open",
+      "name": "Research · USD",
+      "balance_minor": 40000,
+      "test_minor": 0,
+      "live_minor": 40000
+     }
+    ]
+   }
+  }
+ }
+]

@@ -1,10 +1,15 @@
-import { type Agent, type ChatMoney, formatLXC, formatMinor, type ThreadBy, type ThreadItem, type ThreadMessage, type ThreadReceipt, type ThreadRequest } from '@talyvor/bff-client'
+import { type Agent, type AgentApproval, type ChatMoney, formatLXC, formatMinor, type ThreadBy, type ThreadItem, type ThreadMessage, type ThreadReceipt, type ThreadRequest } from '@talyvor/bff-client'
 import { router } from 'expo-router'
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react'
 import { Text, TextInput, View } from 'react-native'
 
+import { useAccount } from '../account'
 import { chatWhen, onDay } from '../activity'
+import { biometricName } from '../keys'
+import { useSession } from '../session'
 import { fonts, useTheme } from '../theme'
+import { HeldReason } from './account-held'
+import { decideApproval, type DecideResult, expiresWords, Facts, type Fact, isCardCheck, subject, verb, WAITING_FOR_SECOND } from './approval-card'
 import { Face } from './face'
 import { HOME_MONEY } from './home'
 import { Icon, type IconName } from './icon'
@@ -12,13 +17,13 @@ import { Money } from './money'
 import { MoneyLabel } from './money-label'
 import { BottomSheet } from './pay-sheet'
 import { Press } from './press'
-import { Body } from './ui'
+import { Body, Button } from './ui'
 
 // B68.16 — a chat with an agent, screen 2 of Talyvor Chat on the phone (CHAT-DESIGN.md section 3, as the web's B68.9): the
 // header, the first line, the agent's thread from Lens's own records (B68.4), and the composer with its money button.
 // What the owner and the agent write are bubbles; a request, a decision and a receipt are solid cards Talyvor draws, so
-// money is never a bubble. Until B68.17 draws the request card, a request that waits is one "Needs your yes" row that
-// opens today's approval sheet.
+// money is never a bubble. B68.17: a request that waits is the request card, decided through today's approval sheet's own
+// code (decideApproval); one whose approval this phone could not read is one "Needs your yes" row that opens that sheet.
 
 /** How often, and how many times, the thread is read again after a message, for the agent's answer. */
 export const REPLY_POLL_MS = 3000
@@ -253,7 +258,7 @@ function Decision({ q, peg }: { q: ThreadRequest; peg: number | null }) {
   )
 }
 
-/** Until B68.17 draws the request card: one row saying a yes is needed, which opens today's approval sheet. */
+/** A request whose approval this phone could not read: one row saying a yes is needed, which opens today's approval sheet. */
 function WaitingRow({ q, peg }: { q: ThreadRequest; peg: number | null }) {
   const { c } = useTheme()
   const amount = amountText(q.amount, peg)
@@ -277,8 +282,126 @@ function WaitingRow({ q, peg }: { q: ThreadRequest; peg: number | null }) {
   )
 }
 
+/** What a decided request's card shows until Lens's thread says it: Lens's answer, kept by the request's approval id. */
+export type Decided = Record<string, ThreadRequest>
+
+/** B68.17 — the request card (CHAT-DESIGN.md section 3, "A request"): the tangerine band with "Needs your yes" and when it
+ * expires, what the agent wants to pay, to whom, the two facts, Decline and Approve at 1 to 1.5, and the small line. Both
+ * buttons decide through decideApproval, the approval sheet's own code: the same challenge, signature and body. A press
+ * while one is on its way sends nothing more. */
+function RequestCard({ q, a, agent, peg, onDecided }: { q: ThreadRequest; a: AgentApproval; agent: Agent; peg: number | null; onDecided: (q: ThreadRequest, got: Exclude<DecideResult, { refusal: string }>) => void }) {
+  const { client } = useSession()
+  // B30.151 — while Lens holds the account for review, Approve is greyed out with its sentence, as on the sheet.
+  const { held } = useAccount(client)
+  const { c } = useTheme()
+  const sending = useRef(false)
+  const [busy, setBusy] = useState(false)
+  const [said, setSaid] = useState(a.waiting_for_second_approver ? 'Approved once. Waiting for a second approver.' : '')
+  const card = isCardCheck(a)
+  const amount = amountText(q.amount, peg)
+  const memo = a.memo || a.reason
+  const decide = async (decision: 'approve' | 'deny') => {
+    if (sending.current) return
+    sending.current = true
+    setBusy(true)
+    setSaid('')
+    const got = await decideApproval(client, a, agent.name, decision, '', peg)
+    setBusy(false)
+    if ('refusal' in got) {
+      sending.current = false
+      return setSaid(got.refusal)
+    }
+    if (got.waiting) {
+      sending.current = false
+      return setSaid(WAITING_FOR_SECOND)
+    }
+    onDecided(q, got)
+  }
+  const why: Fact | null = card
+    ? ['Why it’s asking', `${subject(a)} asked the card to check with you`]
+    : a.over_second_approver_line
+      ? ['Why it’s asking', 'Over the second approver line']
+      : q.asks_above
+        ? ['Why it’s asking', `Above its ${amountText(q.asks_above, peg)} limit`]
+        : null
+  const what = a.payee ? 'payment' : 'request'
+  return (
+    <View testID="thread-request-card" style={{ alignSelf: 'flex-start', width: 340, maxWidth: '100%', borderRadius: 22, overflow: 'hidden', backgroundColor: c.page, boxShadow: '0 1px 2px rgba(17,18,22,0.06), 0 10px 28px rgba(17,18,22,0.07)' }}>
+      <View style={{ height: 34, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, backgroundColor: c.tangerine }}>
+        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#111216' }} />
+        <Text style={{ flex: 1, fontFamily: fonts.uiBold, fontSize: 13.5, color: '#111216' }}>Needs your yes</Text>
+        {q.expires_at ? <Text style={{ fontFamily: fonts.uiBold, fontSize: 13, color: '#111216', fontVariant: ['tabular-nums'] }}>{`Expires ${lower(expiresWords(q.expires_at))}`}</Text> : null}
+      </View>
+      <View style={{ padding: 16, gap: 10 }}>
+        <View style={{ gap: 2 }}>
+          <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{card ? 'Confirm a card payment' : `${agent.name} wants to ${verb(a)}`}</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: 36, letterSpacing: -1.08, color: c.ink, fontVariant: ['tabular-nums'] }}>{amount}</Text>
+          <Text accessibilityLabel={`${card ? 'at' : a.payee ? 'to' : 'for'} ${subject(a)}${memo ? ` · ${memo}` : ''}`} style={{ fontFamily: fonts.ui, fontSize: 15, color: c.ink2 }}>
+            {card ? 'at ' : a.payee ? 'to ' : 'for '}
+            <Text style={{ fontFamily: fonts.uiBold, color: c.ink }}>{subject(a)}</Text>
+            {memo ? ` · ${memo}` : ''}
+          </Text>
+        </View>
+        <Facts testID="thread-request-facts" rows={[why, q.left_this_month_after ? ['Left this month after', amountText(q.left_this_month_after, peg)] : null]} />
+        {said ? <Body style={{ color: c.critical, fontSize: 14 }}>{said}</Body> : null}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flex: 1 }}>
+            <Button variant="secondary" label="Decline" accessibilityLabel="Decline" haptic={false} disabled={busy} hint="Deciding…" onPress={() => void decide('deny')} />
+          </View>
+          <View style={{ flex: 1.5 }}>
+            <Button primary icon={biometricName === 'Face ID' ? 'faceid' : 'key'} label="Approve" accessibilityLabel="Approve" disabled={busy || held !== undefined} hint={held ?? 'Deciding…'} onPress={() => void decide('approve')} />
+          </View>
+        </View>
+        <HeldReason held={held} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icon name="check" size={14} color={c.ink3} />
+          <Text style={{ flex: 1, fontFamily: fonts.ui, fontSize: 12.5, color: c.ink3 }}>{`${biometricName === 'Face ID' ? 'Face ID' : 'Your fingerprint'} confirms it. This approves this ${what} only.`}</Text>
+        </View>
+      </View>
+    </View>
+  )
+}
+
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+
+/** Re-draws when `at` passes, so a request that expires on screen loses its buttons then. */
+function useExpired(at: string | null | undefined): boolean {
+  const ends = at ? Date.parse(at) : NaN
+  const [expired, setExpired] = useState(() => !Number.isNaN(ends) && ends <= Date.now())
+  useEffect(() => {
+    if (Number.isNaN(ends)) return
+    const t = setTimeout(() => setExpired(true), Math.min(Math.max(0, ends - Date.now() + 50), 2 ** 31 - 1))
+    return () => clearTimeout(t)
+  }, [ends])
+  return expired
+}
+
+/** A request in the thread: decided here, it is the decision Lens answered; expired, the card nobody answered; otherwise the
+ * request card, or the row to today's sheet when this phone could not read its approval. */
+function Request({ q, a, decided, agent, peg, onDecided }: { q: ThreadRequest; a: AgentApproval | undefined; decided: ThreadRequest | undefined; agent: Agent; peg: number | null; onDecided: (q: ThreadRequest, got: Exclude<DecideResult, { refusal: string }>) => void }) {
+  const expired = useExpired(q.expires_at)
+  if (decided) return <Decision q={decided} peg={peg} />
+  if (expired) return <Decision q={{ ...q, outcome: 'expired' }} peg={peg} />
+  return a ? <RequestCard q={q} a={a} agent={agent} peg={peg} onDecided={onDecided} /> : <WaitingRow q={q} peg={peg} />
+}
+
 /** The thread: the first line, the day pills and every item, 7 apart. */
-export function Thread({ agent, items, peg }: { agent: Agent; items: readonly ThreadItem[]; peg: number | null }) {
+export function Thread({
+  agent,
+  items,
+  peg,
+  approvals,
+  decided = {},
+  onDecided = () => undefined,
+}: {
+  agent: Agent
+  items: readonly ThreadItem[]
+  peg: number | null
+  /** B68.17 — the approvals waiting, by id: a request is decided on its card from what Lens holds for it */
+  approvals?: ReadonlyMap<string, AgentApproval>
+  decided?: Decided
+  onDecided?: (q: ThreadRequest, got: Exclude<DecideResult, { refusal: string }>) => void
+}) {
   return (
     <View accessibilityLabel={`Your chat with ${agent.name}`} style={{ gap: 7 }}>
       {threadPieces(items).map((p, i) => {
@@ -290,7 +413,7 @@ export function Thread({ agent, items, peg }: { agent: Agent; items: readonly Th
           <Fragment key={key}>
             {it.kind === 'message' && it.message ? <Bubble m={it.message} /> : null}
             {it.kind === 'receipt' && it.receipt ? <Receipt r={it.receipt} at={it.at} agent={agent} peg={peg} /> : null}
-            {it.kind === 'request' && it.request ? <WaitingRow q={it.request} peg={peg} /> : null}
+            {it.kind === 'request' && it.request ? <Request q={it.request} a={approvals?.get(it.request.approval_id)} decided={decided[it.request.approval_id]} agent={agent} peg={peg} onDecided={onDecided} /> : null}
             {it.kind === 'decision' && it.request ? <Decision q={it.request} peg={peg} /> : null}
           </Fragment>
         )

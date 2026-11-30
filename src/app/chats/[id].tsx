@@ -1,10 +1,11 @@
-import { agentCurrency, BffError, formatMinor, heldIn, heldMinor, refusalText, type ThreadItem, type ThreadMessage } from '@talyvor/bff-client'
+import { type AgentApproval, agentCurrency, BffError, formatMinor, heldIn, heldMinor, refusalText, type ThreadItem, type ThreadMessage, type ThreadRequest } from '@talyvor/bff-client'
 import { useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useAccount } from '@/account'
 import { balancesByCurrency } from '@/balances'
-import { Composer, currencySign, MoneySheet, REPLY_POLL_MS, REPLY_POLLS, Thread, ThreadHeader } from '@/components/agent-thread'
+import type { DecideResult } from '@/components/approval-card'
+import { Composer, currencySign, type Decided, MoneySheet, REPLY_POLL_MS, REPLY_POLLS, Thread, ThreadHeader } from '@/components/agent-thread'
 import { faceOf } from '@/components/face'
 import { Body, LoadState, Screen, useLoad } from '@/components/ui'
 import { useSession } from '@/session'
@@ -14,7 +15,9 @@ import { syncWidget } from '@/widget-sync'
 
 // B68.16 — a chat with an agent (CHAT-DESIGN.md section 3), opened from its row in Chats: the agent's colour behind it,
 // its thread from Lens (B68.4, through the BFF's B68.6), and the composer. Opening it marks it read; what the owner sends
-// is kept by Lens, and the agent's answer is read again until it lands (B68.3 answers in the background).
+// is kept by Lens, and the agent's answer is read again until it lands (B68.3 answers in the background). B68.17: a request
+// that waits is decided on its card, through the approval sheet's own code; the card turns into the decision at once, and
+// the chat is read again until the agent's answer or the receipt lands.
 
 export default function AgentChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -27,8 +30,13 @@ export default function AgentChatScreen() {
       if (err instanceof BffError && err.status === 404) return null
       throw err
     }
-    const [summary, rules, thread] = await Promise.all([client.summary(id).catch(gone), client.rules(id).catch(gone), client.agentThread(id).catch(gone)])
-    return summary && rules && thread ? { summary, rules, items: thread.items ?? [] } : 'gone'
+    // The approvals waiting, which a request's card decides; unread, each request is the row to today's sheet.
+    const waiting = client.approvals().then(
+      (r) => new Map((r.approvals ?? []).filter((a) => a.status === 'pending' && a.agent_id === id).map((a) => [a.id, a])),
+      () => new Map<string, AgentApproval>(),
+    )
+    const [summary, rules, thread, approvals] = await Promise.all([client.summary(id).catch(gone), client.rules(id).catch(gone), client.agentThread(id).catch(gone), waiting])
+    return summary && rules && thread ? { summary, rules, items: thread.items ?? [], approvals } : 'gone'
   }, [client, id])
   const { data, error, loading, reload } = useLoad(load)
 
@@ -42,6 +50,9 @@ export default function AgentChatScreen() {
   const [money, setMoney] = useState(false)
   const [busy, setBusy] = useState(false)
   const polls = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Requests decided here, as Lens answered, until its thread says so; and when, for reading it again until the answer lands.
+  const [decided, setDecided] = useState<Decided>({})
+  const [after, setAfter] = useState<{ at: number; left: number } | null>(null)
 
   const loaded = data && data !== 'gone' ? data : null
   useEffect(() => {
@@ -50,6 +61,24 @@ export default function AgentChatScreen() {
     void client.markAgentThreadRead(id).catch(() => undefined)
   }, [loaded, client, id])
   useEffect(() => () => void (polls.current && clearTimeout(polls.current)), [])
+  useEffect(() => {
+    if (!after || !loaded) return
+    const landed = loaded.items.some((it) => Date.parse(it.at) >= after.at && (it.kind === 'receipt' || it.message?.author === 'agent'))
+    if (landed || after.left <= 0) return
+    const t = setTimeout(() => {
+      setAfter({ ...after, left: after.left - 1 })
+      reload()
+    }, REPLY_POLL_MS)
+    return () => clearTimeout(t)
+  }, [after, loaded, reload])
+
+  const onDecided = (q: ThreadRequest, got: Exclude<DecideResult, { refusal: string }>) => {
+    const at = got.approval?.decided_at ?? new Date().toISOString()
+    setDecided((d) => ({ ...d, [q.approval_id]: { ...q, outcome: got.approved ? 'approved' : 'declined', decided_at: at, by: { kind: 'owner' } } }))
+    setAfter({ at: Date.parse(at), left: REPLY_POLLS })
+    reload()
+    void syncWidget(client)
+  }
 
   const shown = (polled && polled.from === loaded ? polled.items : loaded?.items) ?? []
   const kept = new Set(shown.flatMap((it) => (it.message ? [it.message.id] : [])))
@@ -144,7 +173,7 @@ export default function AgentChatScreen() {
       }>
       <LoadState loading={loading && !data} error={error} />
       {data === 'gone' ? <Body muted>This agent is not in your workspace.</Body> : null}
-      {agent ? <Thread agent={agent} items={all} peg={peg} /> : null}
+      {agent ? <Thread agent={agent} items={all} peg={peg} approvals={loaded?.approvals} decided={decided} onDecided={onDecided} /> : null}
       {said ? <Body style={{ color: c.danger }}>{said}</Body> : null}
       {agent ? <MoneySheet open={money} onClose={() => setMoney(false)} agent={agent} paused={paused} held={accountHeld} line={moneyLine} busy={busy} onPause={() => void pause()} /> : null}
     </Screen>
