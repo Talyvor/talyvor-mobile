@@ -116,7 +116,7 @@ const everyElement = <T extends Tree>(n: T): T[] => [n, ...n.children.flatMap((c
 describe('Settings', () => {
   test('opens from the top right of Home and shows whose account this is', async () => {
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await fireEvent.press(await screen.findByLabelText('Settings'))
     expect(await screen.findByText('Profile')).toBeTruthy()
     expect(screen.getAllByText('Northwind Studio').length).toBeGreaterThan(0)
@@ -136,10 +136,12 @@ describe('Settings', () => {
     expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({ timezone: 'Europe/London', quiet_from: '22:00', quiet_until: '07:00', off: ['digest'] })
   })
 
-  test('B57.132: draws its own Back, which leads Home when nothing is behind it', async () => {
+  test('B68.14: You is a tab, so it draws no Back, and Money is one press away', async () => {
     mockBff()
     await renderRouter('./src/app', { initialUrl: '/settings' })
-    await fireEvent.press(await screen.findByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('header', { name: 'You' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+    await fireEvent.press(screen.getByRole('button', { name: 'Money' }))
     expect(await screen.findByText('See all in Activity')).toBeTruthy()
   })
 
@@ -220,7 +222,7 @@ describe('Settings', () => {
 describe('Activity', () => {
   test('opens from Home with every movement this month, newest first', async () => {
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await fireEvent.press(await screen.findByText('See all in Activity'))
     expect(await screen.findByText('Northwind Data')).toBeTruthy()
     const shown = screen.getAllByText(/^(Funded by you|Acme Hosting|Northwind Data)$/).map((t) => t.props.children)

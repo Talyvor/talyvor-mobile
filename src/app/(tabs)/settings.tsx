@@ -14,7 +14,8 @@ import { NoticeSettingsCard } from '@/components/notice-settings'
 import { SignOutEverywhere } from '@/components/sign-out-everywhere'
 import { UnlockSettings } from '@/components/unlock-settings'
 import { Limits, SecurityKeys, SharedWithYou, TeamAndRoles } from '@/components/settings-access'
-import { Back, Button, Card, Eyebrow, Headline, LoadState, Row, Screen, useLoad } from '@/components/ui'
+import { Button, Card, Eyebrow, Headline, LoadState, Row, Screen, useLoad } from '@/components/ui'
+import { useAreas } from '@/areas'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
 
@@ -32,13 +33,20 @@ import { fonts, useTheme } from '@/theme'
 // B61.94 — under the profile, the person's Talyvor name and who can find them, to pay them (components/find-me.tsx).
 // B61.127 — Look and sound, under Notifications as Pocket Live draws it: light or dark, and the Sounds switch.
 // B57.225 — Sign out everywhere, the web's Connect your AI card (suite B52.9, B57.158), above signing out of this phone.
+// B68.14 — You, the fourth tab (design/talyvor-chat CHAT-DESIGN.md section 1): Settings as it was, with no Back. The AI
+// chat, no longer a tab, opens from Help's card for a workspace that has it (B59.3).
 
-const HELP_ROWS: readonly { to: '/help' | '/settings/help' | '/settings/data' | '/settings/close'; icon: IconName; title: string; line: string }[] = [
+type HelpRow = { to: '/help' | '/chat' | '/settings/help' | '/settings/data' | '/settings/close'; icon: IconName; title: string; line?: string }
+
+const HELP_ROWS: readonly HelpRow[] = [
   { to: '/help', icon: 'chat', title: HELP_ROW.title, line: HELP_ROW.line },
   { to: '/settings/help', icon: 'send', title: 'Help and complaints', line: 'Ask us something, or make a complaint' },
   { to: '/settings/data', icon: 'download', title: 'Your data', line: 'A copy of your data, or ask for it to be deleted' },
   { to: '/settings/close', icon: 'trash', title: 'Close this account', line: 'What must be empty first, and asking to close' },
 ]
+
+/** The AI chat's row, by its own screen's headline. */
+const ASK_ROW: HelpRow = { to: '/chat', icon: 'chat', title: 'Ask Talyvor' }
 
 export default function SettingsScreen() {
   const { client, signOut } = useSession()
@@ -51,12 +59,13 @@ export default function SettingsScreen() {
   const { account } = useAccount(client)
   const loadPlan = useCallback(() => client.plan().then((p) => p.name ?? null, () => null), [client])
   const plan = useLoad(loadPlan).data
+  const areas = useAreas(client)
+  const helpRows = areas?.has('chat') ? [HELP_ROWS[0], ASK_ROW, ...HELP_ROWS.slice(1)] : HELP_ROWS
   const tile = { width: 36, height: 36, borderRadius: 18, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: c.cloud2 }
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
-      <Back home="/" />
-      <Headline>Settings</Headline>
+      <Headline>You</Headline>
       <LoadState loading={loading && !data} error={error} />
       {data ? (
         <>
@@ -136,7 +145,7 @@ export default function SettingsScreen() {
 
           <Eyebrow>Help and your account</Eyebrow>
           <Card>
-            {HELP_ROWS.map((r, i) => (
+            {helpRows.map((r, i) => (
               <Row
                 key={r.to}
                 first={i === 0}

@@ -89,7 +89,7 @@ describe('storage', () => {
     expect(appSources.filter((f) => /async-storage|AsyncStorage/.test(readFileSync(f, 'utf8')))).toEqual([])
 
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await fireEvent.press(await screen.findByRole('button', { name: 'Log in' }))
     await fireEvent.changeText(await screen.findByLabelText('Phone number'), '7700 900456')
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }))
@@ -388,7 +388,7 @@ describe('the app switcher', () => {
 
   test('not signed in, nothing is hidden', async () => {
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await screen.findByText('Welcome to Talyvor')
     expect(ScreenCapture.preventScreenCaptureAsync).not.toHaveBeenCalled()
   })

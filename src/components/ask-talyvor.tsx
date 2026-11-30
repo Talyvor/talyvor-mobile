@@ -7,7 +7,7 @@ import { AppState, Pressable, Switch, Text, TextInput, View } from 'react-native
 
 import { bareAmount, currencyOf, parsePay, payeesCalled, PAUSE_ALL, RESUME_ALL, spendOf, WHATS_DUE, type Amount, type PayAsk } from '@/chat-commands'
 import { AGENT_CREDIT, MoneyLabel, PAY_OUT, paymentRequestCapabilities } from '@/components/money-label'
-import { Body, Button, Card, Eyebrow, Headline, Screen } from '@/components/ui'
+import { Back, Body, Button, Card, Eyebrow, Headline, Screen } from '@/components/ui'
 import { biometricName, phoneKey, resumeWithThisPhone } from '@/keys'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
@@ -71,7 +71,8 @@ function dueText(requests: PaymentRequest[]): string {
 
 const why = (err: unknown) => (err instanceof BffError && err.status < 500 ? refusalText(err) : 'No answer just now. You can try again.')
 
-export default function ChatScreen() {
+/** The AI chat. B68.14: a page opened from You (app/chat.tsx), no longer a tab. */
+export function AskTalyvor() {
   const { client, peg } = useSession()
   const { c } = useTheme()
   const [turns, setTurns] = useState<Turn[]>([])
@@ -252,6 +253,7 @@ export default function ChatScreen() {
 
   return (
     <Screen>
+      <Back home="/settings" />
       <Eyebrow>Chat</Eyebrow>
       <Headline>Ask Talyvor</Headline>
       <Body muted>Ask anything, or say “what’s due this week?”, “what did Research spend?”, “pause all agents” or “pay the ACME invoice”. Nothing is paid until you approve it with {biometricName}.</Body>

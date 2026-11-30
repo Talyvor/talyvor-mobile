@@ -152,7 +152,7 @@ const holdKey = (workspace = 'ws_1') => {
 
 /** Home gets a 401, so the app signs out; the key must still be on the phone then. */
 async function signedOutOnHome() {
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   await screen.findByText('Welcome to Talyvor')
   expect(mockPhone.keys.has('approval')).toBe(true)
   expect(mockStore.get('talyvor.device-key')).toBe('dev_1')
@@ -196,7 +196,7 @@ test.each([
   expect(keysWhenListed).toEqual([1])
   expect(mockStore.has('talyvor.device-key')).toBe(false)
   expect(mockStore.has('talyvor.device-workspace')).toBe(false)
-  await fireEvent.press(await screen.findByText('Approvals'))
+  // B68.14 — the app lands on Chats, where this phone's key card is.
   expect(await screen.findByText('Turn on')).toBeTruthy()
 })
 

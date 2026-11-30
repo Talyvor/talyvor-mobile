@@ -179,7 +179,7 @@ async function liveReference(c) {
   await page.waitForFunction(() => window.__pocket)
   await page.evaluate(
     async ({ script, dark }) => {
-      const P = window.__pocket.resetPhone()
+      const P = await window.__pocket.resetPhone()
       if (dark) P.setTheme('dark')
       await new Function('P', `return (async () => { ${script} })()`)(P)
     },

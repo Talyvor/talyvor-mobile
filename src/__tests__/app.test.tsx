@@ -224,7 +224,7 @@ function mockBff(
   return calls
 }
 
-test('signs in, shows the pending approval first on Home, and pauses an agent', async () => {
+test('signs in, lands on Chats (B68.14), shows the pending approval first on Money, and pauses an agent', async () => {
   const calls = mockBff()
   await renderRouter('./src/app', { initialUrl: '/' })
 
@@ -234,6 +234,9 @@ test('signs in, shows the pending approval first on Home, and pauses an agent', 
   await fireEvent.changeText(await screen.findByLabelText('Code'), '482913')
   expect(await screen.findByText('Enter your passcode')).toBeTruthy()
   for (const d of '418263') await fireEvent.press(screen.getByRole('button', { name: d }))
+  // B68.14 — Chats is the first screen after the passcode, its count the request waiting.
+  expect(await screen.findByRole('button', { name: 'Chats, 1 waiting', selected: true })).toBeTruthy()
+  await fireEvent.press(screen.getByRole('button', { name: 'Money' }))
   expect(await screen.findByText('1 payment waits for your yes')).toBeTruthy()
   expect(calls.find((c) => c.path === '/auth/phone/signin')?.body).toBe(JSON.stringify({ check: 'chk_1', passcode: '418263' }))
   // B61.27 — the door reads Lens's public Sandbox labels before anyone signs in; everything else carries the session.
@@ -261,7 +264,7 @@ test('signs in, shows the pending approval first on Home, and pauses an agent', 
 test("B57.126: Home's cards draw the agent's card, named as the agent, and open its screen, where its card is a row (B61.85)", async () => {
   mockStore.set('talyvor.session', JSON.stringify({ token: 'session-1', expires_at: '2099-01-01T00:00:00Z' }))
   mockBff()
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   expect(await screen.findByRole('link', { name: "Researcher's agent card" })).toBeTruthy()
   expect(screen.getByRole('link', { name: "Buyer's agent card" })).toBeTruthy()
 
@@ -418,7 +421,7 @@ describe('B57.66 Home', () => {
       requests: [preq],
       accounts: [acc('a1', 'USD', 1_840_000), acc('a2', 'EUR', 750_000), acc('a3', 'USDC', 14_000_000_000), acc('a4', 'USD', 620_000, 'ag_1'), acc('a5', 'USDC', 1_500_000_000, 'ag_1')],
     })
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     expect(await screen.findByText('2 payments wait for your yes')).toBeTruthy()
     expect(within(screen.getByLabelText('Switch account. Northwind Studio, Business · Hybrid')).getByText('Business · Hybrid')).toBeTruthy()
     expect(screen.getByText('Your company’s total')).toBeTruthy()
@@ -436,12 +439,12 @@ describe('B57.66 Home', () => {
     expect(within(screen.getByLabelText('Researcher, paused')).getByText('1,500.00 USDC')).toBeTruthy()
 
     await fireEvent.press(screen.getByRole('link', { name: '2 payments wait for your yes' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Approvals, 2 waiting', selected: true })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Chats, 2 waiting', selected: true })).toBeTruthy())
   })
 
   test('Personal and Fiat: one currency is the total, a stablecoin is not drawn, and Pause every agent opens its screen', async () => {
     mockBff({ account: { account_type: 'personal', money_kind: 'fiat' }, name: 'Maya Lind', accounts: [acc('a1', 'USD', 240_000), acc('a2', 'USDC', 400_000_000)] })
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     expect(await screen.findByText('1 payment waits for your yes')).toBeTruthy()
     expect(screen.getByLabelText('Switch account. Maya Lind, Personal · Fiat')).toBeTruthy()
     expect(screen.getByText('Your total')).toBeTruthy()
@@ -455,7 +458,7 @@ describe('B57.66 Home', () => {
 
   test('nothing waiting draws no waiting row; every agent paused says so, with no Pause every agent', async () => {
     mockBff({ approvals: [], allPaused: true })
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     expect(await screen.findByText('Every agent is paused.')).toBeTruthy()
     expect(screen.getByText('Nothing they ask for is paid until you start them again.')).toBeTruthy()
     expect(screen.queryByText(/for your yes/)).toBeNull()
@@ -465,7 +468,7 @@ describe('B57.66 Home', () => {
   test('a failed read says what failed and that nothing changed, and Try again reads again', async () => {
     const start: { accounts: unknown[] | 'fail' } = { accounts: 'fail' }
     const calls = mockBff(start)
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     expect(await screen.findByText('We couldn’t read your balances. Nothing changed.')).toBeTruthy()
     start.accounts = [acc('a1', 'GBP', 156_000)]
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }))
@@ -483,7 +486,7 @@ describe('B55.27 money dollars first', () => {
   // B61.15: an agent's credit is not drawn, so an agent with no currency account shows no figure on its row.
   test('Home writes the request waiting in dollars by the peg, and no agent credit', async () => {
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     expect(await screen.findByText('$0.20')).toBeTruthy()
     expect(screen.queryByLabelText('$1.25')).toBeNull()
     expect(screen.queryByLabelText('$0.30')).toBeNull()
@@ -491,7 +494,7 @@ describe('B55.27 money dollars first', () => {
 
   test('Home says Reading… for the request while the peg cannot be read, and never LXC', async () => {
     const calls = mockBff({ usdPerLXC: 0 })
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await waitFor(() => expect(calls.some((c) => c.path === '/api/lxc/topup-options')).toBe(true))
     expect((await screen.findAllByText('Reading…')).length).toBeGreaterThan(0)
     expect(screen.queryByText(/LXC/)).toBeNull()
@@ -509,7 +512,7 @@ describe('B41.35 home-screen widget', () => {
 
   test("tapping Pause on an agent's widget pauses it in Lens and the widget then reads paused", async () => {
     const calls = mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await waitFor(() => expect(lastSnapshot()?.agents.find((a) => a.id === 'ag_1')?.paused).toBe(false))
     const pauseUrl = lastSnapshot().agents.find((a) => a.id === 'ag_1')!.pauseUrl
     expect(pauseUrl).toMatch(/^talyvor:\/\/widget\?do=pause&agent=ag_1&t=uuid-\d+$/)
@@ -527,7 +530,7 @@ describe('B41.35 home-screen widget', () => {
     // As on main, with the peg unread: once it is read the session draws again and the widget's Pause is sent twice
     // (filed in FOUND.md, 15 Nov).
     const calls = mockBff({ usdPerLXC: 0 })
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await waitFor(() => expect(lastSnapshot()?.agents.find((a) => a.id === 'ag_1')?.paused).toBe(false))
     const pause = draw().buttons.find((b) => b.label === 'Pause')!
     expect(pause.target).toBe(lastSnapshot().agents.find((a) => a.id === 'ag_1')!.pauseUrl)
@@ -544,7 +547,7 @@ describe('B41.35 home-screen widget', () => {
   // B61.44 — the Android layout, drawn from what Home pushed: the company's £1,000.00 as Home's total, no agent credit, no Fund.
   test('the widget draws the accounts’ total and no agent credit or Fund', async () => {
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await waitFor(() => expect(lastSnapshot()?.total).toBe('£1,000.00'))
     const { texts, buttons } = draw()
     expect(texts).toEqual(expect.arrayContaining(['YOUR COMPANY’S TOTAL', '£1,000.00']))
@@ -556,7 +559,7 @@ describe('B41.35 home-screen widget', () => {
   // B61.96 — the iPhone widget names the same action as the agent's page: Add money, never Fund.
   test("the iPhone widget's Add money opens the agent's Add money sheet", async () => {
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await waitFor(() => expect(lastSnapshot()?.agents.length).toBeGreaterThan(0))
     const { links, texts } = drawIos()
     expect(links.find((l) => l.label === 'Add money')?.destination).toBe('talyvor://agents/ag_1?open=fund')
@@ -566,7 +569,7 @@ describe('B41.35 home-screen widget', () => {
   // B57.77 — as Pocket's p-widget: a paused agent's Resume opens its screen with the resume sheet, so Face ID decides.
   test("the widget's Resume opens the agent's screen with its resume sheet, and resumes nothing by itself", async () => {
     const calls = mockBff({ paused: true })
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await waitFor(() => expect(lastSnapshot()?.agents.find((a) => a.id === 'ag_1')?.paused).toBe(true))
     const { texts, buttons } = draw()
     expect(texts).toEqual(expect.arrayContaining(['Researcher', 'Paused', 'Buyer', 'Running']))
@@ -581,7 +584,7 @@ describe('B41.35 home-screen widget', () => {
   // B57.77 — Add money opens the agent's Add money sheet; the sheet's own review moves the money, never the widget's tap.
   test("the widget's Add money opens the agent's Add money sheet and moves nothing by itself", async () => {
     const calls = mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await waitFor(() => expect(lastSnapshot()?.agents.length).toBeGreaterThan(0))
     const fund = draw().buttons.filter((b) => b.label === 'Add money')[0]
     expect(fund.target).toBe('talyvor://agents/ag_1?open=fund')
@@ -1139,7 +1142,7 @@ describe('B55.11 prepared payments on Home and Approvals', () => {
 
   test('Home and Approvals list a prepared payment above the agents’ requests, and it opens its approval card', async () => {
     const calls = mockBff({ requests: [preq()] })
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     expect(await screen.findByText('Your assistant prepared a payment to Acme Hosting')).toBeTruthy()
     expect(screen.getByText('2 payments wait for your yes')).toBeTruthy()
     const texts = screen.getAllByText(/./).map((t) => [t.props.children].flat().join(''))
@@ -1258,9 +1261,9 @@ describe('B57.68 Approvals', () => {
         { id: 'apr_6', agent_id: 'ag_1', amount_ulxc: 3_100_000_000, model: '', payee: acme, status: 'used', created_at: '2026-10-10T08:00:00Z', decided_at: now.toISOString() },
       ],
     })
+    // B68.14 — Approvals is in Chats: its old link opens Chats.
     await renderRouter('./src/app', { initialUrl: '/approvals' })
-    expect(await screen.findByRole('header', { name: 'Approvals' })).toBeTruthy()
-    expect(screen.getByText('What your agents asked for')).toBeTruthy()
+    expect(await screen.findByRole('header', { name: 'Chats' })).toBeTruthy()
     expect(await screen.findAllByTestId('money-label-sandbox')).not.toHaveLength(0)
 
     expect(await screen.findByText('Buyer · Acme Hosting')).toBeTruthy()
@@ -1382,10 +1385,10 @@ describe('B56.12 labels on the phone', () => {
   const preq = { id: 'preq_1', status: 'pending_approval', summary: '', client: 'mcp:claude-desktop', totals: { GBP: 4200 }, items: [{ position: 1, payee_id: 'py_1', payee_name: 'Acme Hosting', currency: 'GBP', amount_minor: 4200, reference: 'November hosting', decision: 'needs_approval', reason: 'above the approval amount' }], created_at: '2026-11-09T08:00:00Z' }
 
   // Each money screen, where it lands, the words that say it has loaded, and how many chips it draws: Home's top, its
-  // prepared payment and its approval; one on every other screen, Approvals' at its top (B57.68).
+  // prepared payment and its approval; one on every other screen, Chats' at its top (B57.68, B68.14).
   const screens: [string, string, string, number][] = [
-    ['Home', '/', 'Your team’s agents', 3],
-    ['Approvals', '/approvals', 'Buyer wants to use GPU hour', 1],
+    ['Home', '/money', 'Your team’s agents', 3],
+    ['Chats', '/', 'Buyer wants to use GPU hour', 1],
     ['the approval sheet', '/approve/preq_1', 'Acme Hosting', 1],
     // Where a notification lands, the approval's row and its sheet, open over it (B57.67).
     ["an agent's approval", '/approvals/apr_1', 'Buyer wants to use GPU hour', 2],
@@ -1478,34 +1481,65 @@ describe('B57.65 the tab bar', () => {
   })
   const preq = { id: 'preq_1', status: 'pending_approval', summary: '', client: 'mcp:claude-desktop', totals: { GBP: 4200 }, items: [], created_at: '2026-11-09T08:00:00Z' }
   // The bar draws each tab's icon twice, on and off, and fades between them.
-  const badges = () => screen.queryAllByTestId('approvals-badge').map((b) => within(b).getByText(/\d/).props.children)
+  const badges = () => screen.queryAllByTestId('chats-badge').map((b) => within(b).getByText(/\d/).props.children)
 
   // B61.54: the tab bar's buttons, in the order the bar draws them.
   const tabs = () => screen.getAllByTestId(/^tab-/).map((b) => b.props.accessibilityLabel)
 
-  test('B61.54: the bar is Home, Agents, Cards, Pay and Approvals, in that order, each icon over its word, and pressing each opens it', async () => {
+  test('B68.14: the bar is Chats, Money, Cards and You, in that order, each icon over its word, and pressing each opens it', async () => {
     mockBff()
     await renderRouter('./src/app', { initialUrl: '/' })
-    await screen.findByText('1 payment waits for your yes')
-    expect(tabs()).toEqual(['Home', 'Agents', 'Cards', 'Pay', 'Approvals, 1 waiting'])
-    for (const icon of ['home', 'agents', 'card', 'payments', 'approvals']) expect(screen.getAllByTestId(`icon-${icon}`, { includeHiddenElements: true }).length).toBeGreaterThan(0)
-    // Spending and Statement are not tabs: they open from Home and from Activity.
-    expect(screen.queryAllByTestId('icon-spending', { includeHiddenElements: true })).toHaveLength(0)
-    expect(screen.queryAllByTestId('icon-statements', { includeHiddenElements: true })).toHaveLength(0)
+    await screen.findByText('Buyer wants to use GPU hour')
+    expect(tabs()).toEqual(['Chats, 1 waiting', 'Money', 'Cards', 'You'])
+    for (const icon of ['chats', 'wallet', 'card', 'user']) expect(screen.getAllByTestId(`icon-${icon}`, { includeHiddenElements: true }).length).toBeGreaterThan(0)
+    // Agents, Approvals, Pay and the AI chat are not tabs: Agents and Approvals are in Chats, Pay opens from Money.
+    for (const icon of ['agents', 'approvals', 'payments', 'chat', 'home']) expect(screen.queryAllByTestId(`icon-${icon}`, { includeHiddenElements: true })).toHaveLength(0)
     // Every tab, pressed, is the one you are on: none leads nowhere.
-    for (const label of ['Agents', 'Cards', 'Pay', 'Approvals, 1 waiting', 'Home']) {
+    for (const label of ['Money', 'Cards', 'You', 'Chats, 1 waiting']) {
       await fireEvent.press(screen.getByRole('button', { name: label }))
       await waitFor(() => expect(screen.getByRole('button', { name: label, selected: true })).toBeTruthy())
     }
   })
 
-  test('the Approvals badge counts agents’ requests and prepared payments, and is gone at zero after a push', async () => {
+  test('B68.14: You is Settings as a tab, headed You, with no Back', async () => {
+    mockBff()
+    await renderRouter('./src/app', { initialUrl: '/settings' })
+    expect(await screen.findByRole('header', { name: 'You' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'You', selected: true })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+  })
+
+  test('B68.14: every old tab still lands: Agents on Chats with its filter, Approvals on Chats, Pay as a page with Back to Money', async () => {
+    mockBff()
+    await renderRouter('./src/app', { initialUrl: '/agents' })
+    expect(await screen.findByRole('tab', { name: 'Agents', selected: true })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Chats, 1 waiting', selected: true })).toBeTruthy()
+    expect(await screen.findByRole('link', { name: 'Researcher, running' })).toBeTruthy()
+    // The Agents filter is the agents alone: what waits for your yes is under All.
+    expect(screen.queryByText('Buyer wants to use GPU hour')).toBeNull()
+    await fireEvent.press(screen.getByRole('tab', { name: 'All' }))
+    expect(await screen.findByText('Buyer wants to use GPU hour')).toBeTruthy()
+
+    await renderRouter('./src/app', { initialUrl: '/approvals' })
+    expect(await screen.findByRole('tab', { name: 'All', selected: true })).toBeTruthy()
+    expect(await screen.findByText('Buyer wants to use GPU hour')).toBeTruthy()
+    expect(screen).toHavePathname('/')
+
+    await renderRouter('./src/app', { initialUrl: '/pay' })
+    expect(await screen.findByRole('header', { name: 'Pay' })).toBeTruthy()
+    expect(screen.queryByTestId('tab-index')).toBeNull()
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }))
+    expect(await screen.findByText('1 payment waits for your yes')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Money', selected: true })).toBeTruthy()
+  })
+
+  test('the Chats badge counts agents’ requests and prepared payments, and is gone at zero after a push', async () => {
     const start = { approvals: undefined as unknown[] | undefined, requests: [preq] }
     mockBff(start)
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     expect(await screen.findByText('2 payments wait for your yes')).toBeTruthy()
     await waitFor(() => expect(badges()).toEqual([2, 2]))
-    expect(screen.getByLabelText('Approvals, 2 waiting')).toBeTruthy()
+    expect(screen.getByLabelText('Chats, 2 waiting')).toBeTruthy()
 
     // Both are decided elsewhere; the next push refreshes the badge, and at zero it is not drawn.
     start.approvals = []
@@ -1513,7 +1547,7 @@ describe('B57.65 the tab bar', () => {
     const { __receive } = Notifications as unknown as { __receive: (d: Record<string, unknown>) => void }
     __receive({ type: 'agent_approval', approval_id: 'apr_9' })
     await waitFor(() => expect(badges()).toEqual([]))
-    expect(screen.getByLabelText('Approvals')).toBeTruthy()
+    expect(screen.getByLabelText('Chats')).toBeTruthy()
   })
 })
 
@@ -1530,12 +1564,12 @@ describe('B61.76 the floating tab bar', () => {
 
   test('the bar floats 12 from the sides and 22 above the inset, 66 high and round, and every tab is at least 48 high', async () => {
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await screen.findByText('1 payment waits for your yes')
     const bar = StyleSheet.flatten(screen.getByTestId('tabbar-marker-track').parent!.parent!.props.style)
     expect(bar).toMatchObject({ position: 'absolute', start: 12, end: 12, bottom: 22, height: 66, borderRadius: 33 })
     const tabs = screen.getAllByTestId(/^tab-/)
-    expect(tabs).toHaveLength(5)
+    expect(tabs).toHaveLength(4)
     for (const tab of tabs) {
       const { height, minHeight } = StyleSheet.flatten(tab.props.style)
       expect(Math.max(Number(height ?? 0), Number(minHeight ?? 0))).toBeGreaterThanOrEqual(48)
@@ -1546,23 +1580,23 @@ describe('B61.76 the floating tab bar', () => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
     mockBff()
     await renderRouter('./src/app', { initialUrl: '/' })
-    await screen.findByText('1 payment waits for your yes')
-    fireEvent(screen.getByTestId('tabbar-marker-track'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 365, height: 66 } } })
+    await screen.findByText('Buyer wants to use GPU hour')
+    fireEvent(screen.getByTestId('tabbar-marker-track'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 364, height: 66 } } })
     const at = () => StyleSheet.flatten(screen.getByTestId('tabbar-marker').props.style).transform?.[0]
     await waitFor(() => expect(at()).toEqual({ translateX: 0 }))
     await fireEvent.press(screen.getByRole('button', { name: 'Cards' }))
-    await waitFor(() => expect(at()).toEqual({ translateX: 146 }))
+    await waitFor(() => expect(at()).toEqual({ translateX: 182 }))
   })
 
   test('pressing the tab you are on scrolls it to the top, and its content clears the bar', async () => {
     const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo')
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     // Home's content ends 32 past the bar's top: 22 above the inset, 66 of bar, then 32.
     let node = (await screen.findByText('1 payment waits for your yes')).parent
     while (node && node.type !== 'RCTScrollView') node = node.parent
     expect(StyleSheet.flatten(node!.props.contentContainerStyle)).toMatchObject({ paddingBottom: 120 })
-    await fireEvent.press(screen.getByRole('button', { name: 'Home' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'Money' }))
     await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ y: 0 })))
   })
 })
@@ -1590,7 +1624,7 @@ describe('B61.54 the Agents tab', () => {
     // The company's own account is not an agent's.
     expect(screen.queryByText('£1,000.00')).toBeNull()
     expect(screen.queryByText(/LXC/)).toBeNull()
-    expect(screen.getByRole('button', { name: 'Agents', selected: true })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Agents', selected: true })).toBeTruthy()
 
     await fireEvent.press(researcher)
     expect(await screen.findByTestId('agent-head')).toBeTruthy()
@@ -1610,10 +1644,10 @@ describe('B61.54 the Agents tab', () => {
     await renderRouter('./src/app', { initialUrl: '/statement' })
     expect(await screen.findByRole('header', { name: 'Statement' })).toBeTruthy()
 
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await fireEvent.press(await screen.findByRole('link', { name: 'See all agents' }))
-    expect(await screen.findByRole('button', { name: 'Agents', selected: true })).toBeTruthy()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    expect(await screen.findByRole('tab', { name: 'Agents', selected: true })).toBeTruthy()
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await fireEvent.press(await screen.findByRole('link', { name: 'Spending' }))
     expect(await screen.findByText('Where your money went')).toBeTruthy()
     await renderRouter('./src/app', { initialUrl: '/activity' })
@@ -1649,7 +1683,6 @@ describe('B57.176 the Agents tab as Pocket Live draws it', () => {
     mockBff({ paused: true, accounts })
     withMonth()
     await renderRouter('./src/app', { initialUrl: '/agents' })
-    expect(await screen.findByText('Each agent has its own account, card and rules. You name it and set its limits.')).toBeTruthy()
     const researcher = await screen.findByRole('link', { name: 'Researcher, paused' })
     const buyer = screen.getByRole('link', { name: 'Buyer, running' })
     expect(within(researcher).getByText('Paused')).toBeTruthy()
@@ -1683,21 +1716,21 @@ describe('B59.3 a hidden area is not there', () => {
   })
   const chatTab = () => [...screen.queryAllByTestId('icon-chat', { includeHiddenElements: true }), ...screen.queryAllByText('Chat', { includeHiddenElements: true })]
 
-  test('a default workspace has no Chat tab, and a link to Chat opens Home', async () => {
+  test('a default workspace has no Chat tab, and a link to Chat opens Chats', async () => {
     mockBff({ areas: [] })
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await screen.findByText('1 payment waits for your yes')
     expect(chatTab()).toHaveLength(0)
 
     await renderRouter('./src/app', { initialUrl: '/chat' })
-    expect(await screen.findByText('1 payment waits for your yes')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Home', selected: true })).toBeTruthy()
+    expect(await screen.findByText('Buyer wants to use GPU hour')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Chats, 1 waiting', selected: true })).toBeTruthy()
     expect(chatTab()).toHaveLength(0)
   })
 
   test('a workspace whose areas cannot be read has no Chat tab either', async () => {
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     await screen.findByText('1 payment waits for your yes')
     expect(chatTab()).toHaveLength(0)
   })
@@ -1711,23 +1744,23 @@ describe('B61.77 a decision that is its own screen opens as a sheet', () => {
   })
   const preq = { id: 'preq_1', status: 'pending_approval', summary: '', client: 'chat', totals: { GBP: 18_000 }, items: [{ position: 1, payee_id: 'py_2', payee_name: 'Kite Accounting', currency: 'GBP', amount_minor: 18_000, reference: 'Invoice 1042', decision: 'needs_approval', reason: 'no permission you signed covers it' }], created_at: new Date().toISOString() }
 
-  test('an approval opens over Approvals, and Close returns to Approvals', async () => {
+  test('an approval opens over Chats, and Close returns to Chats', async () => {
     mockBff({ requests: [preq] })
-    await renderRouter('./src/app', { initialUrl: '/approvals' })
+    await renderRouter('./src/app', { initialUrl: '/' })
     await act(() => router.push('/approve/preq_1'))
     expect(await screen.findByText('Pay Kite Accounting £180.00')).toBeTruthy()
     await fireEvent.press(screen.getByRole('button', { name: 'Close' }))
-    await waitFor(() => expect(screen).toHavePathname('/approvals'))
+    await waitFor(() => expect(screen).toHavePathname('/'))
     expect(screen.queryByText('Pay Kite Accounting £180.00')).toBeNull()
   })
 
-  test('Pause every agent opens over Agents, and Close returns to Agents', async () => {
+  test('Pause every agent opens over Chats, and Close returns to Chats', async () => {
     mockBff()
-    await renderRouter('./src/app', { initialUrl: '/agents' })
+    await renderRouter('./src/app', { initialUrl: '/' })
     await fireEvent.press(await screen.findByRole('link', { name: 'Pause every agent' }))
     expect(await screen.findByText('Pause every agent?')).toBeTruthy()
     await fireEvent.press(screen.getByRole('button', { name: 'Close' }))
-    await waitFor(() => expect(screen).toHavePathname('/agents'))
+    await waitFor(() => expect(screen).toHavePathname('/'))
     expect(screen.queryByText('Pause every agent?')).toBeNull()
   })
 
@@ -1774,7 +1807,7 @@ describe('B57.71 Pause every agent, and starting again with Face ID', () => {
   test("starting again from Home is a sheet first, then signed with this phone's key over the resume-all challenge", async () => {
     signOn()
     const calls = mockBff({ allPaused: true })
-    await renderRouter('./src/app', { initialUrl: '/' })
+    await renderRouter('./src/app', { initialUrl: '/money' })
     expect(await screen.findByText('Every agent is paused.')).toBeTruthy()
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Start them with Face ID' }))
@@ -1837,9 +1870,9 @@ describe('B61.15 no LXC on any screen', () => {
     return out
   }
   test.each([
-    ['Home', '/', 'Your team’s agents'],
+    ['Home', '/money', 'Your team’s agents'],
     ["an agent's page", '/agents/ag_1', 'Spent this month: $0.40'],
-    ['Approvals', '/approvals', 'Buyer wants to use GPU hour'],
+    ['Chats', '/', 'Buyer wants to use GPU hour'],
     ["an agent's approval", '/approvals/apr_1', 'Budget left after'],
     ['the statement', '/statement', 'Spent on a request'],
     ['Activity', '/activity', 'Activity'],

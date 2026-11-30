@@ -124,7 +124,7 @@ test.each(COMBINATIONS)('%s and %s: Home, Pay, a payee, an agent, Statement and 
     for (const h of hidden(type, kind)) expect([h, words.match(h)?.[0]]).toEqual([h, undefined])
   }
 
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   expect(await screen.findByText(WEB.agents[type])).toBeTruthy()
   nothingHidden()
 

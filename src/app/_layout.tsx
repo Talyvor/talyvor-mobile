@@ -72,7 +72,8 @@ function Navigator() {
           <Stack.Screen name="bills" />
           <Stack.Screen name="disputes" />
           <Stack.Screen name="pause-all" options={SHEET} />
-          <Stack.Screen name="settings" />
+          <Stack.Screen name="pay" />
+          <Stack.Screen name="chat" />
           <Stack.Screen name="help" />
           <Stack.Screen name="activity" />
           <Stack.Screen name="spending" />

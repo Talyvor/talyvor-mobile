@@ -122,7 +122,7 @@ test('B57.146: the code waits in Pocket’s sheet with no Close, so only I saved
 
 test('B57.146: a waiting recovery is a Pocket card on Home, its words beside the key and Cancel recovery under them', async () => {
   mockLens({ id: 'rec_1', status: 'waiting', created_at: '2026-11-12T12:00:00Z', ready_at: '2026-11-15T12:00:00Z', expires_at: '2026-11-16T12:00:00Z', mine: true })
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   const card = await screen.findByTestId('key-recovery')
   expect(within(card).getByText(/^You started a recovery\./)).toBeTruthy()
   expect(within(card).getByText('Cancel recovery')).toBeTruthy()
@@ -137,7 +137,7 @@ test('a waiting recovery shows on Home in the web’s words, and Cancel recovery
     expires_at: '2026-11-16T12:00:00Z',
     mine: false,
   })
-  await renderRouter('./src/app', { initialUrl: '/' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
   expect(await screen.findByText(/^The owner started a recovery\. A new key can be added from 15 Nov 2026 at \d\d:\d\d\.$/)).toBeTruthy()
   await fireEvent.press(screen.getByText('Cancel recovery'))
   await waitFor(() => expect(screen.queryByText(/started a recovery/)).toBeNull())
