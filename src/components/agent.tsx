@@ -235,6 +235,14 @@ export function AgentView({
       <Body muted>Spent this month: {formatLXC(summary.month.spent_ulxc, peg)}</Body>
       <Card white>
         <Row first left={<Icon name="card" color={c.ink} />} title={`${agent.name}’s card`} sub="Freeze, details and limits" right={<Icon name="chev" color={c.ink3} />} onPress={() => router.push('/cards')} />
+        {/* B28.481 — what it pays on a schedule: set one up, edit, pause, resume or stop it (agent-schedules.tsx). */}
+        <Row
+          left={<Icon name="clock" color={c.ink} />}
+          title="Scheduled payments"
+          sub="Set up, edit, pause or stop"
+          right={<Icon name="chev" color={c.ink3} />}
+          onPress={() => router.push({ pathname: '/schedules/[id]', params: { id: agent.id } })}
+        />
         {agent.wallet_kind === 'crypto' || agent.wallet_kind === 'both' ? (
           <Row
             left={<Icon name="coin" color={c.ink} />}

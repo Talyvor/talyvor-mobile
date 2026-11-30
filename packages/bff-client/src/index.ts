@@ -721,6 +721,65 @@ export interface FundRequestChallenge {
   fund_request: AgentFundRequest
 }
 
+/** B28.481 — Lens economy.AgentSchedule (B19.8): the agent pays another agent every period, or (B30.18) a standing order
+ * pays a saved outside payee amount_minor of currency a tick until end_at. B28.77: paused by the owner, nothing is paid
+ * until it is resumed. */
+export interface AgentSchedule {
+  id: string
+  from_agent_id: string
+  to_agent_id: string
+  /** to a marketplace listing (B19.17); the phone does not draw these */
+  to_listing_id?: string
+  to_payee_id?: string
+  amount_minor?: number
+  currency?: string
+  end_at?: string
+  amount_ulxc: number
+  memo?: string
+  every: 'hour' | 'day' | 'week' | 'month'
+  next_run_at: string
+  active: boolean
+  paused?: boolean
+  created_at: string
+}
+
+/** B28.481 — a new schedule to another agent, exactly as its challenge is asked for and then sent (BFF B28.480). */
+export interface ScheduleRequest {
+  to_agent_id: string
+  amount_ulxc: number
+  memo: string
+  every: AgentSchedule['every']
+}
+
+/** B28.481 — what an edit changes (Lens B28.347's ScheduleEdit); a field left out is kept. */
+export interface ScheduleEdit {
+  to_agent_id?: string
+  amount_ulxc?: number
+  amount_minor?: number
+  memo?: string
+  every?: AgentSchedule['every']
+}
+
+/** B28.481 — the challenge creating, loosening or resuming a schedule is signed over (Lens B28.477). */
+export interface ScheduleChallenge {
+  challenge: string
+  allow_credentials: string[] | null
+}
+
+/** B28.481 — slowest last: an edit to an earlier one of these makes the schedule pay more often. */
+const CADENCE: readonly AgentSchedule['every'][] = ['hour', 'day', 'week', 'month']
+
+/** B28.481 — whether an edit lets the schedule pay more (Lens B28.477): another payee, a bigger amount or a faster
+ * cadence. Such an edit is signed; one that only tightens it, or changes its memo, is saved at once. */
+export function scheduleEditLoosens(sc: AgentSchedule, edit: ScheduleEdit): boolean {
+  return (
+    (edit.to_agent_id !== undefined && edit.to_agent_id !== sc.to_agent_id) ||
+    (edit.amount_ulxc !== undefined && edit.amount_ulxc > sc.amount_ulxc) ||
+    (edit.amount_minor !== undefined && edit.amount_minor > (sc.amount_minor ?? 0)) ||
+    (edit.every !== undefined && CADENCE.indexOf(edit.every) < CADENCE.indexOf(sc.every))
+  )
+}
+
 /** Lens economy.PaymentRequest (B40.3): payments prepared for the owner, each with its decision and the rule that made it. */
 export interface PaymentRequest {
   id: string
@@ -1470,6 +1529,22 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     resumeAllChallenge: () => call<{ challenge: string }>('POST', '/api/agents/resume-all/challenge'),
     resumeChallenge: (id: string) => call<{ challenge: string }>('POST', `/api/agents/${e(id)}/resume-challenge`),
     resumeAll: (assertion?: DeviceAssertion) => call<{ all_paused: boolean }>('POST', '/api/agents/resume-all', assertion ? { assertion } : undefined),
+    /** B28.481 — the workspace's schedules (BFF B19.21); an agent's are those from_agent_id names. */
+    schedules: () => call<{ schedules: AgentSchedule[] | null }>('GET', '/api/agents/schedules'),
+    /** B28.481 — the challenges creating a schedule, an edit that lets one pay more, and resuming one are signed over once
+     * the workspace has a passkey or phone key (BFF B28.480, Lens B28.477); each is asked for exactly the body then sent. */
+    scheduleChallenge: (id: string, body: ScheduleRequest) => call<ScheduleChallenge>('POST', `/api/agents/${e(id)}/schedule-challenge`, body),
+    editScheduleChallenge: (sid: string, edit: ScheduleEdit) => call<ScheduleChallenge>('POST', `/api/agents/schedules/${e(sid)}/edit-challenge`, edit),
+    resumeScheduleChallenge: (sid: string) => call<ScheduleChallenge>('POST', `/api/agents/schedules/${e(sid)}/resume-challenge`),
+    schedule: (id: string, body: ScheduleRequest, assertion?: DeviceAssertion) =>
+      call<AgentSchedule>('POST', `/api/agents/${e(id)}/schedules`, assertion ? { ...body, assertion } : body),
+    editSchedule: (sid: string, edit: ScheduleEdit, assertion?: DeviceAssertion) =>
+      call<AgentSchedule>('POST', `/api/agents/schedules/${e(sid)}/edit`, assertion ? { ...edit, assertion } : edit),
+    resumeSchedule: (sid: string, assertion?: DeviceAssertion) =>
+      call<AgentSchedule>('POST', `/api/agents/schedules/${e(sid)}/resume`, assertion ? { assertion } : undefined),
+    /** B28.481 — pausing and stopping a schedule only tighten it, so neither is ever signed. */
+    pauseSchedule: (sid: string) => call<AgentSchedule>('POST', `/api/agents/schedules/${e(sid)}/pause`),
+    stopSchedule: (sid: string) => call<{ active: boolean }>('POST', `/api/agents/schedules/${e(sid)}/stop`),
     /** B57.70 — everything an agent's page shows, in one read: this month's spend, what waits, its card. */
     summary: (id: string) => call<AgentSummary>('GET', `/api/agents/${e(id)}/summary`),
     rules: (id: string) => call<AgentRules>('GET', `/api/agents/${e(id)}/rules`),

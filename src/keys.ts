@@ -1,4 +1,4 @@
-import { BffError, refusalText, type BffClient, type CryptoSend, type CryptoSendChallenge, type CryptoSendQuote, type CryptoSendRequest, type DeviceAssertion, type DeviceKey, type KeyEnrolment, type OutsidePaymentRequest, type PersonPaymentRequest, type SecondApproverLine, type SpendPermission, type SpendPermissionTerms, type WalletMove } from '@talyvor/bff-client'
+import { BffError, refusalText, type BffClient, type CryptoSend, type CryptoSendChallenge, type CryptoSendQuote, type CryptoSendRequest, type DeviceAssertion, type DeviceKey, type KeyEnrolment, type OutsidePaymentRequest, type PersonPaymentRequest, type AgentSchedule, type ScheduleChallenge, type ScheduleEdit, type ScheduleRequest, scheduleEditLoosens, type SecondApproverLine, type SpendPermission, type SpendPermissionTerms, type WalletMove } from '@talyvor/bff-client'
 import * as Crypto from 'expo-crypto'
 import * as SecureStore from 'expo-secure-store'
 import { Platform } from 'react-native'
@@ -293,6 +293,49 @@ export async function setSecondApproverSigned(client: BffClient, line: SecondApp
   const key = await phoneKey(client)
   const assertion = TalyvorKeys && key?.here ? { device_id: key.id, challenge, signature: await TalyvorKeys.sign(ALIAS, deviceMessage(challenge), reason) } : undefined
   return client.setSecondApprover(line, assertion)
+}
+
+/** B28.481 — this phone's signature over a schedule's challenge (Lens B28.477), after Face ID or a fingerprint; undefined
+ * while approving on this phone is off for this workspace, so Lens decides: it takes the change only while the workspace
+ * has no key at all, and scheduleRefusal says where to sign it otherwise. */
+async function scheduleAssertion(client: BffClient, ask: () => Promise<ScheduleChallenge>, reason: string): Promise<DeviceAssertion | undefined> {
+  const key = await phoneKey(client)
+  if (!TalyvorKeys || !key?.here) return undefined
+  return signWithThisPhone(client, (await ask()).challenge, reason)
+}
+
+/** B28.481 — a new schedule from this phone, signed over the challenge for exactly this schedule. */
+export async function createScheduleSigned(client: BffClient, agentId: string, body: ScheduleRequest, reason: string): Promise<AgentSchedule> {
+  return client.schedule(agentId, body, await scheduleAssertion(client, () => client.scheduleChallenge(agentId, body), reason))
+}
+
+/** B28.481 — an edit that lets the schedule pay more is signed over the challenge naming exactly that edit; one that only
+ * tightens it is saved at once. Should Lens judge an edit looser than the phone did, its refusal is answered by signing,
+ * so the owner is asked once either way. */
+export async function editScheduleSigned(client: BffClient, sc: AgentSchedule, edit: ScheduleEdit, reason: string): Promise<AgentSchedule> {
+  const signed = async () => client.editSchedule(sc.id, edit, await scheduleAssertion(client, () => client.editScheduleChallenge(sc.id, edit), reason))
+  if (scheduleEditLoosens(sc, edit)) return signed()
+  try {
+    return await client.editSchedule(sc.id, edit)
+  } catch (err) {
+    if (err instanceof BffError && err.status === 403 && (await phoneKey(client))?.here) return signed()
+    throw err
+  }
+}
+
+/** B28.481 — a paused schedule resumed from this phone, signed as a paused agent's resume is; pausing is never signed. */
+export async function resumeScheduleSigned(client: BffClient, sid: string, reason: string): Promise<AgentSchedule> {
+  return client.resumeSchedule(sid, await scheduleAssertion(client, () => client.resumeScheduleChallenge(sid), reason))
+}
+
+/** B28.481 — why creating, changing or resuming a schedule did nothing: Lens's 403 for one sent unsigned to a workspace
+ * with a key says where to sign it, a key that no longer works says so, a cancelled check is nothing changed, and the
+ * rest is Lens's refusal. */
+export function scheduleRefusal(err: unknown): string {
+  if (keyGone(err)) return keyGoneText
+  if (err instanceof BffError && err.status === 403) return `Sign this change on the web with your passkey, or turn on Approve with ${biometricName} on this phone. Nothing changed.`
+  if (err instanceof BffError) return refusalText(err)
+  return 'Cancelled. Nothing changed.'
 }
 
 /** B48.20 — a cash-out or convert of an agent's wallet, confirmed from this phone: signed over Lens's challenge for exactly

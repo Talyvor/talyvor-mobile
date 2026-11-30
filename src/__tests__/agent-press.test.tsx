@@ -81,9 +81,9 @@ const rules = {
 }
 
 test.each([
-  ['running', false, true, 8],
-  ['paused, this phone signing', true, true, 8],
-  ['paused, this phone not signing', true, false, 8],
+  ['running', false, true, 9],
+  ['paused, this phone signing', true, true, 9],
+  ['paused, this phone not signing', true, false, 9],
 ])('an agent %s: every button and the switch does something', async (_, paused, signs, pressed) => {
   const data: AgentData = {
     summary: summary(paused),
@@ -96,7 +96,7 @@ test.each([
     return <AgentView data={data} onChanged={() => said('changed')} />
   })
   expect(report.dead).toEqual([])
-  // Review; Add money, Take back, Pause or Resume and Rules (B61.85); its card's row, the pin switch and Statement. Can
-  // use Instant transfer is in the Rules sheet now.
+  // Review; Add money, Take back, Pause or Resume and Rules (B61.85); its card's row, Scheduled payments (B28.481), the
+  // pin switch and Statement. Can use Instant transfer is in the Rules sheet now.
   expect(report.pressed).toBe(pressed)
 })
