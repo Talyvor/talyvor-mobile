@@ -226,6 +226,8 @@ test("signed in to another workspace, the card says the key approves for the fir
   expect(screen.queryByText('Turn on')).toBeNull()
 
   // B57.67: the approval sheet offers no approve with a key Lens refuses here, and asks for this workspace's first.
+  // B68.15: a request waits as its agent's row on Chats; its own screen has Review, as a notification opens it.
+  await renderRouter('./src/app', { initialUrl: '/approvals/ap_1' })
   await fireEvent.press(await screen.findByRole('button', { name: 'Review: ag_1 wants to ask gpu-hour' }))
   expect(await screen.findByText('Turn on Approve with Face ID on this phone first.')).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Approve with Face ID' })).toBeNull()

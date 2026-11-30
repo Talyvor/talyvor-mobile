@@ -57,3 +57,12 @@ export function onDay(at: string, now = new Date()): string {
 
 /** The month a period reads, by name: "November". */
 export const monthName = (from: string) => new Date(`${from}T00:00:00Z`).toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' })
+
+/** B68.15 — a chat row's time, as CHAT-DESIGN.md section 2 writes it: the clock today, then "Yesterday", then the date. */
+export function chatWhen(at: string, now = new Date()): string {
+  const d = new Date(at)
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86_400_000)
+  if (days <= 0) return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  if (days === 1) return 'Yesterday'
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`
+}

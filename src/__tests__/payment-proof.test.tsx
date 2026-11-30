@@ -231,7 +231,7 @@ test('Copy the proof copies it as text, for a dispute', async () => {
 
 test('the approval card and its sheet show the agent’s task the same way', async () => {
   mockBff()
-  await renderRouter('./src/app', { initialUrl: '/approvals' })
+  await renderRouter('./src/app', { initialUrl: '/money' })
 
   const review = await screen.findByRole('button', { name: 'Review: Research wants to pay Acme Hosting' })
   expect(screen.getByText(`The agent says: “${TASK}”`)).toBeTruthy()

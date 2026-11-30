@@ -140,6 +140,7 @@ test('a rules save that does not touch the merchant categories leaves them out, 
 test('New agent: picking Software reads "Software. Only these, by card." and Create sends allowed_merchant_categories ["software"]', async () => {
   const puts = mockBff({ ...pounds })
   await renderRouter('./src/app', { initialUrl: '/agents' })
+  await fireEvent.press(await screen.findByRole('button', { name: 'New' }))
   await fireEvent.press(await screen.findByRole('link', { name: 'New agent' }))
   await fireEvent.press(await screen.findByRole('radio', { name: /^Your own\./ }))
   await fireEvent.press(screen.getByText('Continue'))
