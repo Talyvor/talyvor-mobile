@@ -66,7 +66,7 @@ export default function AgentScreen() {
       {data && data !== 'gone' ? <AgentView
           data={data}
           onChanged={reload}
-          opens={open === 'resume' || open === 'fund' ? open : undefined}
+          opens={open === 'resume' || open === 'fund' || open === 'take_back' ? open : undefined}
           topUp={topUp || undefined}
           onTopUpClosed={() => router.setParams({ top_up: undefined })}
         /> : null}

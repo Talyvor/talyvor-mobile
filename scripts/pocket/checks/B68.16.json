@@ -1,0 +1,153 @@
+[
+ {
+  "route": "/chats/agt_research",
+  "screen": "b68-16",
+  "name": "chat",
+  "live": "P.S.phase = 'p1'; await P.push('thread', ['juno'])",
+  "words": "report",
+  "why": "the reference's thread is its own sample (Juno in Lisbon); the app's is the shots' sample workspace from /api/agents/{id}/thread, and its request card is B68.17's",
+  "answers": {
+   "/api/agents/agt_research/summary": {
+    "as_of": "2026-10-22T09:30:00Z",
+    "agent": {
+     "id": "agt_research",
+     "name": "Research",
+     "description": "Finds, reads and buys data and reports",
+     "colour": "cobalt",
+     "face": "circle",
+     "balance_ulxc": 0,
+     "spent_ulxc": 0,
+     "created_at": "2026-09-14T09:00:00Z",
+     "fiat_currency": "USD",
+     "wallet_kind": "fiat"
+    },
+    "month": {
+     "start": "2026-10-01T00:00:00Z",
+     "end": "2026-11-01T00:00:00Z",
+     "spent_ulxc": 0,
+     "forecast_ulxc": 0,
+     "monthly_limit_ulxc": 0
+    },
+    "approvals": [],
+    "card": {
+     "status": "active"
+    },
+    "currency_accounts": [
+     {
+      "id": "acc_research_usd",
+      "agent_id": "agt_research",
+      "currency": "USD",
+      "purpose": "agent",
+      "status": "open",
+      "name": "Research · USD",
+      "balance_minor": 40000,
+      "test_minor": 0,
+      "live_minor": 40000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b68-16",
+  "name": "chat",
+  "live": "P.S.phase = 'p1'; await P.push('thread', ['juno'])",
+  "words": "report",
+  "why": "the reference's thread is its own sample (Juno in Lisbon); the app's is the shots' sample workspace from /api/agents/{id}/thread, and its request card is B68.17's",
+  "dark": true,
+  "answers": {
+   "/api/agents/agt_research/summary": {
+    "as_of": "2026-10-22T09:30:00Z",
+    "agent": {
+     "id": "agt_research",
+     "name": "Research",
+     "description": "Finds, reads and buys data and reports",
+     "colour": "cobalt",
+     "face": "circle",
+     "balance_ulxc": 0,
+     "spent_ulxc": 0,
+     "created_at": "2026-09-14T09:00:00Z",
+     "fiat_currency": "USD",
+     "wallet_kind": "fiat"
+    },
+    "month": {
+     "start": "2026-10-01T00:00:00Z",
+     "end": "2026-11-01T00:00:00Z",
+     "spent_ulxc": 0,
+     "forecast_ulxc": 0,
+     "monthly_limit_ulxc": 0
+    },
+    "approvals": [],
+    "card": {
+     "status": "active"
+    },
+    "currency_accounts": [
+     {
+      "id": "acc_research_usd",
+      "agent_id": "agt_research",
+      "currency": "USD",
+      "purpose": "agent",
+      "status": "open",
+      "name": "Research · USD",
+      "balance_minor": 40000,
+      "test_minor": 0,
+      "live_minor": 40000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b68-16",
+  "name": "money",
+  "live": "P.S.phase = 'p1'; await P.push('thread', ['juno']); await P.openSheet('agentMoney', ['juno'])",
+  "press": [
+   "Research’s money"
+  ],
+  "words": "report",
+  "why": "the reference's sheet is its own sample (Juno's money)",
+  "answers": {
+   "/api/agents/agt_research/summary": {
+    "as_of": "2026-10-22T09:30:00Z",
+    "agent": {
+     "id": "agt_research",
+     "name": "Research",
+     "description": "Finds, reads and buys data and reports",
+     "colour": "cobalt",
+     "face": "circle",
+     "balance_ulxc": 0,
+     "spent_ulxc": 0,
+     "created_at": "2026-09-14T09:00:00Z",
+     "fiat_currency": "USD",
+     "wallet_kind": "fiat"
+    },
+    "month": {
+     "start": "2026-10-01T00:00:00Z",
+     "end": "2026-11-01T00:00:00Z",
+     "spent_ulxc": 0,
+     "forecast_ulxc": 0,
+     "monthly_limit_ulxc": 0
+    },
+    "approvals": [],
+    "card": {
+     "status": "active"
+    },
+    "currency_accounts": [
+     {
+      "id": "acc_research_usd",
+      "agent_id": "agt_research",
+      "currency": "USD",
+      "purpose": "agent",
+      "status": "open",
+      "name": "Research · USD",
+      "balance_minor": 40000,
+      "test_minor": 0,
+      "live_minor": 40000
+     }
+    ]
+   }
+  }
+ }
+]

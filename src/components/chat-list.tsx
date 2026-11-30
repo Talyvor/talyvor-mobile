@@ -120,10 +120,10 @@ function Picture({ row }: { row: ChatRow }) {
   )
 }
 
-/** Where a row opens. An agent's page until its chat is drawn (B68.16), Talyvor Help's chat; a Room's screen comes with
- * B68.19, so a Room's row opens nothing yet. */
+/** Where a row opens. An agent's chat (B68.16), Talyvor Help's chat; a Room's screen comes with B68.19, so a Room's row
+ * opens nothing yet. */
 function opens(row: ChatRow): (() => void) | undefined {
-  if (row.kind === 'agent') return () => router.push({ pathname: '/agents/[id]', params: { id: row.id } })
+  if (row.kind === 'agent') return () => router.push({ pathname: '/chats/[id]', params: { id: row.id } })
   if (row.kind === 'help') return () => router.push('/help')
   return undefined
 }
