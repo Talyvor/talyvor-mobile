@@ -240,6 +240,11 @@ export interface WorkspaceAccount {
   workspace_id: string
   account_type: 'business' | 'personal'
   money_kind: 'fiat' | 'stablecoin' | 'hybrid'
+  /** B30.151 — Lens holds the account for review (B30.149): it can sign in and read, and moves no money until released.
+   * Absent on an account that is not held (the BFF passes it through only when Lens sends it, suite B30.150). */
+  under_review?: boolean
+  /** The one sentence a held account is told; absent when Lens sends none. */
+  notice?: string
 }
 
 /** B61.60 — the workspace's plan as Lens has it (the BFF's GET /api/plan, suite B61.59): its id and its name as people

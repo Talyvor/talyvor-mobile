@@ -8,6 +8,7 @@ import { useAccount } from '@/account'
 import { Icon } from '@/components/icon'
 import { MoneyLabel } from '@/components/money-label'
 import { BottomSheet } from '@/components/pay-sheet'
+import { AccountHeldNotice, HeldReason } from '@/components/account-held'
 import { Back, Body, Button, Card, Chip, Eyebrow, Field, Headline, LoadState, Screen, useLoad } from '@/components/ui'
 import {
   BALANCE_WORDS,
@@ -43,16 +44,17 @@ const FIATS = ['GBP', 'EUR', 'USD']
 
 export default function InstantTransferScreen() {
   const { client } = useSession()
-  const { shows } = useAccount(client)
+  const { shows, held } = useAccount(client)
   if (shows && !shows.instantTransfer) return <Redirect href="/pay" />
   return (
     <Screen>
       <Back home="/pay" />
+      <AccountHeldNotice held={held} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <Headline>{WORDS.title}</Headline>
         <MoneyLabel capability={INSTANT_TRANSFER} />
       </View>
-      {shows ? <InstantTransferForm /> : <LoadState loading error={null} />}
+      {shows ? <InstantTransferForm held={held} /> : <LoadState loading error={null} />}
     </Screen>
   )
 }
@@ -64,7 +66,7 @@ const arrived = (quote: InstantQuote, asked: string): Quoted => ({ quote, at: Da
 type Failed = { err: unknown; at: number; for: string }
 const failedAt = (err: unknown, asked: string): Failed => ({ err, at: Date.now(), for: asked })
 
-function InstantTransferForm() {
+function InstantTransferForm({ held }: { held: string | undefined }) {
   const { client } = useSession()
   const { c } = useTheme()
   const load = useCallback(async () => {
@@ -434,8 +436,10 @@ function InstantTransferForm() {
             </View>
             {sheetSaid ? <Body style={{ color: c.danger }}>{sheetSaid}</Body> : null}
             {data.signs ? (
-              <Button primary icon={biometricName === 'Face ID' ? 'faceid' : 'key'} label={`Approve with ${biometricName}`} disabled={busy} hint="Approving…" onPress={() => void approve()} />
-            ) : (
+              <Button primary icon={biometricName === 'Face ID' ? 'faceid' : 'key'} label={`Approve with ${biometricName}`} disabled={busy || held !== undefined} hint={held ?? 'Approving…'} onPress={() => void approve()} />
+            ) : null}
+            {data.signs ? <HeldReason held={held} /> : null}
+            {data.signs ? null : (
               <>
                 <Body muted>{`Turn on Approve with ${biometricName} on this phone first.`}</Body>
                 <Button

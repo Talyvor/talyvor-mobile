@@ -16,6 +16,7 @@ import { Icon } from './icon'
 import { Money } from './money'
 import { AGENT_CREDIT, MoneyLabel } from './money-label'
 import { BottomSheet } from './pay-sheet'
+import { HeldReason } from './account-held'
 import { Body, Button, Chip, Headline, useLoad } from './ui'
 
 // B28.475 — the phone's twin of the web's B28.471 (talyvor-suite FundRequestSheet.tsx), with its words: the approval link
@@ -69,7 +70,7 @@ class NotSigned extends Error {}
 export function FundRequestSheet({ id, agent, onClose, onDecided }: { id: string; agent: { id: string; name: string; colour?: string; face?: string; picture?: string }; onClose: () => void; onDecided: () => void }) {
   const { client, peg } = useSession()
   const { c } = useTheme()
-  const { shows } = useAccount(client)
+  const { shows, held } = useAccount(client)
   const load = useCallback(async () => {
     const [request, me, keys, book, key] = await Promise.all([
       client.fundRequest(id),
@@ -193,8 +194,10 @@ export function FundRequestSheet({ id, agent, onClose, onDecided }: { id: string
             </View>
             {said ? <Body style={{ color: c.critical }}>{said}</Body> : null}
             {data?.signs ? (
-              <Button primary icon={biometricName === 'Face ID' ? 'faceid' : 'key'} label={`Approve with ${biometricName}`} hint="Approving…" disabled={busy} onPress={() => void decide('approve')} />
-            ) : (
+              <Button primary icon={biometricName === 'Face ID' ? 'faceid' : 'key'} label={`Approve with ${biometricName}`} hint={held ?? 'Approving…'} disabled={busy || held !== undefined} onPress={() => void decide('approve')} />
+            ) : null}
+            {data?.signs ? <HeldReason held={held} /> : null}
+            {data?.signs ? null : (
               <>
                 <Body muted>{`Turn on Approve with ${biometricName} on this phone first.`}</Body>
                 <Button

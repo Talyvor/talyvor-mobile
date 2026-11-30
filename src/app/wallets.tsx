@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { KIND_LABEL, useAccount } from '@/account'
+import { AccountHeldNotice } from '@/components/account-held'
 import { AgentFundingSheet, type FundingDirection } from '@/components/agent-funding'
 import { AgentRow, HOME_MONEY } from '@/components/home'
 import { Icon, type IconName } from '@/components/icon'
@@ -27,7 +28,7 @@ export default function WalletsScreen() {
     return { accounts: accounts.accounts ?? [], hasKey: !!key?.here && keysAvailable(), agents: (book.agents ?? []).filter((a) => !a.archived_at) }
   }, [client])
   const { data, error, loading, reload } = useLoad(load)
-  const { account, shows } = useAccount(client)
+  const { account, shows, held } = useAccount(client)
   const [action, setAction] = useState<WalletAction | null>(null)
   const [funding, setFunding] = useState<{ agent: Agent; direction: FundingDirection } | null>(null)
   const [moved, setMoved] = useState('')
@@ -39,13 +40,14 @@ export default function WalletsScreen() {
         <Headline>Wallets</Headline>
         <MoneyLabel capability={HOME_MONEY} />
       </View>
+      <AccountHeldNotice held={held} />
       <LoadState loading={(loading && !data) || !shows} error={error} />
       {data && shows ? (
         <>
           {walletSides(data.accounts, shows).map((s) => (
             <WalletSide key={s.side} {...s} />
           ))}
-          <WalletButtons shows={shows} onPress={setAction} />
+          <WalletButtons shows={shows} held={held} onPress={setAction} />
           {data.agents.length ? (
             <View style={{ gap: 12 }} testID="wallets-agents">
               <Eyebrow>{shows.agents}</Eyebrow>
@@ -55,8 +57,8 @@ export default function WalletsScreen() {
                   <View key={g.id}>
                     <AgentRow agent={g} accounts={data.accounts} shows={shows} waiting={false} first={i === 0} />
                     <View style={{ flexDirection: 'row', gap: 8, paddingBottom: 14 }}>
-                      <Half icon="plus" label="Add money" accessibilityLabel={`Add money to ${g.name}`} onPress={() => setFunding({ agent: g, direction: 'to_agent' })} />
-                      <Half icon="arrowDown" label="Take back" accessibilityLabel={`Take back from ${g.name}`} onPress={() => setFunding({ agent: g, direction: 'to_company' })} />
+                      <Half icon="plus" label="Add money" accessibilityLabel={`Add money to ${g.name}`} held={held} onPress={() => setFunding({ agent: g, direction: 'to_agent' })} />
+                      <Half icon="arrowDown" label="Take back" accessibilityLabel={`Take back from ${g.name}`} held={held} onPress={() => setFunding({ agent: g, direction: 'to_company' })} />
                     </View>
                   </View>
                 ))}
@@ -83,16 +85,19 @@ export default function WalletsScreen() {
 }
 
 /** One of an agent's two buttons on Balances, in half the row: Pocket Live's .agmove .two .btn, 44 tall with its words at 15. */
-function Half({ icon, label, accessibilityLabel, onPress }: { icon: IconName; label: string; accessibilityLabel: string; onPress: () => void }) {
+function Half({ icon, label, accessibilityLabel, held, onPress }: { icon: IconName; label: string; accessibilityLabel: string; held?: string; onPress: () => void }) {
   const { c } = useTheme()
   return (
     <Press
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: held !== undefined }}
+      accessibilityHint={held}
+      disabled={held !== undefined}
       onPress={onPress}
       style={({ pressed }) => [
         { flex: 1, height: 44, paddingHorizontal: 12, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.cloud2 },
-        pressed && { opacity: 0.6 },
+        (pressed || held !== undefined) && { opacity: 0.6 },
       ]}>
       <Icon name={icon} color={c.ink} />
       <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink }}>{label}</Text>

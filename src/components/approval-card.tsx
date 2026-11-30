@@ -5,6 +5,7 @@ import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { onDay } from '../activity'
+import { useAccount } from '../account'
 import { notApproved } from '../approve-batch'
 import { biometricName, phoneKey, signWithThisPhone } from '../keys'
 import { syncLiveActivities } from '../live-activity'
@@ -12,6 +13,7 @@ import { haptic } from '../motion'
 import { useSession } from '../session'
 import { play } from '../sound'
 import { fonts, useTheme } from '../theme'
+import { HeldReason } from './account-held'
 import { AgentCard } from './card'
 import { Face } from './face'
 import { Icon, type IconName } from './icon'
@@ -223,6 +225,8 @@ export function ApprovalSheet({
   onApprovals: () => void
 }) {
   const { client, peg } = useSession()
+  // B30.151 — while Lens holds the account for review, Approve is greyed out with its sentence; Decline moves nothing.
+  const { held } = useAccount(client)
   const { c } = useTheme()
   const [busy, setBusy] = useState(false)
   const [refusal, setRefusal] = useState(refused)
@@ -341,7 +345,8 @@ export function ApprovalSheet({
         </>
       ) : (
         <>
-          {signs ? <Button primary icon={biometricName === 'Face ID' ? 'faceid' : 'key'} label={`Approve with ${biometricName}`} disabled={busy} hint="Approving…" onPress={() => void decide('approve')} /> : null}
+          {signs ? <Button primary icon={biometricName === 'Face ID' ? 'faceid' : 'key'} label={`Approve with ${biometricName}`} disabled={busy || held !== undefined} hint={held ?? 'Approving…'} onPress={() => void decide('approve')} /> : null}
+          {signs ? <HeldReason held={held} /> : null}
           {!card ? <Button variant="secondary" label="Decline" haptic={false} disabled={busy} onPress={() => setDeclining(true)} /> : null}
           {card && signs ? <Button variant="secondary" label="Decline" haptic={false} disabled={busy} hint="Declining…" onPress={() => void decide('deny')} /> : null}
         </>

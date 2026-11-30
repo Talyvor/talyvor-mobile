@@ -22,6 +22,7 @@ import { AGENT_CREDIT, MoneyHeader } from './money-label'
 import { BottomSheet } from './pay-sheet'
 import { StartEveryAgentButton, StartEveryAgentSheet } from './start-every-agent'
 import { balancesByCurrency } from './home'
+import { AccountHeldNotice } from './account-held'
 import { Body, Button, Card, Chip, Eyebrow, Headline, Row, Toggle } from './ui'
 
 // B57.70 — an agent's screen as Pocket draws it (design/pocket p-agent-research and its sheet presume-research): this
@@ -72,7 +73,7 @@ export function AgentView({
   const [note, setNote] = useState('')
   const [starting, setStarting] = useState(false)
   // B59.20 — "Can use Instant transfer", off by default; only a Hybrid account has the switch.
-  const shows = useAccount(client).shows
+  const { shows, held: accountHeld } = useAccount(client)
   const instant = shows?.instantTransfer === true
   const held = shows ? balancesByCurrency(summary.currency_accounts ?? [], shows) : []
   const [instantSaid, setInstantSaid] = useState('')
@@ -214,8 +215,9 @@ export function AgentView({
         </Card>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-around' }} testID="agent-actions">
-        <Round icon="plus" label="Add money" accessibilityLabel={`Add money to ${agent.name}`} onPress={() => setFunding('to_agent')} />
-        <Round icon="arrowDown" label="Take back" accessibilityLabel={`Take back from ${agent.name}`} onPress={() => setFunding('to_company')} />
+        {/* B30.151 — greyed out while Lens holds the account for review, with its sentence as the reason. */}
+        <Round icon="plus" label="Add money" accessibilityLabel={`Add money to ${agent.name}`} disabled={accountHeld !== undefined} hint={accountHeld} onPress={() => setFunding('to_agent')} />
+        <Round icon="arrowDown" label="Take back" accessibilityLabel={`Take back from ${agent.name}`} disabled={accountHeld !== undefined} hint={accountHeld} onPress={() => setFunding('to_company')} />
         {paused ? (
           <Round icon={signs ? 'faceid' : 'arrow'} label={signs ? `Resume with ${biometricName}` : 'Resume'} disabled={busy} hint="Resuming…" onPress={() => (signs ? setAsking(true) : void resume())} />
         ) : !allPaused ? (
@@ -223,6 +225,7 @@ export function AgentView({
         ) : null}
         <Round icon="sliders" label="Rules" accessibilityLabel={`${agent.name}’s rules`} onPress={() => setRulesOpen(true)} />
       </View>
+      <AccountHeldNotice held={accountHeld} />
       {topUp ? <TopUpLink agent={agent} moveID={topUp} onClose={() => (onChanged(), onTopUpClosed?.())} /> : null}
       {moved ? <Body>{moved}</Body> : null}
       {allPaused ? <StartEveryAgentButton signs={signs} busy={busy} onPress={() => setStarting(true)} /> : null}

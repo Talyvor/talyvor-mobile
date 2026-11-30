@@ -66,25 +66,39 @@ export const accountName = (a: CurrencyAccount, owner: string) =>
 /** Every workspace Lens had before B59.6 became Business and Hybrid, so nothing it used disappeared. */
 export const AS_MIGRATED: Account = { account_type: 'business', money_kind: 'hybrid' }
 
+/** B30.151 — Lens's AccountReviewSentence, for a held account whose answer carries no notice of its own (the web's
+ * ACCOUNT_HELD_SENTENCE, suite B30.150). It names no list, match or reason: the sentence is all the holder reads. */
+export const ACCOUNT_HELD_SENTENCE = 'We’re checking a few details on your account. We’ll be in touch.'
+
 /**
  * The session's workspace's type and kind, and what they show. While the read is on its way `shows` is null and a
  * screen renders nothing that depends on it. A read that failed draws the screens as every existing workspace was
  * migrated, Business and Hybrid, so a failed read never empties someone's money screens; `account` stays null, so
  * nothing claims to know the type or kind.
+ *
+ * B30.151 — `held` is the sentence while Lens holds the account for review, so a money button can take it as its reason;
+ * undefined while the read is on its way and when it fails. Lens refuses a held account's money routes on its own, so a
+ * failed read never greys out an account that is not held.
  */
-export function useAccount(client: BffClient): { account: Account | null; shows: Shows | null } {
+export function useAccount(client: BffClient): { account: Account | null; shows: Shows | null; held: string | undefined } {
   // Kept with the session that read it, so a new sign-in waits for its own read.
-  const [read, setRead] = useState<{ client: BffClient; account: Account | null } | null>(null)
+  const [read, setRead] = useState<{ client: BffClient; account: Account | null; held?: string } | null>(null)
   useEffect(() => {
     let live = true
     client.account().then(
-      (a) => live && setRead({ client, account: { account_type: a.account_type, money_kind: a.money_kind } }),
+      (a) =>
+        live &&
+        setRead({
+          client,
+          account: { account_type: a.account_type, money_kind: a.money_kind },
+          held: a.under_review === true ? a.notice || ACCOUNT_HELD_SENTENCE : undefined,
+        }),
       () => live && setRead({ client, account: null }),
     )
     return () => {
       live = false
     }
   }, [client])
-  if (read?.client !== client) return { account: null, shows: null }
-  return { account: read.account, shows: shows(read.account ?? AS_MIGRATED) }
+  if (read?.client !== client) return { account: null, shows: null, held: undefined }
+  return { account: read.account, shows: shows(read.account ?? AS_MIGRATED), held: read.held }
 }

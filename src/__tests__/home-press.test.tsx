@@ -10,6 +10,8 @@ import { pressEverything } from '../testing/press-everything'
 const mockClient = {
   // B61.10 — the account pill opens Your accounts, which reads them.
   accounts: async () => [],
+  // B30.151 — the approval sheet reads whether the account is held for review; this one is not.
+  account: async () => ({ workspace_id: 'ws_1', account_type: 'business', money_kind: 'hybrid' }),
   capabilities: async () => ({ capabilities: [{ capability: 'payments_out', name: 'payments_out', class: 'GREEN', real_money: false, label: 'sandbox' }] }),
 }
 jest.mock('../session', () => ({ useSession: () => ({ client: mockClient, peg: 0.1, signedIn: true }) }))
