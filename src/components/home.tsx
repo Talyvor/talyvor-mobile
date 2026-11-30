@@ -8,6 +8,7 @@ import { balancesByCurrency, CURRENCY_NAME, isStablecoin } from '../balances'
 import { fonts, palettes, useTheme } from '../theme'
 import { PendingApprovals } from './approval-card'
 import { Breathe, Rise, RoundRing, useRipple } from './effects'
+import { AccountHeldNotice } from './account-held'
 import { AgentCard, agentCardLabel } from './card'
 import { Face } from './face'
 import { FlightSource, useTakeOff } from './picture-flight'
@@ -156,11 +157,21 @@ function Tile({ currency, minor }: { currency: string; minor: number }) {
 
 /** A round quick action: it ripples in a tint of ink under the finger and a ring opens around it as the finger lifts
  * (B61.130). */
-function QuickAction({ href, label, words, icon }: { href: '/pay' | '/instant-transfer'; label: string; words: string; icon: 'payments' | 'send' }) {
+function QuickAction({ href, label, words, icon, held }: { href: '/pay' | '/instant-transfer'; label: string; words: string; icon: 'payments' | 'send'; held?: string }) {
   const { c } = useTheme()
   const [lifted, setLifted] = useState(0)
   const ripple = useRipple('ink', 24)
   const outer = useRef(72)
+  // B30.151 — greyed out while the account is held for review, with the held sentence as its reason.
+  if (held !== undefined)
+    return (
+      <View accessible accessibilityRole="link" accessibilityLabel={label} accessibilityState={{ disabled: true }} accessibilityHint={held} style={{ alignItems: 'center', gap: 6, minWidth: 72, opacity: 0.6 }}>
+        <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.cloud, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} color={c.ink} />
+        </View>
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 12.5, color: c.ink }}>{words}</Text>
+      </View>
+    )
   return (
     <Link href={href} asChild>
       <Press
@@ -186,12 +197,12 @@ function QuickAction({ href, label, words, icon }: { href: '/pay' | '/instant-tr
 }
 
 /** Quick actions: only the ones the phone has a screen for. */
-function Actions({ instant }: { instant: boolean }) {
+function Actions({ instant, held }: { instant: boolean; held?: string }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-      <QuickAction href="/pay" label="Pay" words="Pay" icon="payments" />
+      <QuickAction href="/pay" label="Pay" words="Pay" icon="payments" held={held} />
       {/* B59.20 — Instant transfer, for a Hybrid account; B61.80: "Instant" under the round action, the full name read aloud. */}
-      {instant ? <QuickAction href="/instant-transfer" label="Instant transfer" words="Instant" icon="send" /> : null}
+      {instant ? <QuickAction href="/instant-transfer" label="Instant transfer" words="Instant" icon="send" held={held} /> : null}
     </View>
   )
 }
@@ -286,12 +297,15 @@ export function HomeView({
   data,
   account,
   shows,
+  held,
   name,
   onDecided,
 }: {
   data: HomeData
   account: Account | null
   shows: Shows
+  /** B30.151 — the sentence while Lens holds the account for review */
+  held?: string
   name: string | null
   /** unread since B61.15: Home draws no figure at the peg */
   peg?: number | null
@@ -317,9 +331,10 @@ export function HomeView({
       </Link>
       </Rise>
       <Rise index={1}>
-      <Actions instant={shows.instantTransfer} />
+      <Actions instant={shows.instantTransfer} held={held} />
       </Rise>
       <Rise index={2}>
+      <AccountHeldNotice held={held} />
       {/* B57.71 — Pocket's .killp: every agent is paused, and the way to start them again, signed. */}
       {allPaused ? (
         <View style={{ gap: 4, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 20, backgroundColor: c.danger50 }}>

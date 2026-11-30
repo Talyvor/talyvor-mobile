@@ -47,10 +47,18 @@ export function walletActions(shows: Pick<Shows, 'bankTransfers' | 'convert'>): 
 const ICON: Record<WalletAction, IconName> = { 'top-up': 'plus', withdraw: 'arrowUp', convert: 'payments' }
 
 /** One round action, as Pocket Live's .qa draws it: a 56-wide circle over its word, the first one filled. */
-function Round({ icon, label, primary, onPress, link }: { icon: IconName; label: string; primary?: boolean; onPress?: () => void; link?: string }) {
+function Round({ icon, label, primary, onPress, link, held }: { icon: IconName; label: string; primary?: boolean; onPress?: () => void; link?: string; held?: string }) {
   const { c } = useTheme()
   return (
-    <Press kind="round" accessibilityRole={link ? 'link' : 'button'} accessibilityLabel={link ?? label} onPress={onPress} style={{ flex: 1, maxWidth: 84, alignItems: 'center', gap: 7 }}>
+    <Press
+      kind="round"
+      accessibilityRole={link ? 'link' : 'button'}
+      accessibilityLabel={link ?? label}
+      accessibilityState={{ disabled: held !== undefined }}
+      accessibilityHint={held}
+      disabled={held !== undefined}
+      onPress={onPress}
+      style={{ flex: 1, maxWidth: 84, alignItems: 'center', gap: 7, opacity: held !== undefined ? 0.6 : 1 }}>
       <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: primary ? c.primary : c.cloud, boxShadow: primary ? undefined : `inset 0 0 0 1px ${c.frostLine}`, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} color={primary ? c.onPrimary : c.ink} />
       </View>
@@ -61,21 +69,28 @@ function Round({ icon, label, primary, onPress, link }: { icon: IconName; label:
 
 /** B57.156 — the round actions under the balances, in Pocket Live's order: Add money, Pay, then Withdraw and Convert as
  * the kind has them, and Instant for Hybrid. Pay and Instant open their own screens. */
-export function WalletButtons({ shows, onPress }: { shows: Shows; onPress: (a: WalletAction) => void }) {
+export function WalletButtons({ shows, onPress, held }: { shows: Shows; onPress: (a: WalletAction) => void; held?: string }) {
   const [first, ...rest] = walletActions(shows)
+  // B30.151 — while Lens holds the account for review every one is greyed out, its sentence as the reason.
+  const pay = <Round icon="send" label="Pay" link="Pay" held={held} />
+  const instant = <Round icon="arrow" label="Instant" link="Instant transfer" held={held} />
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-      <Round primary icon={ICON[first]} label={TITLE[first]} onPress={() => onPress(first)} />
-      <Link href="/pay" asChild>
-        <Round icon="send" label="Pay" link="Pay" />
-      </Link>
+      <Round primary icon={ICON[first]} label={TITLE[first]} held={held} onPress={() => onPress(first)} />
+      {held !== undefined ? pay : (
+        <Link href="/pay" asChild>
+          {pay}
+        </Link>
+      )}
       {rest.map((a) => (
-        <Round key={a} icon={ICON[a]} label={TITLE[a]} onPress={() => onPress(a)} />
+        <Round key={a} icon={ICON[a]} label={TITLE[a]} held={held} onPress={() => onPress(a)} />
       ))}
       {shows.instantTransfer ? (
-        <Link href="/instant-transfer" asChild>
-          <Round icon="arrow" label="Instant" link="Instant transfer" />
-        </Link>
+        held !== undefined ? instant : (
+          <Link href="/instant-transfer" asChild>
+            {instant}
+          </Link>
+        )
       ) : null}
     </View>
   )

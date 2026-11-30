@@ -11,6 +11,7 @@ import { fonts, useTheme } from '../theme'
 import { useTick } from './effects'
 import { AGENT_CREDIT, MoneyLabel } from './money-label'
 import { BottomSheet } from './pay-sheet'
+import { HeldReason } from './account-held'
 import { Body, Button, Field, Headline } from './ui'
 
 // B61.85 — Add money and Take back on the phone, the web's B61.84 (talyvor-suite AgentFunding.tsx) with its words, as
@@ -56,7 +57,7 @@ function FundingSheet({ agent, direction, onClose, onDone }: { agent: { id: stri
   const { client } = useSession()
   const { c } = useTheme()
   const { height } = useWindowDimensions()
-  const { shows } = useAccount(client)
+  const { shows, held } = useAccount(client)
   const [accounts, setAccounts] = useState<CurrencyAccount[] | null>(null)
   const [read, setRead] = useState('')
   const [chosen, setChosen] = useState('')
@@ -197,11 +198,12 @@ function FundingSheet({ agent, direction, onClose, onDone }: { agent: { id: stri
             <Button
               primary
               label={busy ? 'Moving…' : `${toAgent ? 'Move' : 'Take back'}${total ? ` ${total}` : ''}`}
-              disabled={!ready || busy}
+              disabled={!ready || busy || held !== undefined}
               done={ticked}
-              hint={busy ? 'Moving…' : agentAccount === undefined ? `${agent.name} has no ${accountWords(currency)}.` : companyAccount === undefined ? line : 'Add an amount first.'}
+              hint={held ?? (busy ? 'Moving…' : agentAccount === undefined ? `${agent.name} has no ${accountWords(currency)}.` : companyAccount === undefined ? line : 'Add an amount first.')}
               onPress={() => void move()}
             />
+            <HeldReason held={held} />
             {refusal ? <Body style={{ color: c.danger }}>{refusal}</Body> : null}
           </>
         )}

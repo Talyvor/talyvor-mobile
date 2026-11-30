@@ -11,6 +11,7 @@ import { CardLimits, IssueCard } from '@/components/card-forms'
 import { Icon } from '@/components/icon'
 import { OwnerCard } from '@/components/owner-card'
 import { BottomSheet } from '@/components/pay-sheet'
+import { AccountHeldNotice, HeldReason } from '@/components/account-held'
 import { Body, Button, Card, Chip, Eyebrow, Figure, Headline, LoadState, Row, Screen, Toggle, useLoad } from '@/components/ui'
 import { DISPUTE_WORDS } from '@/dispute-words'
 import { biometricName, checkItsYou, keyGoneText } from '@/keys'
@@ -140,7 +141,7 @@ export default function Cards() {
     return { entries, disputes, refunds, name }
   }, [client])
   const { data, error, loading, reload } = useLoad(load)
-  const { account } = useAccount(client)
+  const { account, held: accountHeld } = useAccount(client)
   // Whose cardholder form is open.
   const [issuing, setIssuing] = useState<string | null>(null)
   // Whose details show, and only until you leave the tab.
@@ -199,6 +200,7 @@ export default function Cards() {
     <Screen onRefresh={reload} refreshing={loading && !!data}>
       <Eyebrow>Cards</Eyebrow>
       <Headline>Your agents’ cards</Headline>
+      <AccountHeldNotice held={accountHeld} />
       <LoadState loading={loading && !data} error={error} />
       {account && data?.name ? (
         <View testID="owner-card" style={{ gap: 8 }}>
@@ -249,7 +251,8 @@ export default function Cards() {
                     <Icon name="card" />
                     <Body muted>No card for {h.agent.name} yet.</Body>
                   </View>
-                  <Button label="Issue a card" accessibilityLabel={`Issue ${h.agent.name} a card`} onPress={() => setIssuing(h.agent.id)} />
+                  <Button label="Issue a card" accessibilityLabel={`Issue ${h.agent.name} a card`} disabled={accountHeld !== undefined} hint={accountHeld} onPress={() => setIssuing(h.agent.id)} />
+                  <HeldReason held={accountHeld} />
                 </>
               )}
               {said?.id === h.agent.id ? (

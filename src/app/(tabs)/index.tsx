@@ -23,7 +23,7 @@ export default function Home() {
     return { book, approvals: approvals.approvals ?? [], prepared, accounts: accounts.accounts ?? [], name }
   }, [client])
   const { data, error, loading, reload } = useLoad(load)
-  const { account, shows } = useAccount(client)
+  const { account, shows, held } = useAccount(client)
   useEffect(() => {
     if (data) void syncWidget(client, data)
   }, [client, data])
@@ -43,7 +43,7 @@ export default function Home() {
       {/* B61.21 — until the identity check passes the account can look and cannot move money: one sentence and the way back. */}
       <IdentityGate />
       {data && shows ? (
-        <HomeView data={data} account={account} shows={shows} name={data.name} peg={peg} onDecided={reload} />
+        <HomeView data={data} account={account} shows={shows} held={held} name={data.name} peg={peg} onDecided={reload} />
       ) : error && !loading ? (
         <HomeError onRetry={reload} />
       ) : (

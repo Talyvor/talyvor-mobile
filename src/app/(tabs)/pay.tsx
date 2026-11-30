@@ -3,6 +3,7 @@ import { useCallback } from 'react'
 import { Pressable, View } from 'react-native'
 
 import { PAY_ON_CHAIN, useAccount } from '@/account'
+import { AccountHeldNotice } from '@/components/account-held'
 import { Icon } from '@/components/icon'
 import { MoneyLabel, PAY_OUT } from '@/components/money-label'
 import { PayToAPerson } from '@/components/pay-a-person'
@@ -21,7 +22,7 @@ export default function PayScreen() {
     return { payees: payees.payees ?? [], payments: payments.payments ?? [] }
   }, [client])
   const { data, error, loading, reload } = useLoad(load)
-  const { shows } = useAccount(client)
+  const { shows, held } = useAccount(client)
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
@@ -29,6 +30,7 @@ export default function PayScreen() {
         <Headline>Pay</Headline>
         <MoneyLabel capability={PAY_OUT} />
       </View>
+      <AccountHeldNotice held={held} />
       {/* B61.34 — To a person, first: found by their Talyvor name, phone number or email (Lens B61.32). */}
       <PayToAPerson />
       {shows && !shows.bankTransfers ? (

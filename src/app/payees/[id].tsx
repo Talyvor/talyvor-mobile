@@ -18,6 +18,7 @@ import { useCallback, useRef, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { accountName, useAccount } from '@/account'
+import { AccountHeldNotice } from '@/components/account-held'
 import { Icon } from '@/components/icon'
 import { MoneyLabel, PAY_OUT } from '@/components/money-label'
 import { AccountChoice, BottomSheet, ConfirmPayment, FeeRows } from '@/components/pay-sheet'
@@ -90,7 +91,7 @@ export default function PayeeScreen() {
     }
   }, [client, id])
   const { data, error, loading, reload } = useLoad(load)
-  const { shows } = useAccount(client)
+  const { shows, held: accountHeld } = useAccount(client)
   const owner = shows?.owner ?? 'The company'
   // Back from a prepared payment's approval card, the screen reads again.
   const shown = useRef(false)
@@ -205,6 +206,7 @@ export default function PayeeScreen() {
         </View>
         <Text style={{ fontFamily: fonts.uiMedium, fontSize: 15, color: c.ink2 }}>Back</Text>
       </Pressable>
+      <AccountHeldNotice held={accountHeld} />
       <LoadState loading={loading && !data} error={error} />
       {data && !payee ? <Body muted>This payee is not saved in your workspace.</Body> : null}
       {payee && data ? (
@@ -269,8 +271,8 @@ export default function PayeeScreen() {
             <Button
               primary
               label={total ? `Pay ${total}` : 'Pay'}
-              disabled={busy || held || !account || minor === null}
-              hint={held ? 'This payee cannot be paid yet.' : !account ? 'You have no open account to pay from.' : 'Add an amount.'}
+              disabled={busy || held || accountHeld !== undefined || !account || minor === null}
+              hint={accountHeld ?? (held ? 'This payee cannot be paid yet.' : !account ? 'You have no open account to pay from.' : 'Add an amount.')}
               onPress={open}
             />
           )}

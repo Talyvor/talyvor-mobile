@@ -5,6 +5,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { accountName, useAccount } from '@/account'
+import { AccountHeldNotice, HeldReason } from '@/components/account-held'
 import { AmountPad, shownAmount } from '@/components/amount-pad'
 import { Icon } from '@/components/icon'
 import { Tick } from '@/components/live'
@@ -51,7 +52,7 @@ export default function PayPersonScreen() {
   const { to = '' } = useLocalSearchParams<{ to: string }>()
   const { client } = useSession()
   const { c } = useTheme()
-  const { shows } = useAccount(client)
+  const { shows, held } = useAccount(client)
   const owner = shows?.owner ?? 'The company'
   const load = useCallback(async () => {
     // The name is only ever Lens's: the one Find just answered, else Lens is asked again (a link carries no name).
@@ -173,11 +174,13 @@ export default function PayPersonScreen() {
                 setAmount(next)
               }}
             />
-            <Button primary label="Review" disabled={minor === null || minor <= 0} hint="Add an amount first." onPress={review} />
+            <Button primary label="Review" disabled={held !== undefined || minor === null || minor <= 0} hint={held ?? 'Add an amount first.'} onPress={review} />
+            <HeldReason held={held} />
           </View>
         ) : undefined
       }>
       <Back home="/pay" />
+      <AccountHeldNotice held={held} />
       <LoadState loading={loading && !data} error={error} />
       {data && !name ? <Body>{data.shown instanceof BffError && data.shown.status === 404 ? data.shown.sentence || NOBODY_FOUND : refusalText(data.shown)}</Body> : null}
       {name ? (
@@ -256,7 +259,7 @@ export default function PayPersonScreen() {
                 ]}
               />
               {data.hasKey ? (
-                <Button primary icon="faceid" label={busy ? 'Sending…' : `Send with ${biometricName}`} disabled={busy} hint="Sending…" onPress={() => void send()} />
+                <Button primary icon="faceid" label={busy ? 'Sending…' : `Send with ${biometricName}`} disabled={busy || held !== undefined} hint={held ?? 'Sending…'} onPress={() => void send()} />
               ) : (
                 <>
                   <Body muted>{`Turn on Approve with ${biometricName} on this phone first: Talyvor asks for ${biometricName} before each payment from this phone.`}</Body>
