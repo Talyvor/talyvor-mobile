@@ -1,12 +1,14 @@
 import { amountMinor, dollarsText, formatLXC, formatMinor, parseDollars, type Agent, type AgentSchedule, type OutsidePayee, type ScheduleEdit } from '@talyvor/bff-client'
 import { useState } from 'react'
-import { View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { biometricName, createScheduleSigned, editScheduleSigned, resumeScheduleSigned, scheduleRefusal } from '../keys'
 import { useSession } from '../session'
 import { outcome, type SoundName } from '../sound'
-import { useTheme } from '../theme'
+import { fonts, useTheme } from '../theme'
 import { Choices } from './account-requests'
+import { Face } from './face'
+import { Icon } from './icon'
 import { BottomSheet } from './pay-sheet'
 import { Body, Button, Card, Chip, Eyebrow, Field, Headline, Row } from './ui'
 
@@ -30,6 +32,27 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'nume
 /** A standing order's amount is in its currency's minor units; one to another agent is µLXC, shown in dollars. */
 const isOrder = (sc: AgentSchedule) => !!sc.to_payee_id
 
+/** What this agent pays on a schedule: running or paused, not stopped, and not a marketplace listing's. */
+const mineOf = (agentId: string, schedules: AgentSchedule[]) => schedules.filter((sc) => sc.from_agent_id === agentId && sc.active && !sc.to_listing_id)
+
+/** B57.253 — the agent page's Scheduled payments row says what it pays, as the reference's row does ("Research pays
+ * nothing on a schedule"); null while the list could not be read, and the row keeps its own line. */
+export function schedulesLine(agent: { id: string; name: string }, schedules: AgentSchedule[] | null | undefined): string | null {
+  if (!schedules) return null
+  const n = mineOf(agent.id, schedules).length
+  return n === 0 ? `${agent.name} pays nothing on a schedule` : n === 1 ? '1 scheduled payment' : `${n} scheduled payments`
+}
+
+/** Pocket's .kindico on a white card: a schedule's mark in a 38 tile on cloud. */
+function KindIco({ testID }: { testID: string }) {
+  const { c } = useTheme()
+  return (
+    <View testID={testID} style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
+      <Icon name="clock" size={20} color={c.ink} />
+    </View>
+  )
+}
+
 export function AgentSchedules({
   agent,
   agents,
@@ -38,7 +61,7 @@ export function AgentSchedules({
   signs,
   onChanged,
 }: {
-  agent: { id: string; name: string }
+  agent: { id: string; name: string; colour?: string; face?: string }
   agents: Agent[]
   payees: OutsidePayee[]
   schedules: AgentSchedule[]
@@ -47,10 +70,11 @@ export function AgentSchedules({
   onChanged: () => void
 }) {
   const { peg } = useSession()
+  const { c } = useTheme()
   const [open, setOpen] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const others = agents.filter((a) => a.id !== agent.id && !a.archived_at)
-  const mine = schedules.filter((sc) => sc.from_agent_id === agent.id && sc.active && !sc.to_listing_id)
+  const mine = mineOf(agent.id, schedules)
   const payeeOf = (sc: AgentSchedule) =>
     isOrder(sc) ? (payees.find((p) => p.id === sc.to_payee_id)?.name ?? 'a saved payee') : (agents.find((a) => a.id === sc.to_agent_id)?.name ?? 'another agent')
   const amountOf = (sc: AgentSchedule) => (isOrder(sc) ? formatMinor(sc.amount_minor ?? 0, sc.currency ?? 'USD') : formatLXC(sc.amount_ulxc, peg))
@@ -58,16 +82,31 @@ export function AgentSchedules({
 
   return (
     <>
-      <Headline>{`${agent.name}’s scheduled payments`}</Headline>
+      {/* B57.253 — headed as the reference's agent page is: its face, the title, and a .faint.sm line under it. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Face agent={agent} size={48} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Headline style={{ fontSize: 28, lineHeight: 31 }}>{`${agent.name}’s scheduled payments`}</Headline>
+          <Text style={{ fontFamily: fonts.ui, fontSize: 13, lineHeight: 18, color: c.ink2, marginTop: 2 }}>{`Each payment is judged by ${agent.name}’s rules.`}</Text>
+        </View>
+      </View>
       <Card white testID="agent-schedules">
-        {mine.length === 0 ? <Body muted>{`${agent.name} pays nothing on a schedule.`}</Body> : null}
+        {mine.length === 0 ? <Text style={{ fontFamily: fonts.ui, fontSize: 13, lineHeight: 18, color: c.ink3 }}>{`${agent.name} pays nothing on a schedule.`}</Text> : null}
         {mine.map((sc, i) => (
           <Row
             key={sc.id}
             first={i === 0}
+            left={<KindIco testID={`schedule-kind-${sc.id}`} />}
             title={`Pays ${payeeOf(sc)} ${amountOf(sc)} ${everyText(sc.every)}`}
             sub={`${sc.paused ? 'Paused: nothing is paid until you resume it' : `Next ${when(sc.next_run_at)}`}${sc.memo ? ` · ${sc.memo}` : ''}`}
-            right={sc.paused ? <Chip tone="paused">Paused</Chip> : null}
+            right={
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                {sc.paused ? <Chip tone="paused">Paused</Chip> : null}
+                <View testID={`schedule-chev-${sc.id}`}>
+                  <Icon name="chev" color={c.ink3} />
+                </View>
+              </View>
+            }
             onPress={() => setOpen(sc.id)}
           />
         ))}
@@ -150,7 +189,7 @@ function ScheduleSheet({ sc, title, others, signs, done }: { sc: AgentSchedule; 
       ) : (
         <Button label="Pause" variant="secondary" disabled={busy} hint="Pausing…" onPress={() => void act(() => client.pauseSchedule(sc.id), 'pause')} />
       )}
-      <Button label="Stop" variant="secondary" disabled={busy} hint="Stopping…" onPress={() => void act(() => client.stopSchedule(sc.id), 'moved')} />
+      <Button label="Stop" variant="soft-danger" disabled={busy} hint="Stopping…" onPress={() => void act(() => client.stopSchedule(sc.id), 'moved')} />
       {said ? <Body style={{ color: c.danger }}>{said}</Body> : null}
     </View>
   )
