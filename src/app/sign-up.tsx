@@ -16,6 +16,7 @@ import { Body, Button, Field, Headline, Screen } from '@/components/ui'
 import { DOOR_WORDS, doorRefusal } from '@/door-words'
 import { keysAvailable, turnOnFaceID } from '@/keys'
 import { useSession } from '@/session'
+import { signupHeld } from '@/signup-held'
 import { celebrate } from '@/effects'
 import { outcome } from '@/sound'
 import {
@@ -57,6 +58,9 @@ import { fonts, useTheme } from '@/theme'
 //
 // The name is the workspace's name. Country and the registration number are asked as the spec says, and kept on this
 // screen only: Lens has nowhere to hold them yet (the web does the same).
+//
+// B61.161 — a sign-up from the door's Sign up starts "Your name" with the name given there, and the identity check with
+// that name, the email its code proved and the phone number (the web's B61.160).
 
 /** Why Continue waits: nothing is picked yet. */
 const PICK_TYPE = 'Pick who this account is for.'
@@ -424,6 +428,7 @@ function StepConfirm({ another, onOpen }: { another: boolean; onOpen: () => void
       }
       done={<Button primary label={IDENTITY_WORDS.open} onPress={onOpen} />}
       wayIn
+      start={another ? undefined : signupHeld()}
       onOpen={onOpen}
       onPassed={onOpen}
     />
@@ -435,7 +440,7 @@ export default function SignUp() {
   const another = useLocalSearchParams<{ another?: string }>().another === '1'
   const [step, setStep] = useState<StepAt>(1)
   const [type, setType] = useState<AccountType | null>(null)
-  const [profile, setProfile] = useState<Profile>(EMPTY)
+  const [profile, setProfile] = useState<Profile>(() => (another ? EMPTY : { ...EMPTY, name: signupHeld().name }))
   const [kind, setKind] = useState<MoneyKind | null>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)

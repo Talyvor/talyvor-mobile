@@ -231,7 +231,7 @@ test('Delete your account sends the typed email once on the session, then the ph
   await fireEvent.changeText(await screen.findByLabelText('Type ada@northwind.test to confirm'), ' Ada@Northwind.test ')
   await fireEvent.press(screen.getByRole('button', { name: 'Yes, delete my account' }))
 
-  expect(await screen.findByText('What’s your phone number?')).toBeTruthy()
+  expect(await screen.findByText('Welcome to Talyvor')).toBeTruthy()
   expect(deletes(calls)).toEqual([{ method: 'POST', path: '/auth/account/delete', body: { confirm: ' Ada@Northwind.test ' }, auth: 'Bearer session-1' }])
   expect(mockStore.has('talyvor.session')).toBe(false)
   expect(mockStore.has('talyvor.device-key')).toBe(false)

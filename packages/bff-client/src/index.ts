@@ -1386,6 +1386,11 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     phoneSignIn: (check: string, passcode: string) => call<DoorSession>('POST', '/auth/phone/signin', { check, passcode }),
     /** A new number and its new passcode: a sign-up session, which may only choose its account. */
     phoneJoin: (check: string, passcode: string) => call<DoorSession>('POST', '/auth/phone/join', { check, passcode }),
+    /** B61.161 — sign-up's email, on the sign-up session (suite B61.160): a code mailed to it, or in Sandbox the code
+     * itself, for the screen. */
+    signupEmailCode: (email: string) => call<{ sent: boolean; email: string; sandbox: boolean; sandbox_code?: string }>('POST', '/auth/signup/email/code', { email }),
+    /** The email's code: a right one makes it the person's email at Lens. */
+    signupEmailCheck: (email: string, code: string) => call<{ email: string }>('POST', '/auth/signup/email/check', { email, code }),
     /** The sign-up session's account, with sign-up's answers; the session it answers replaces the sign-up's. */
     signupAccount: (answers: OpenAccountAnswers) =>
       call<DoorSession & { created: boolean }>('POST', '/auth/signup/account', {

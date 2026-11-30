@@ -46,7 +46,7 @@ const PASSCODE = '418263'
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
 /** The BFF's door and lock (suite B61.25), and enough of the account for Home to draw. */
-function mockBff({ known = true, sandboxCode = '482913', waitAfter = 5 } = {}) {
+function mockBff({ known = true, sandboxCode = '482913', waitAfter = 5, emailCode = '730215' } = {}) {
   const calls: { route: string; auth?: string; body?: Record<string, unknown> }[] = []
   const state = { locked: false, wrong: 0, lockAll: false, passcode: PASSCODE }
   globalThis.fetch = jest.fn(async (url: string, init: RequestInit = {}) => {
@@ -62,6 +62,10 @@ function mockBff({ known = true, sandboxCode = '482913', waitAfter = 5 } = {}) {
     if (route === 'POST /auth/phone/signin')
       return body?.passcode === PASSCODE ? json({ signed_in: true, signup_unfinished: false, account_id: 'ws_1', token: 'session-1', expires_at: '2099-01-01T00:00:00Z' }) : json({ error: 'That passcode is not right.', reason: 'wrong_passcode' }, 400)
     if (route === 'POST /auth/phone/join') return json({ signed_in: true, signup_unfinished: true, account_id: '', token: 'signup-1', expires_at: '2099-01-01T00:00:00Z' })
+    // B61.160 — sign-up's email code, only on the sign-up session; in Sandbox the code comes back for the screen.
+    if (route === 'POST /auth/signup/email/code' && auth === 'Bearer signup-1') return json({ sent: false, email: body?.email, sandbox: true, sandbox_code: emailCode })
+    if (route === 'POST /auth/signup/email/check' && auth === 'Bearer signup-1')
+      return body?.code === emailCode ? json({ email: body.email }) : json({ error: 'That code is not right.', reason: 'wrong_code' }, 400)
     if (auth !== 'Bearer session-1') return json({ error: 'authentication required' }, 401)
     if (route === 'POST /auth/lock') {
       if (body?.state === 'closed') state.locked = true
@@ -125,6 +129,9 @@ beforeEach(() => {
 })
 afterEach(() => jest.restoreAllMocks())
 
+/** B61.161 — the door's Log in: today's number, code and passcode. */
+const logIn = async () => fireEvent.press(await screen.findByRole('button', { name: 'Log in' }))
+
 async function toCode() {
   await fireEvent.changeText(await screen.findByLabelText('Phone number'), '7700 900456')
   await fireEvent.press(screen.getByRole('button', { name: 'Continue' }))
@@ -134,6 +141,7 @@ async function toCode() {
 test('the door: a known number, its code and its passcode open the app on the account', async () => {
   const bff = mockBff()
   await renderRouter('./src/app', { initialUrl: '/' })
+  await logIn()
   expect(await screen.findByText('What’s your phone number?')).toBeTruthy()
   await toCode()
   expect(screen.getByText('We sent it to +44 7700 900456.')).toBeTruthy()
@@ -156,6 +164,7 @@ test('the door: a known number, its code and its passcode open the app on the ac
 test('the door: a new number chooses a passcode, typed twice, and goes on to sign-up', async () => {
   const bff = mockBff({ known: false })
   await renderRouter('./src/app', { initialUrl: '/' })
+  await logIn()
   await toCode()
   await fireEvent.changeText(screen.getByLabelText('Code'), '482913')
   expect(await screen.findByText('Choose a passcode')).toBeTruthy()
@@ -172,6 +181,69 @@ test('the door: a new number chooses a passcode, typed twice, and goes on to sig
   expect(await screen.findByText('Who is this account for?')).toBeTruthy()
   expect(bff.calls.find((c) => c.route === 'POST /auth/phone/join')?.body).toEqual({ check: 'chk_1', passcode: PASSCODE })
   expect(JSON.parse(mockStore.get('talyvor.session')!)).toMatchObject({ token: 'signup-1', person: true, joining: true })
+})
+
+// B61.161 — the web's B61.160 on the phone: the door opens on Sign up and Log in.
+const noPassword = () => expect(screen.queryAllByText(/password/i)).toEqual([])
+
+test('B61.161: the door offers Sign up and Log in; Log in is today’s number, and Back comes to the door again', async () => {
+  const bff = mockBff()
+  await renderRouter('./src/app', { initialUrl: '/' })
+  expect(await screen.findByText('Welcome to Talyvor')).toBeTruthy()
+  expect(screen.getByText('New here? Sign up. Have an account? Log in.')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Sign up' })).toBeTruthy()
+  expect(screen.getByLabelText('Talyvor')).toBeTruthy()
+  expect(screen.queryByText('What’s your phone number?')).toBeNull()
+  await logIn()
+  expect(await screen.findByText('What’s your phone number?')).toBeTruthy()
+  await fireEvent.press(screen.getByRole('button', { name: 'Back' }))
+  expect(await screen.findByText('Welcome to Talyvor')).toBeTruthy()
+  expect(bff.calls.filter((c) => c.route.startsWith('POST '))).toEqual([])
+})
+
+test('B61.161: Sign up asks the name and an email proved by its code before sign-up’s steps, and no password', async () => {
+  const bff = mockBff({ known: false })
+  await renderRouter('./src/app', { initialUrl: '/' })
+  await fireEvent.press(await screen.findByRole('button', { name: 'Sign up' }))
+  expect(await screen.findByText('What’s your name?')).toBeTruthy()
+  expect(screen.getByText('Your full name, as it is on your ID.')).toBeTruthy()
+  noPassword()
+  expect(screen.getByRole('button', { name: 'Continue' }).props.accessibilityState?.disabled).toBe(true)
+  await fireEvent.changeText(screen.getByLabelText('Your full name'), 'Maya Lind')
+  await fireEvent.press(screen.getByRole('button', { name: 'Continue' }))
+  expect(await screen.findByText('What’s your email?')).toBeTruthy()
+  expect(screen.getByText('We email you a code to check it’s yours.')).toBeTruthy()
+  noPassword()
+  await fireEvent.changeText(screen.getByLabelText('Your email'), 'maya@')
+  expect(screen.getByRole('button', { name: 'Continue' }).props.accessibilityState?.disabled).toBe(true)
+  await fireEvent.changeText(screen.getByLabelText('Your email'), ' maya@northwind.example ')
+  await fireEvent.press(screen.getByRole('button', { name: 'Continue' }))
+  await toCode()
+  await fireEvent.changeText(screen.getByLabelText('Code'), '482913')
+  await screen.findByText('Choose a passcode')
+  await typeDigits(PASSCODE)
+  await screen.findByText('Type it again')
+  await typeDigits(PASSCODE)
+
+  expect(await screen.findByText('Check your email')).toBeTruthy()
+  expect(screen.getByText('We sent a code to maya@northwind.example.')).toBeTruthy()
+  expect(screen.getByText('In Sandbox no email is sent. Your code is 730 215.')).toBeTruthy()
+  noPassword()
+  expect(bff.calls.find((c) => c.route === 'POST /auth/signup/email/code')).toEqual({ route: 'POST /auth/signup/email/code', auth: 'Bearer signup-1', body: { email: 'maya@northwind.example' } })
+  // Nothing opens on the phone until the email's code is right.
+  expect(mockStore.has('talyvor.session')).toBe(false)
+  await fireEvent.changeText(screen.getByLabelText('The email code'), '111111')
+  expect(await screen.findByText('That code is not right.')).toBeTruthy()
+  expect(screen.getByText('Check your email')).toBeTruthy()
+  expect(mockStore.has('talyvor.session')).toBe(false)
+
+  await fireEvent.changeText(screen.getByLabelText('The email code'), '730215')
+  expect(await screen.findByText('Who is this account for?')).toBeTruthy()
+  expect(bff.calls.filter((c) => c.route === 'POST /auth/signup/email/check').at(-1)?.body).toEqual({ email: 'maya@northwind.example', code: '730215' })
+  expect(JSON.parse(mockStore.get('talyvor.session')!)).toMatchObject({ token: 'signup-1', person: true, joining: true })
+  // Sign-up's "Your name" starts with the name given at the door.
+  await fireEvent.press(await screen.findByRole('radio', { name: /^Personal/ }))
+  expect(screen.getByLabelText('Your name').props.value).toBe('Maya Lind')
 })
 
 test('the lock on opening: nothing of the account is drawn behind it, and the passcode opens it', async () => {
@@ -318,6 +390,7 @@ test('the lock is drawn as Pocket Live draws it: the dots under the words, the n
 test('the code is six dots typed with the phone’s own keyboard, and the Sandbox code sits in a note', async () => {
   mockBff()
   await renderRouter('./src/app', { initialUrl: '/' })
+  await logIn()
   await toCode()
   const dots = screen.getByTestId('code-dots')
   expect(dots.children).toHaveLength(6)

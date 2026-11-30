@@ -1,4 +1,4 @@
-import { BffError, createBffClient } from '@talyvor/bff-client'
+import { BffError, createBffClient, type DoorSession } from '@talyvor/bff-client'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
@@ -13,6 +13,7 @@ import { config } from '@/config'
 import { DOOR_WORDS, doorRefusal, waitLeft } from '@/door-words'
 import { faceIDAnswer } from '@/keys'
 import { useSession } from '@/session'
+import { holdSignup } from '@/signup-held'
 import { fonts, useTheme } from '@/theme'
 
 // B61.27 — the front door on the phone, as the web's (suite B61.25 and B61.26): the phone number, the texted code
@@ -26,8 +27,14 @@ import { fonts, useTheme } from '@/theme'
 // and then opening the lock. The number's steps go without the locked session, which the BFF answers 423 to.
 // B57.207 — the forgot path's Face ID step drawn as Pocket Live's `su6`: the Face ID mark in its circle over the words,
 // and Face ID's button at the foot. The top bar is DoorTop, which Settings' Change passcode draws too.
+// B61.161 — the web's B61.160: the door opens on two choices. Log in is the number, its code and the passcode, as before.
+// Sign up asks the person's full name and email first, then the number, its code and a passcode chosen twice, then the
+// email's code (mailed, or in Sandbox on the screen) on the sign-up session's token; only a right code opens that session
+// on the phone and goes on to sign-up's steps, which start with the name. No password anywhere.
 
-type Stage = 'phone' | 'code' | 'face' | 'enter' | 'choose' | 'again'
+type Stage = 'door' | 'name' | 'email' | 'phone' | 'code' | 'emailCode' | 'face' | 'enter' | 'choose' | 'again'
+
+const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim())
 
 function SandboxLabel() {
   const labels = useMoneyLabels()
@@ -64,7 +71,15 @@ export function Door({ forgot }: { forgot?: { back: () => void } } = {}) {
   const signedOut = useMemo(() => createBffClient(config.bffUrl, () => null), [])
   const client = forgot ? signedOut : session
   const { c } = useTheme()
-  const [stage, setStage] = useState<Stage>('phone')
+  const [stage, setStage] = useState<Stage>(forgot ? 'phone' : 'door')
+  // B61.161 — Sign up's answers, and the sign-up session the passcode opened, held here until the email's code is right.
+  const [way, setWay] = useState<'signup' | 'login'>('login')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [joined, setJoined] = useState<{ session: DoorSession; passcode: string } | null>(null)
+  const [emailTo, setEmailTo] = useState('')
+  const [emailCode, setEmailCode] = useState('')
+  const [emailSandbox, setEmailSandbox] = useState('')
   const [dial, setDial] = useState('+44')
   const [number, setNumber] = useState('')
   const [code, setCode] = useState('')
@@ -110,6 +125,36 @@ export function Door({ forgot }: { forgot?: { back: () => void } } = {}) {
       setCode('')
       go('code')
     })
+
+  // B61.161 — the email's code, asked for on the sign-up session's own token: the phone holds no session until it is right.
+  const joinedClient = (s: DoorSession) => createBffClient(config.bffUrl, () => s.token)
+  const mailCode = async (s: DoorSession) => {
+    go('emailCode')
+    setEmailTo(email.trim())
+    setEmailSandbox('')
+    setEmailCode('')
+    const sent = await joinedClient(s).signupEmailCode(email.trim())
+    setEmailTo(sent.email)
+    setEmailSandbox(sent.sandbox ? (sent.sandbox_code ?? '') : '')
+  }
+  const sendEmailCode = (s: DoorSession) => run(() => mailCode(s))
+
+  const typedEmailCode = (v: string) => {
+    const digits = v.replace(/\D/g, '').slice(0, 6)
+    setEmailCode(digits)
+    if (digits.length === 6 && joined)
+      void run(async () => {
+        try {
+          await joinedClient(joined.session).signupEmailCheck(emailTo, digits)
+        } catch (err) {
+          setEmailCode('')
+          throw err
+        }
+        holdSignup({ name: name.trim(), email: emailTo, phone })
+        await signInWithDoor(joined.session, joined.passcode)
+        router.replace('/sign-up')
+      })
+  }
 
   const typedCode = (v: string) => {
     const digits = v.replace(/\D/g, '').slice(0, 6)
@@ -165,7 +210,13 @@ export function Door({ forgot }: { forgot?: { back: () => void } } = {}) {
       }
       if (forgot) return replace(passcode)
       try {
-        await signInWithDoor(await client.phoneJoin(check, passcode), passcode)
+        const s = await client.phoneJoin(check, passcode)
+        if (way === 'signup') {
+          // A code that fails to send is said on the email's step, with Send again.
+          setJoined({ session: s, passcode })
+          return await mailCode(s)
+        }
+        await signInWithDoor(s, passcode)
       } catch (err) {
         // A passcode Lens finds too easy to guess is chosen again; its words say why.
         if (err instanceof BffError && err.code === 'weak_passcode') {
@@ -178,7 +229,114 @@ export function Door({ forgot }: { forgot?: { back: () => void } } = {}) {
     })
 
   const error = said ? <FieldError>{said}</FieldError> : null
-  const back = busy ? undefined : stage === 'phone' ? forgot?.back : () => go(stage === 'again' ? 'choose' : 'phone')
+  const backTo: Partial<Record<Stage, Stage>> = { name: 'door', email: 'name', emailCode: 'email', again: 'choose', phone: way === 'signup' ? 'email' : 'door' }
+  const back = busy ? undefined : stage === 'door' || (stage === 'phone' && forgot) ? forgot?.back : () => go(backTo[stage] ?? 'phone')
+
+  // The six dots over the phone's own keyboard, which can fill a texted code in.
+  const codeDots = (value: string, label: string, onChange: (v: string) => void, texted: boolean) => (
+    <View style={{ height: 46, marginTop: 4, justifyContent: 'center' }}>
+      <View testID="code-dots" style={{ flexDirection: 'row', gap: 14, justifyContent: 'center' }}>
+        {Array.from({ length: 6 }, (_, i) => (
+          <View
+            key={i}
+            style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: i < value.length ? c.ink : 'transparent', borderWidth: i < value.length ? 0 : 1.5, borderColor: c.control }}
+          />
+        ))}
+      </View>
+      {/* The phone's own keyboard types the code under the dots, so the phone can offer it from the text. */}
+      <TextInput
+        accessibilityLabel={label}
+        value={value}
+        onChangeText={onChange}
+        editable={!busy}
+        autoFocus
+        keyboardType="number-pad"
+        textContentType="oneTimeCode"
+        {...(texted ? { autoComplete: 'sms-otp' as const } : {})}
+        maxLength={6}
+        caretHidden
+        style={[StyleSheet.absoluteFill, { opacity: 0.01, color: 'transparent' }]}
+      />
+    </View>
+  )
+
+  if (stage === 'door')
+    return (
+      <Screen
+        footer={
+          <>
+            <Button
+              primary
+              label={DOOR_WORDS.door.signUp}
+              onPress={() => {
+                setWay('signup')
+                go('name')
+              }}
+            />
+            <Button
+              label={DOOR_WORDS.door.logIn}
+              onPress={() => {
+                setWay('login')
+                go('phone')
+              }}
+            />
+          </>
+        }>
+        <DoorTop />
+        <Headline>{DOOR_WORDS.door.title}</Headline>
+        <Body muted>{DOOR_WORDS.door.line}</Body>
+      </Screen>
+    )
+
+  if (stage === 'name' || stage === 'email') {
+    const asking = stage === 'name'
+    const words = asking ? DOOR_WORDS.name : DOOR_WORDS.email
+    const ready = asking ? name.trim() !== '' : looksLikeEmail(email)
+    // Once the sign-up session is open, a changed email gets its code straight away.
+    const next = () => (asking ? go('email') : joined ? void sendEmailCode(joined.session) : go('phone'))
+    return (
+      <Screen
+        footer={
+          <>
+            {error}
+            <Button primary label={DOOR_WORDS.phone.go} disabled={busy || !ready} onPress={next} />
+          </>
+        }>
+        <DoorTop onBack={back} />
+        <Headline>{words.title}</Headline>
+        <Body muted>{words.line}</Body>
+        <TextInput
+          accessibilityLabel={words.field}
+          placeholder={words.field}
+          placeholderTextColor={c.ink3}
+          value={asking ? name : email}
+          onChangeText={asking ? setName : setEmail}
+          autoFocus
+          {...(asking
+            ? { autoComplete: 'name' as const, textContentType: 'name' as const, autoCapitalize: 'words' as const, maxLength: 200 }
+            : { autoComplete: 'email' as const, textContentType: 'emailAddress' as const, keyboardType: 'email-address' as const, autoCapitalize: 'none' as const, autoCorrect: false, maxLength: 254 })}
+          style={[input, inputText, { marginTop: 4, paddingHorizontal: 14 }]}
+        />
+      </Screen>
+    )
+  }
+
+  if (stage === 'emailCode')
+    return (
+      <Screen
+        footer={
+          <>
+            {error}
+            <Button label={DOOR_WORDS.emailCode.again} disabled={busy || !joined} onPress={() => joined && void sendEmailCode(joined.session)} />
+          </>
+        }>
+        <DoorTop onBack={back} />
+        <Headline>{DOOR_WORDS.emailCode.title}</Headline>
+        <Body muted>{DOOR_WORDS.emailCode.sentTo(emailTo)}</Body>
+        {codeDots(emailCode, DOOR_WORDS.emailCode.field, typedEmailCode, false)}
+        {emailSandbox ? <Note icon="help">{DOOR_WORDS.emailCode.sandbox(emailSandbox)}</Note> : null}
+      </Screen>
+    )
 
   if (stage === 'phone')
     return (
@@ -227,30 +385,7 @@ export function Door({ forgot }: { forgot?: { back: () => void } } = {}) {
         <DoorTop onBack={back} />
         <Headline>{DOOR_WORDS.code.title}</Headline>
         <Body muted>{DOOR_WORDS.code.sentTo(`${dial} ${number.trim()}`)}</Body>
-        <View style={{ height: 46, marginTop: 4, justifyContent: 'center' }}>
-          <View testID="code-dots" style={{ flexDirection: 'row', gap: 14, justifyContent: 'center' }}>
-            {Array.from({ length: 6 }, (_, i) => (
-              <View
-                key={i}
-                style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: i < code.length ? c.ink : 'transparent', borderWidth: i < code.length ? 0 : 1.5, borderColor: c.control }}
-              />
-            ))}
-          </View>
-          {/* The phone's own keyboard types the code under the dots, so the phone can offer it from the text. */}
-          <TextInput
-            accessibilityLabel={DOOR_WORDS.code.field}
-            value={code}
-            onChangeText={typedCode}
-            editable={!busy}
-            autoFocus
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            autoComplete="sms-otp"
-            maxLength={6}
-            caretHidden
-            style={[StyleSheet.absoluteFill, { opacity: 0.01, color: 'transparent' }]}
-          />
-        </View>
+        {codeDots(code, DOOR_WORDS.code.field, typedCode, true)}
         {sandboxCode ? <Note icon="help">{DOOR_WORDS.code.sandbox(sandboxCode)}</Note> : null}
       </Screen>
     )

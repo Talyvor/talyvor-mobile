@@ -175,8 +175,8 @@ describe('Settings', () => {
     await renderRouter('./src/app', { initialUrl: '/settings' })
     await fireEvent.press(await screen.findByText('Sign out'))
     await waitFor(() => expect(mockStore.has('talyvor.session')).toBe(false))
-    // B61.27 — signed out, the door asks for the phone number.
-    expect(await screen.findByText('What’s your phone number?')).toBeTruthy()
+    // B61.27 — signed out, the door. B61.161: it opens on Sign up and Log in.
+    expect(await screen.findByText('Welcome to Talyvor')).toBeTruthy()
   })
 
   // B57.225 — the web's Sign out everywhere (suite ConnectAI.tsx, B52.9 and B57.158), its words typed from suite efeec6a.
@@ -200,7 +200,7 @@ describe('Settings', () => {
     expect(mockStore.has('talyvor.session')).toBe(true)
 
     answer(new Response(null, { status: 204 }))
-    expect(await screen.findByText('What’s your phone number?')).toBeTruthy()
+    expect(await screen.findByText('Welcome to Talyvor')).toBeTruthy()
     expect(mockStore.has('talyvor.session')).toBe(false)
     expect(everywhereCalls(calls).map((c) => c.auth)).toEqual(['Bearer session-1'])
   })

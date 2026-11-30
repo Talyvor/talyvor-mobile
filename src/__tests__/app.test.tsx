@@ -228,6 +228,7 @@ test('signs in, shows the pending approval first on Home, and pauses an agent', 
   const calls = mockBff()
   await renderRouter('./src/app', { initialUrl: '/' })
 
+  await fireEvent.press(await screen.findByRole('button', { name: 'Log in' }))
   await fireEvent.changeText(await screen.findByLabelText('Phone number'), '7700 900456')
   await fireEvent.press(screen.getByRole('button', { name: 'Continue' }))
   await fireEvent.changeText(await screen.findByLabelText('Code'), '482913')

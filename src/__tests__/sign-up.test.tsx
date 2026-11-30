@@ -2,6 +2,7 @@
 import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library'
 
 import { fonts, palettes } from '@/theme'
+import { holdSignup } from '@/signup-held'
 
 // B59.9 — sign-up on the phone shows the web's words (talyvor-suite B59.8, apps/web/src/areas/auth/signupWords.ts at
 // a8240e4), asks who the account is for and the kind of money, and its step 3 makes this phone's key with Face ID. B61.21: step 4 is the identity
@@ -417,6 +418,22 @@ test('B57.135: sign-up is drawn in Pocket: the logo or Back with Sandbox at the 
   await fireEvent.press(foot.getByRole('button', { name: 'Continue' }))
   expect(await screen.findByText('Approve with Face ID')).toBeTruthy()
   expect(within(screen.getByTestId('screen-footer')).getByRole('button', { name: 'Not now' })).toBeTruthy()
+})
+
+// B61.161 — the door's Sign up held the name, the email its code proved and the phone number for these steps.
+test('B61.161: after the door’s Sign up, the identity check starts with the name, the proved email and the phone number', async () => {
+  mockBff()
+  holdSignup({ name: 'Maya Lind', email: 'maya@northwind.example', phone: '+447700900456' })
+  try {
+    await renderRouter('./src/app', { initialUrl: '/sign-up' })
+    await toStepFour('Personal', 'Maya Lind')
+    const L = WEB.identity.labels
+    expect((await screen.findByLabelText(L.email)).props.value).toBe('maya@northwind.example')
+    expect(screen.getByLabelText(L.phone).props.value).toBe('+447700900456')
+    expect(screen.getByLabelText(L.legalName).props.value).toBe('Maya Lind')
+  } finally {
+    holdSignup({ name: '', email: '', phone: '' })
+  }
 })
 
 test('B61.21: a Personal sign-up ends on the identity step and reaches Home only once the checks pass', async () => {
