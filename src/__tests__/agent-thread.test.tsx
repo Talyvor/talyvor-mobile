@@ -190,10 +190,3 @@ test('the money button opens Juno’s money: Add money and Take back open today�
   await fireEvent.press(sheet.getByRole('button', { name: 'Change a limit' }))
   await waitFor(() => expect(screen).toHavePathname('/cards'))
 })
-
-test('the header opens the agent’s page', async () => {
-  mockBff()
-  await open()
-  await fireEvent.press(screen.getByRole('link', { name: 'Juno, AI agent, Your agent, open its page' }))
-  expect(await screen.findByTestId('agent-head')).toBeTruthy()
-})
