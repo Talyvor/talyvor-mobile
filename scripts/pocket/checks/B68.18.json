@@ -1,0 +1,250 @@
+[
+ {
+  "route": "/agent-card/agt_research",
+  "screen": "b68-18",
+  "live": "P.S.phase = 'p1'; await P.push('thread', ['juno']); await P.push('acard', ['juno'])",
+  "words": "report",
+  "why": "the reference's card is its own sample (Juno, in euros, Built by and Runs on); the app's is the shots' sample workspace, and Lens keeps no Built by or Runs on for an agent, so they are left out",
+  "answers": {
+   "/api/agents/agt_research/summary": {
+    "as_of": "2026-10-22T09:30:00Z",
+    "agent": {
+     "id": "agt_research",
+     "name": "Research",
+     "description": "Finds, reads and buys data and reports",
+     "colour": "cobalt",
+     "face": "circle",
+     "balance_ulxc": 0,
+     "spent_ulxc": 0,
+     "created_at": "2026-09-14T09:00:00Z",
+     "fiat_currency": "USD",
+     "wallet_kind": "fiat"
+    },
+    "month": {
+     "start": "2026-10-01T00:00:00Z",
+     "end": "2026-11-01T00:00:00Z",
+     "spent_ulxc": 0,
+     "forecast_ulxc": 0,
+     "monthly_limit_ulxc": 0
+    },
+    "approvals": [],
+    "card": {
+     "status": "active"
+    },
+    "currency_accounts": [
+     {
+      "id": "acc_research_usd",
+      "agent_id": "agt_research",
+      "currency": "USD",
+      "purpose": "agent",
+      "status": "open",
+      "name": "Research · USD",
+      "balance_minor": 40000,
+      "test_minor": 0,
+      "live_minor": 40000
+     }
+    ]
+   },
+   "/api/agents/agt_research/rules": {
+    "currency": "USD",
+    "max_per_payment_minor": 25000,
+    "daily_limit_minor": 40000,
+    "monthly_limit_minor": 80000,
+    "approval_above_minor": 25000,
+    "max_per_request_ulxc": 0,
+    "daily_limit_ulxc": 0,
+    "monthly_limit_ulxc": 0,
+    "approval_above_ulxc": 0,
+    "allowed_models": null,
+    "allowed_providers": null,
+    "active_from": "",
+    "active_until": "",
+    "timezone": "Europe/London"
+   },
+   "/api/verification": {
+    "level": "L2",
+    "meaning": "",
+    "live_level": "L0",
+    "live_meaning": "",
+    "checks": [
+     {
+      "level": "L2",
+      "subject": "person",
+      "method": "test",
+      "test": true,
+      "status": "completed",
+      "evidence_ref": "ev_sample",
+      "verified_name": "Maya Lind"
+     }
+    ]
+   }
+  },
+  "name": "card"
+ },
+ {
+  "route": "/agent-card/agt_research",
+  "screen": "b68-18",
+  "live": "P.S.phase = 'p1'; await P.push('thread', ['juno']); await P.push('acard', ['juno'])",
+  "words": "report",
+  "why": "the reference's card is its own sample (Juno, in euros, Built by and Runs on); the app's is the shots' sample workspace, and Lens keeps no Built by or Runs on for an agent, so they are left out",
+  "answers": {
+   "/api/agents/agt_research/summary": {
+    "as_of": "2026-10-22T09:30:00Z",
+    "agent": {
+     "id": "agt_research",
+     "name": "Research",
+     "description": "Finds, reads and buys data and reports",
+     "colour": "cobalt",
+     "face": "circle",
+     "balance_ulxc": 0,
+     "spent_ulxc": 0,
+     "created_at": "2026-09-14T09:00:00Z",
+     "fiat_currency": "USD",
+     "wallet_kind": "fiat"
+    },
+    "month": {
+     "start": "2026-10-01T00:00:00Z",
+     "end": "2026-11-01T00:00:00Z",
+     "spent_ulxc": 0,
+     "forecast_ulxc": 0,
+     "monthly_limit_ulxc": 0
+    },
+    "approvals": [],
+    "card": {
+     "status": "active"
+    },
+    "currency_accounts": [
+     {
+      "id": "acc_research_usd",
+      "agent_id": "agt_research",
+      "currency": "USD",
+      "purpose": "agent",
+      "status": "open",
+      "name": "Research · USD",
+      "balance_minor": 40000,
+      "test_minor": 0,
+      "live_minor": 40000
+     }
+    ]
+   },
+   "/api/agents/agt_research/rules": {
+    "currency": "USD",
+    "max_per_payment_minor": 25000,
+    "daily_limit_minor": 40000,
+    "monthly_limit_minor": 80000,
+    "approval_above_minor": 25000,
+    "max_per_request_ulxc": 0,
+    "daily_limit_ulxc": 0,
+    "monthly_limit_ulxc": 0,
+    "approval_above_ulxc": 0,
+    "allowed_models": null,
+    "allowed_providers": null,
+    "active_from": "",
+    "active_until": "",
+    "timezone": "Europe/London"
+   },
+   "/api/verification": {
+    "level": "L2",
+    "meaning": "",
+    "live_level": "L0",
+    "live_meaning": "",
+    "checks": [
+     {
+      "level": "L2",
+      "subject": "person",
+      "method": "test",
+      "test": true,
+      "status": "completed",
+      "evidence_ref": "ev_sample",
+      "verified_name": "Maya Lind"
+     }
+    ]
+   }
+  },
+  "name": "card",
+  "dark": true
+ },
+ {
+  "route": "/agent-card/agt_research",
+  "screen": "b68-18",
+  "live": "P.S.phase = 'p1'; await P.push('thread', ['juno']); await P.push('acard', ['juno'])",
+  "words": "report",
+  "why": "the reference's card is its own sample (Juno, in euros, Built by and Runs on); the app's is the shots' sample workspace, and Lens keeps no Built by or Runs on for an agent, so they are left out",
+  "answers": {
+   "/api/agents/agt_research/summary": {
+    "as_of": "2026-10-22T09:30:00Z",
+    "agent": {
+     "id": "agt_research",
+     "name": "Research",
+     "description": "Finds, reads and buys data and reports",
+     "colour": "cobalt",
+     "face": "circle",
+     "balance_ulxc": 0,
+     "spent_ulxc": 0,
+     "created_at": "2026-09-14T09:00:00Z",
+     "fiat_currency": "USD",
+     "wallet_kind": "fiat"
+    },
+    "month": {
+     "start": "2026-10-01T00:00:00Z",
+     "end": "2026-11-01T00:00:00Z",
+     "spent_ulxc": 0,
+     "forecast_ulxc": 0,
+     "monthly_limit_ulxc": 0
+    },
+    "approvals": [],
+    "card": {
+     "status": "active"
+    },
+    "currency_accounts": [
+     {
+      "id": "acc_research_usd",
+      "agent_id": "agt_research",
+      "currency": "USD",
+      "purpose": "agent",
+      "status": "open",
+      "name": "Research · USD",
+      "balance_minor": 40000,
+      "test_minor": 0,
+      "live_minor": 40000
+     }
+    ]
+   },
+   "/api/agents/agt_research/rules": {
+    "currency": "USD",
+    "max_per_payment_minor": 25000,
+    "daily_limit_minor": 40000,
+    "monthly_limit_minor": 80000,
+    "approval_above_minor": 25000,
+    "max_per_request_ulxc": 0,
+    "daily_limit_ulxc": 0,
+    "monthly_limit_ulxc": 0,
+    "approval_above_ulxc": 0,
+    "allowed_models": null,
+    "allowed_providers": null,
+    "active_from": "",
+    "active_until": "",
+    "timezone": "Europe/London"
+   },
+   "/api/verification": {
+    "level": "L2",
+    "meaning": "",
+    "live_level": "L0",
+    "live_meaning": "",
+    "checks": [
+     {
+      "level": "L2",
+      "subject": "person",
+      "method": "test",
+      "test": true,
+      "status": "completed",
+      "evidence_ref": "ev_sample",
+      "verified_name": "Maya Lind"
+     }
+    ]
+   }
+  },
+  "name": "lower",
+  "scroll": "Money, rules and payments"
+ }
+]

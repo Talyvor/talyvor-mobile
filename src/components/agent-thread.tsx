@@ -95,8 +95,8 @@ export function ThreadHeader({ agent, paused, held }: { agent: Agent; paused: bo
       <Press
         kind="row"
         accessibilityRole="link"
-        accessibilityLabel={`${agent.name}, AI agent, ${job}, open its page`}
-        onPress={() => router.push({ pathname: '/agents/[id]', params: { id: agent.id } })}
+        accessibilityLabel={`${agent.name}, AI agent, ${job}, open its card`}
+        onPress={() => router.push({ pathname: '/agent-card/[id]', params: { id: agent.id } })}
         style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Face agent={agent} state={paused ? 'asleep' : 'happy'} size={40} />
         <View style={{ flex: 1, minWidth: 0 }}>
