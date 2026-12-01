@@ -36,9 +36,9 @@ export function ownerOf(verification: WorkspaceVerification | null, workspace: s
   return person?.verified_name ? { name: person.verified_name, checked: true } : { name: workspace, checked: false }
 }
 
-type Fact = { label: string; value: ReactNode; words: string }
+export type Fact = { label: string; value: ReactNode; words: string }
 
-function Facts({ rows, testID }: { rows: Fact[]; testID: string }) {
+export function Facts({ rows, testID }: { rows: Fact[]; testID: string }) {
   const { c } = useTheme()
   return (
     <View testID={testID} style={{ backgroundColor: c.card, borderRadius: 18, paddingHorizontal: 16, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
@@ -52,7 +52,7 @@ function Facts({ rows, testID }: { rows: Fact[]; testID: string }) {
   )
 }
 
-function SectionHead({ title, change }: { title: string; change?: { label: string; onPress: () => void } }) {
+export function SectionHead({ title, change }: { title: string; change?: { label: string; onPress: () => void } }) {
   const { c } = useTheme()
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
