@@ -92,7 +92,7 @@ function lineIcon(r: ChatRow): IconName | null {
 }
 
 /** The label beside the name: "AI agent" on every agent (nobody can turn it off), "AI" on Talyvor Help, "Room" on a Room. */
-function KindLabel({ kind }: { kind: ChatRow['kind'] }) {
+export function KindLabel({ kind }: { kind: ChatRow['kind'] }) {
   const { c } = useTheme()
   const words = kind === 'agent' ? 'AI agent' : kind === 'help' ? 'AI' : 'Room'
   return (
@@ -104,7 +104,7 @@ function KindLabel({ kind }: { kind: ChatRow['kind'] }) {
 }
 
 /** Two letters for a Room's picture: its first two words' first letters, or its first two. */
-function initials(name: string) {
+export function initials(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean)
   return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '').slice(0, 2)).toUpperCase()
 }
@@ -120,12 +120,11 @@ function Picture({ row }: { row: ChatRow }) {
   )
 }
 
-/** Where a row opens. An agent's chat (B68.16), Talyvor Help's chat; a Room's screen comes with B68.19, so a Room's row
- * opens nothing yet. */
-function opens(row: ChatRow): (() => void) | undefined {
+/** Where a row opens: an agent's chat (B68.16), Talyvor Help's chat, or a Room's screen (B68.19). */
+function opens(row: ChatRow): () => void {
   if (row.kind === 'agent') return () => router.push({ pathname: '/chats/[id]', params: { id: row.id } })
   if (row.kind === 'help') return () => router.push('/help')
-  return undefined
+  return () => router.push({ pathname: '/rooms/[id]', params: { id: row.id } })
 }
 
 /** One row, 72 high: the picture, then the name, its label and the time, over the line and its count. */
@@ -164,12 +163,6 @@ export function ChatListRow({ row, first }: { row: ChatRow; first: boolean }) {
       </View>
     </View>
   )
-  if (!open)
-    return (
-      <View accessible accessibilityLabel={said.filter(Boolean).join(', ')}>
-        {body}
-      </View>
-    )
   return (
     <Press kind="row" accessibilityRole="link" accessibilityLabel={said.filter(Boolean).join(', ')} onPress={open}>
       {body}

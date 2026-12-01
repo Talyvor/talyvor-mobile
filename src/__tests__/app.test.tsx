@@ -1749,9 +1749,12 @@ describe('B68.15 the chat list', () => {
     expect(names()).toEqual(['Buyer', 'Researcher', 'Lisbon trip', 'Pixel', 'Talyvor Help'])
   })
 
-  test('an agent’s row opens its chat (B68.16), Help opens Help, the total opens Money and Pay opens Pay; a Room’s row opens nothing yet', async () => {
+  test('an agent’s row opens its chat (B68.16), a Room’s opens the Room (B68.19), Help opens Help, the total opens Money and Pay opens Pay', async () => {
     await open()
-    expect(screen.queryByRole('link', { name: /^Lisbon trip, / })).toBeNull()
+    await fireEvent.press(screen.getByRole('link', { name: 'Lisbon trip, Room, 2 of 5 tasks taken · €1,240.00 held, Yesterday' }))
+    await waitFor(() => expect(screen).toHavePathname('/rooms/rm_1'))
+
+    await open()
     await fireEvent.press(screen.getByRole('link', { name: /^Researcher, AI agent, I found three flats/ }))
     await waitFor(() => expect(screen).toHavePathname('/chats/ag_1'))
 

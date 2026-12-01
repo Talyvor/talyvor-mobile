@@ -1283,6 +1283,50 @@ export interface ChatRow {
   held?: ChatMoney
 }
 
+/** B68.19 — a member of a Room (Lens rooms.Member): workspace_name is its workspace's name. */
+export interface RoomMember {
+  workspace_id: string
+  workspace_name: string
+  role: 'owner' | 'editor' | 'member' | 'viewer' | string
+  joined_at: string
+}
+
+/** B68.19 — a Room as its members read it (Lens rooms.Detail, through the BFF's GET /api/rooms/{id}); `me` is null when
+ * this workspace is not a member. Only what the phone's read-only Room screen shows. */
+export interface RoomDetail {
+  id: string
+  title: string
+  description: string
+  visibility: 'public' | 'private'
+  member_count: number
+  members: RoomMember[] | null
+  me: RoomMember | null
+}
+
+/** B68.19 — a task on a Room's board (Lens rooms.Task, B41.52): sized from the rate card, taken by a member or not yet. */
+export interface RoomTask {
+  id: string
+  title: string
+  size: string
+  points: number
+  claimant_workspace_id?: string
+  claimant_workspace_name?: string
+  created_at: string
+}
+
+/** B68.19 — a payout the workspace made or was paid (Lens B46.11, GET /api/money/earnings-payouts); a Room's carries the
+ * source "room:{roomID}:{key}". */
+export interface EarningsPayout {
+  id: string
+  source: string
+  recipient_workspace_id: string
+  amount_minor: number
+  currency: string
+  status: 'held' | 'pending' | 'completed' | 'failed' | 'returned'
+  detail?: string
+  created_at: string
+}
+
 /** B68.16 — who decided a request in an agent's thread: the owner, a person by their role, or an approver agent. */
 export interface ThreadBy {
   kind: 'owner' | 'role' | 'agent' | ''
@@ -1984,6 +2028,12 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     /** B61.39 — the Help chat the BFF keeps for the workspace, 30 days. */
     /** B68.15 — the chat list: every agent, every Room the workspace is in, and Talyvor Help last, in Lens's order. */
     chats: async () => (await call<{ chats: ChatRow[] | null }>('GET', '/api/chats')).chats ?? [],
+    /** B68.19 — a Room, its members and who this workspace is in it. */
+    room: (id: string) => call<RoomDetail>('GET', `/api/rooms/${e(id)}`),
+    /** B68.19 — a Room's tasks board. */
+    roomTasks: async (id: string) => (await call<RoomTask[] | null>('GET', `/api/rooms/${e(id)}/tasks`)) ?? [],
+    /** B68.19 — the payouts the workspace made or was paid, newest first. */
+    earningsPayouts: async () => (await call<{ payouts: EarningsPayout[] | null }>('GET', '/api/money/earnings-payouts')).payouts ?? [],
     /** B68.16 — the newest page of an agent's thread, oldest first: its messages, requests, decisions and receipts (B68.4). */
     agentThread: (id: string) => call<ThreadTimeline>('GET', `/api/agents/${e(id)}/thread`),
     /** B68.16 — the owner writes to the agent; its reply lands in the thread later (B68.3). A message moves no money. */
