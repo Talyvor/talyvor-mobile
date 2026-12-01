@@ -101,10 +101,10 @@ test('its tasks say who claimed each, its payouts are this Room’s only, and it
   expect(tasks.getByText('Open · anyone in the room may claim it')).toBeTruthy()
 
   const payouts = within(screen.getByTestId('room-payouts'))
-  expect(payouts.getByText('You: €120.00, held until you save payout details')).toBeTruthy()
-  expect(payouts.getByText('Harbour Trips: €80.00, paid')).toBeTruthy()
+  expect(payouts.getByLabelText('You: €120.00, held until you save payout details')).toBeTruthy()
+  expect(payouts.getByLabelText('Harbour Trips: €80.00, paid')).toBeTruthy()
   // Another Room's payout is not this Room's.
-  expect(payouts.queryByText('Harbour Trips: €50.00, paid')).toBeNull()
+  expect(payouts.queryByLabelText('Harbour Trips: €50.00, paid')).toBeNull()
 
   const members = within(screen.getByTestId('room-members'))
   expect(members.getByText('You')).toBeTruthy()
@@ -134,4 +134,31 @@ test('a Room with no tasks says so, and a Room this workspace is not in says so'
   mockBff({ room: null })
   await renderRouter('./src/app', { initialUrl: '/rooms/rm_1' })
   expect(await screen.findByText('You are not in this room.')).toBeTruthy()
+})
+
+// B57.255 — the Room in Pocket, drawn as the agent card (Talyvor Chat screen 3) draws its facts and sections.
+test('the Room is drawn as the agent card: its 26-high Room label, task and member rows with their marks, payouts as facts', async () => {
+  mockBff()
+  await open()
+  // The Room label is the agent card's own "AI agent" label, 26 high with its icon, not the chat row's small one.
+  const label = within(screen.getByTestId('room-hero')).getByTestId('room-label')
+  expect(label).toHaveStyle({ height: 26 })
+  expect(within(label).getByText('Room')).toBeTruthy()
+
+  // Each task leads with its mark, as the card's rules lead with theirs: taken or open.
+  const tasks = within(screen.getByTestId('room-tasks'))
+  expect(tasks.getAllByTestId('room-task-taken')).toHaveLength(2)
+  expect(tasks.getAllByTestId('room-task-open')).toHaveLength(1)
+
+  // Each payout is a fact: the member on the left, the sum and its state on the right, read out in the web's words.
+  const payouts = within(screen.getByTestId('room-payouts'))
+  expect(payouts.getByLabelText('You: €120.00, held until you save payout details')).toBeTruthy()
+  expect(payouts.getByLabelText('Harbour Trips: €80.00, paid')).toBeTruthy()
+  expect(payouts.getByText('€120.00')).toBeTruthy()
+  expect(payouts.getByText('Held until you save payout details')).toBeTruthy()
+  expect(payouts.getByText('Paid')).toBeTruthy()
+
+  // Each member leads with their two-letter picture, as the Room's own.
+  const members = within(screen.getByTestId('room-members'))
+  for (const two of ['LH', 'HT', 'AC']) expect(members.getByText(two)).toBeTruthy()
 })

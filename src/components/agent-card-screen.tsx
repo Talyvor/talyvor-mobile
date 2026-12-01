@@ -36,14 +36,15 @@ export function ownerOf(verification: WorkspaceVerification | null, workspace: s
   return person?.verified_name ? { name: person.verified_name, checked: true } : { name: workspace, checked: false }
 }
 
-export type Fact = { label: string; value: ReactNode; words: string }
+/** `id` keys a fact whose label may repeat (a Room's payouts, one per member and payout). */
+export type Fact = { label: string; value: ReactNode; words: string; id?: string }
 
 export function Facts({ rows, testID }: { rows: Fact[]; testID: string }) {
   const { c } = useTheme()
   return (
     <View testID={testID} style={{ backgroundColor: c.card, borderRadius: 18, paddingHorizontal: 16, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
-      {rows.map(({ label, value, words }, i) => (
-        <View key={label} accessible accessibilityLabel={`${label}: ${words}`} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16, paddingVertical: 13, borderTopWidth: i ? 1 : 0, borderTopColor: c.line }}>
+      {rows.map(({ label, value, words, id }, i) => (
+        <View key={id ?? label} accessible accessibilityLabel={`${label}: ${words}`} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16, paddingVertical: 13, borderTopWidth: i ? 1 : 0, borderTopColor: c.line }}>
           <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink3 }}>{label}</Text>
           {typeof value === 'string' ? <Text style={{ flexShrink: 1, textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: 14, color: c.ink, fontVariant: ['tabular-nums'] }}>{value}</Text> : value}
         </View>
