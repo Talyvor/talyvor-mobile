@@ -146,4 +146,7 @@ jobs:
           target: google_apis
           disable-animations: true
           working-directory: android
-          script: ./gradlew :talyvor-mls:connectedDebugAndroidTest -PreactNativeArchitectures=x86_64 --no-daemon
+          # A PIN, as a person's phone has: the vault's key then opens only while the phone is unlocked.
+          script: |
+            adb shell locksettings set-pin 1111
+            ./gradlew :talyvor-mls:connectedDebugAndroidTest -PreactNativeArchitectures=x86_64 --no-daemon

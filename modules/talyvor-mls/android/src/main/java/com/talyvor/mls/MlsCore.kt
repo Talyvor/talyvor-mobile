@@ -31,6 +31,8 @@ class MlsCore(private val vault: MlsVault) {
   @Synchronized
   fun open(): List<ByteArray>? {
     if (!opened) vault.read()?.let { run(MlsOp.LOAD, listOf(it)); opened = true }
+    // Sealed before the phone had a lock screen: sealed again under the key that needs it unlocked.
+    if (opened && vault.stale()) seal()
     return if (opened) run(MlsOp.WHO, emptyList()) else null
   }
 

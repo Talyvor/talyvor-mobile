@@ -140,6 +140,22 @@ class MlsCoreTest {
   }
 
   @Test
+  fun aStateSealedBeforeThePhoneHadALockScreenMovesToTheUnlockedOnlyKey() {
+    assertTrue("the emulator needs a PIN: ci.yml sets one with adb shell locksettings set-pin", lockScreen)
+    val name = "moved-${UUID.randomUUID()}"
+    val before = MlsVault(name, dir, lockScreen = false).also { vaults += it }
+    val who = MlsCore(before).create(utf8("moved-phone"))
+    assertNotNull(before.openKey())
+
+    val after = MlsVault(name, dir, lockScreen = true).also { vaults += it }
+    assertTrue(after.stale())
+    assertArrayEquals(who[0], MlsCore(after).open()!![0])
+    assertFalse(after.stale())
+    assertNull(after.openKey())
+    assertNotNull(after.key())
+  }
+
+  @Test
   fun erasedOrTamperedKeysCannotBeOpened() {
     val v = vault("erased")
     MlsCore(v).create(utf8("erased-phone"))
