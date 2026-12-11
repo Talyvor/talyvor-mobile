@@ -106,8 +106,7 @@ final class MlsVault {
       guard let key = SecKeyCreateRandomKey(attrs as CFDictionary, &err) else { throw failed }
       return key
     }
-    // Without an Enclave the key is made in memory and added to the Keychain by SecItemAdd, which keeps its protection
-    // class: SecKeyCreateRandomKey stored a permanent key as accessible always, whatever its attributes asked.
+    // Without an Enclave the key is made in memory and added to the Keychain by SecItemAdd with its protection class.
     guard let key = SecKeyCreateRandomKey([kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
                                            kSecAttrKeySizeInBits as String: 256] as CFDictionary, &err) else { throw failed }
     let add: [String: Any] = [

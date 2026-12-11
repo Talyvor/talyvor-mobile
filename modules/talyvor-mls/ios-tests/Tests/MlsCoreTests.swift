@@ -1,3 +1,4 @@
+import CryptoKit
 import Security
 import XCTest
 
@@ -112,21 +113,21 @@ final class MlsCoreTests: XCTestCase {
     for plain in [Data("TLVMLS".utf8), Data("sealed-phone".utf8), who[1]] { XCTAssertNil(sealed.range(of: plain)) }
     let state = try XCTUnwrap(v.read())
     XCTAssertTrue(state.starts(with: Data("TLVMLS".utf8)))
-    #if !targetEnvironment(simulator)
-      // The simulator keeps no data protection classes; a phone does.
-      XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: v.file.path)[.protectionKey] as? FileProtectionType,
-                     FileProtectionType.complete)
-    #endif
+    XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: v.file.path)[.protectionKey] as? FileProtectionType,
+                   FileProtectionType.complete)
     XCTAssertEqual(try v.file.deletingLastPathComponent().resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
 
-    // The sealing key: in the Keychain (the simulator has no Secure Enclave), only while unlocked, only on this phone.
+    // The sealing key: in the Secure Enclave where there is one (Apple silicon's simulator has one, its key reads back
+    // as com.apple.setoken), its WhenUnlockedThisDeviceOnly class held by its access control; otherwise a Keychain key
+    // of that class.
     let attrs = try XCTUnwrap(v.keyAttributes())
-    XCTAssertNil(attrs[kSecAttrTokenID as String])
-    #if !targetEnvironment(simulator)
-      // The simulator's Keychain keeps no protection class either: it reads every item back as "dk", even one SecItemAdd
-      // was told is WhenUnlockedThisDeviceOnly (measured in ci.yml's mls-ios job); a phone keeps it.
+    if SecureEnclave.isAvailable {
+      XCTAssertEqual(attrs[kSecAttrTokenID as String] as? String, kSecAttrTokenIDSecureEnclave as String)
+      XCTAssertNotNil(attrs[kSecAttrAccessControl as String])
+    } else {
+      XCTAssertNil(attrs[kSecAttrTokenID as String])
       XCTAssertEqual(attrs[kSecAttrAccessible as String] as? String, kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String)
-    #endif
+    }
 
     // The app can't ask for the state, nor slip one in.
     XCTAssertThrowsError(try core.call(.save, []))
