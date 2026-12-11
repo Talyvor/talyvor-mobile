@@ -8,6 +8,19 @@ fn device(name: &str) -> Device {
     Device::create(name.as_bytes()).unwrap()
 }
 
+/// Each device learns the others' registered keys, as the app does from Lens.
+fn introduce(devices: &mut [&mut Device]) {
+    let keys: Vec<_> = devices
+        .iter()
+        .map(|d| (d.identity(), d.signature_public_key()))
+        .collect();
+    for device in devices.iter_mut() {
+        for (identity, key) in &keys {
+            device.trust_device(identity, key);
+        }
+    }
+}
+
 /// `owner` makes a group and adds `others`; each joins from the Welcome. Returns the group id.
 fn group(owner: &mut Device, others: &mut [&mut Device]) -> Vec<u8> {
     let group_id = owner.create_group().unwrap();
@@ -45,6 +58,7 @@ fn wire_format(message: &[u8]) -> WireFormat {
 fn two_members_exchange_messages() {
     let mut alice = device("alice-phone");
     let mut bob = device("bob-phone");
+    introduce(&mut [&mut alice, &mut bob]);
     let group_id = alice.create_group().unwrap();
     let out = alice
         .add_members(&group_id, &bob.key_packages(1).unwrap())
@@ -95,6 +109,7 @@ fn a_removed_member_cannot_decrypt_the_next_epoch() {
     let mut alice = device("alice-phone");
     let mut bob = device("bob-phone");
     let mut carol = device("carol-phone");
+    introduce(&mut [&mut alice, &mut bob, &mut carol]);
     let group_id = group(&mut alice, &mut [&mut bob, &mut carol]);
     // A copy of Bob that never hears of his removal, as if Lens's Commit never reached him.
     let mut stale_bob = Device::load(&bob.save()).unwrap();
@@ -153,6 +168,7 @@ fn a_replayed_or_tampered_message_is_refused() {
     let mut alice = device("alice-phone");
     let mut bob = device("bob-phone");
     let mut carol = device("carol-phone");
+    introduce(&mut [&mut alice, &mut bob, &mut carol]);
     let group_id = group(&mut alice, &mut [&mut bob]);
 
     // A chat message with one bit flipped in its ciphertext.
@@ -197,7 +213,8 @@ fn a_replayed_or_tampered_message_is_refused() {
 #[test]
 fn state_survives_save_and_load() {
     let mut alice = device("alice-phone");
-    let bob = device("bob-phone");
+    let mut bob = device("bob-phone");
+    introduce(&mut [&mut alice, &mut bob]);
     let bob_public_key = bob.signature_public_key();
     // Bob's key package goes to Lens before the app is closed; its private half is in the state.
     let key_packages = bob.key_packages(1).unwrap();
@@ -239,8 +256,9 @@ fn state_survives_save_and_load() {
 fn a_commit_lens_refused_is_discarded_and_the_winner_merged() {
     let mut alice = device("alice-phone");
     let mut bob = device("bob-phone");
-    let carol = device("carol-phone");
-    let dave = device("dave-phone");
+    let mut carol = device("carol-phone");
+    let mut dave = device("dave-phone");
+    introduce(&mut [&mut alice, &mut bob, &mut carol, &mut dave]);
     let group_id = group(&mut alice, &mut [&mut bob]);
 
     // Both commit for epoch 1; Lens takes Alice's and answers Bob's with 409.
@@ -269,4 +287,70 @@ fn a_commit_lens_refused_is_discarded_and_the_winner_merged() {
         alice.receive(&message).unwrap(),
         application(b"bob-phone", b"still here")
     );
+}
+
+#[test]
+fn only_devices_lens_registered_get_in() {
+    let mut alice = device("alice-phone");
+    let mut bob = device("bob-phone");
+    let mut carol = device("carol-phone");
+    let mut eve = device("eve-phone");
+    introduce(&mut [&mut alice, &mut bob, &mut carol]);
+    let group_id = group(&mut alice, &mut [&mut bob]);
+
+    // A device Lens never vouched for, and one that claims Carol's id with its own key.
+    let refused = Some(Error::Refused("unknown device"));
+    assert_eq!(
+        alice
+            .add_members(&group_id, &eve.key_packages(1).unwrap())
+            .err(),
+        refused
+    );
+    let fake_carol = device("carol-phone");
+    assert_eq!(
+        alice
+            .add_members(&group_id, &fake_carol.key_packages(1).unwrap())
+            .err(),
+        refused
+    );
+    // Someone already in the group, a second time.
+    assert_eq!(
+        alice
+            .add_members(&group_id, &bob.key_packages(1).unwrap())
+            .err(),
+        Some(Error::Refused("already a member"))
+    );
+
+    // Bob trusts Eve, Alice doesn't: Alice refuses Bob's Commit adding her and stays where she was.
+    bob.trust_device(&eve.identity(), &eve.signature_public_key());
+    let out = bob
+        .add_members(&group_id, &eve.key_packages(1).unwrap())
+        .unwrap();
+    assert_eq!(alice.receive(&out.commit).err(), refused);
+    assert_eq!(alice.epoch(&group_id).unwrap(), 1);
+
+    // Carol trusts Alice and Bob; a group with Eve in it is refused at the Welcome.
+    bob.merge_pending_commit(&group_id).unwrap();
+    eve.trust_device(&bob.identity(), &bob.signature_public_key());
+    eve.trust_device(&alice.identity(), &alice.signature_public_key());
+    eve.join(out.welcome.as_ref().unwrap()).unwrap();
+    let out = bob
+        .add_members(&group_id, &carol.key_packages(1).unwrap())
+        .unwrap();
+    assert_eq!(carol.join(out.welcome.as_ref().unwrap()).err(), refused);
+
+    // Who Lens removed can't be added again.
+    alice.forget_device(b"carol-phone");
+    let group2 = alice.create_group().unwrap();
+    assert_eq!(
+        alice
+            .add_members(&group2, &carol.key_packages(1).unwrap())
+            .err(),
+        refused
+    );
+    // And the devices a phone knows survive a reload.
+    let mut bob = Device::load(&bob.save()).unwrap();
+    let group3 = bob.create_group().unwrap();
+    bob.add_members(&group3, &eve.key_packages(1).unwrap())
+        .unwrap();
 }

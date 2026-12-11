@@ -11,7 +11,7 @@
 //! The whole state, private keys included, is [`Device::save`]d to bytes that the app keeps encrypted
 //! under the phone's own key store (B68.28), and [`Device::load`]ed from them. Nothing here logs.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::RwLock;
 
 use openmls::prelude::tls_codec::{Deserialize as _, Serialize as _};
@@ -69,8 +69,6 @@ pub enum Received {
     OwnCommit { epoch: u64 },
     /// This device's own chat message came back from Lens; the app already has it.
     Own,
-    /// A standalone proposal, kept until a Commit names it.
-    Proposal,
 }
 
 /// What a membership change sends: the Commit for the group and, when someone joined, their Welcome.
@@ -108,6 +106,9 @@ pub struct Device {
     provider: Provider,
     signer: SignatureKeyPair,
     credential: CredentialWithKey,
+    /// Device id to signature key, as Lens registered them (B68.21). MLS's basic credentials are
+    /// only claims: no device joins a group this device is in unless its pair is here.
+    known: BTreeMap<Vec<u8>, Vec<u8>>,
 }
 
 impl Device {
@@ -119,10 +120,16 @@ impl Device {
         signer
             .store(provider.storage())
             .map_err(|_| Error::Mls("storage"))?;
-        Ok(Self::with(provider, signer, identity))
+        let known = BTreeMap::from([(identity.to_vec(), signer.to_public_vec())]);
+        Ok(Self::with(provider, signer, identity, known))
     }
 
-    fn with(provider: Provider, signer: SignatureKeyPair, identity: &[u8]) -> Self {
+    fn with(
+        provider: Provider,
+        signer: SignatureKeyPair,
+        identity: &[u8],
+        known: BTreeMap<Vec<u8>, Vec<u8>>,
+    ) -> Self {
         let credential = CredentialWithKey {
             credential: BasicCredential::new(identity.to_vec()).into(),
             signature_key: signer.public().into(),
@@ -131,6 +138,20 @@ impl Device {
             provider,
             signer,
             credential,
+            known,
+        }
+    }
+
+    /// Records a device Lens vouches for: its id and the signature key it registered.
+    pub fn trust_device(&mut self, identity: &[u8], signature_public_key: &[u8]) {
+        self.known
+            .insert(identity.to_vec(), signature_public_key.to_vec());
+    }
+
+    /// Forgets a device Lens says was removed; it can't be added to a group again.
+    pub fn forget_device(&mut self, identity: &[u8]) {
+        if identity != self.identity() {
+            self.known.remove(identity);
         }
     }
 
@@ -206,6 +227,13 @@ impl Device {
                     .map_err(|_| Error::Refused("key package"))
             })
             .collect::<Result<Vec<_>>>()?;
+        let mut in_group: HashSet<_> = group
+            .members()
+            .map(|m| identity_of(&m.credential))
+            .collect();
+        for kp in &key_packages {
+            self.check_new_leaf(kp.leaf_node(), &mut in_group)?;
+        }
         let (commit, welcome, _) = group
             .add_members(&self.provider, &self.signer, &key_packages)
             .map_err(|_| Error::Mls("add members"))?;
@@ -264,8 +292,16 @@ impl Device {
             .wire_format_policy(MIXED_PLAINTEXT_WIRE_FORMAT_POLICY)
             .use_ratchet_tree_extension(true)
             .build();
-        let group = StagedWelcome::new_from_welcome(&self.provider, &config, welcome, None)
-            .map_err(|_| Error::Refused("welcome"))?
+        let staged = StagedWelcome::new_from_welcome(&self.provider, &config, welcome, None)
+            .map_err(|_| Error::Refused("welcome"))?;
+        let mut in_group = HashSet::new();
+        for member in staged.members() {
+            self.check_known(&member.credential, &member.signature_key)?;
+            if !in_group.insert(identity_of(&member.credential)) {
+                return Err(Error::Refused("already a member"));
+            }
+        }
+        let group = staged
             .into_group(&self.provider)
             .map_err(|_| Error::Refused("welcome"))?;
         Ok(group.group_id().as_slice().to_vec())
@@ -307,6 +343,7 @@ impl Device {
                 plaintext: app.into_bytes(),
             }),
             ProcessedMessageContent::StagedCommitMessage(staged) => {
+                self.check_commit(&group, &staged, &sender)?;
                 let added = staged
                     .add_proposals()
                     .map(|p| identity_of(p.add_proposal().key_package().leaf_node().credential()))
@@ -328,14 +365,11 @@ impl Device {
                     epoch: group.epoch().as_u64(),
                 })
             }
-            ProcessedMessageContent::ProposalMessage(proposal) => {
-                group
-                    .store_pending_proposal(self.provider.storage(), *proposal)
-                    .map_err(|_| Error::Mls("store proposal"))?;
-                Ok(Received::Proposal)
-            }
-            ProcessedMessageContent::ExternalJoinProposalMessage(_) => {
-                Err(Error::Refused("external joins are not used"))
+            // Every change comes as a Commit carrying its own proposals. One sent on its own would wait
+            // in the queue and ride along in this device's next Commit unseen, so it is never kept.
+            ProcessedMessageContent::ProposalMessage(_)
+            | ProcessedMessageContent::ExternalJoinProposalMessage(_) => {
+                Err(Error::Refused("standalone proposals are not used"))
             }
         }
     }
@@ -381,6 +415,11 @@ impl Device {
         out.push(STATE_VERSION);
         put(&mut out, &self.identity());
         put(&mut out, self.signer.public());
+        out.extend_from_slice(&(self.known.len() as u64).to_be_bytes());
+        for (identity, key) in &self.known {
+            put(&mut out, identity);
+            put(&mut out, key);
+        }
         let values = self.provider.storage.values.read().expect("storage lock");
         let mut entries: Vec<_> = values.iter().collect();
         entries.sort();
@@ -400,9 +439,13 @@ impl Device {
         }
         let identity = reader.bytes()?.to_vec();
         let public_key = reader.bytes()?.to_vec();
-        let count = u64::from_be_bytes(reader.take(8)?.try_into().expect("8 bytes"));
+        let mut known = BTreeMap::new();
+        for _ in 0..reader.count()? {
+            let identity = reader.bytes()?.to_vec();
+            known.insert(identity, reader.bytes()?.to_vec());
+        }
         let mut values = HashMap::new();
-        for _ in 0..count {
+        for _ in 0..reader.count()? {
             let key = reader.bytes()?.to_vec();
             let value = reader.bytes()?.to_vec();
             values.insert(key, value);
@@ -422,7 +465,76 @@ impl Device {
             CIPHERSUITE.signature_algorithm(),
         )
         .ok_or(Error::BadState)?;
-        Ok(Self::with(provider, signer, &identity))
+        Ok(Self::with(provider, signer, &identity, known))
+    }
+
+    /// The credential is a basic one naming a device Lens vouched for, with the key it registered.
+    fn check_known(&self, credential: &Credential, signature_key: &[u8]) -> Result<()> {
+        let known = credential.credential_type() == CredentialType::Basic
+            && self
+                .known
+                .get(credential.serialized_content())
+                .map(Vec::as_slice)
+                == Some(signature_key);
+        if known {
+            Ok(())
+        } else {
+            Err(Error::Refused("unknown device"))
+        }
+    }
+
+    /// A joining device is known and not in the group already.
+    fn check_new_leaf(&self, leaf: &LeafNode, in_group: &mut HashSet<Vec<u8>>) -> Result<()> {
+        self.check_known(leaf.credential(), leaf.signature_key().as_slice())?;
+        if !in_group.insert(identity_of(leaf.credential())) {
+            return Err(Error::Refused("already a member"));
+        }
+        Ok(())
+    }
+
+    /// Before a Commit is merged: whoever it adds is known and new, a member who updates their leaf
+    /// stays the device they were, and it carries nothing but adds, removes and updates.
+    fn check_commit(&self, group: &MlsGroup, staged: &StagedCommit, sender: &[u8]) -> Result<()> {
+        let removed: HashSet<_> = staged
+            .remove_proposals()
+            .map(|p| p.remove_proposal().removed())
+            .collect();
+        let mut in_group: HashSet<_> = group
+            .members()
+            .filter(|m| !removed.contains(&m.index))
+            .map(|m| identity_of(&m.credential))
+            .collect();
+        let same_device = |leaf: &LeafNode, was: Option<&Credential>| {
+            self.check_known(leaf.credential(), leaf.signature_key().as_slice())?;
+            match was {
+                Some(was) if was == leaf.credential() => Ok(()),
+                _ => Err(Error::Refused("a member changed device")),
+            }
+        };
+        for queued in staged.queued_proposals() {
+            match queued.proposal() {
+                Proposal::Add(add) => {
+                    self.check_new_leaf(add.key_package().leaf_node(), &mut in_group)?
+                }
+                Proposal::Update(update) => {
+                    let was = match queued.sender() {
+                        Sender::Member(index) => group.member(*index),
+                        _ => None,
+                    };
+                    same_device(update.leaf_node(), was)?
+                }
+                Proposal::Remove(_) => {}
+                _ => return Err(Error::Refused("proposal type not used")),
+            }
+        }
+        if let Some(leaf) = staged.update_path_leaf_node() {
+            let was = group
+                .members()
+                .map(|m| m.credential)
+                .find(|c| c.serialized_content() == sender);
+            same_device(leaf, was.as_ref())?;
+        }
+        Ok(())
     }
 
     fn group(&self, group_id: &[u8]) -> Result<MlsGroup> {
@@ -467,9 +579,14 @@ impl<'a> Reader<'a> {
         Ok(head)
     }
 
+    fn count(&mut self) -> Result<u64> {
+        Ok(u64::from_be_bytes(
+            self.take(8)?.try_into().expect("8 bytes"),
+        ))
+    }
+
     fn bytes(&mut self) -> Result<&'a [u8]> {
-        let len = u64::from_be_bytes(self.take(8)?.try_into().expect("8 bytes"));
-        let len = usize::try_from(len).map_err(|_| Error::BadState)?;
+        let len = usize::try_from(self.count()?).map_err(|_| Error::BadState)?;
         self.take(len)
     }
 }
