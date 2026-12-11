@@ -155,8 +155,9 @@ impl Device {
     }
 
     /// Records a device from Lens's directory by its credential, as serialised, and the signature key
-    /// it registered (B68.28). Answers the identity the credential names. Nobody else's key is taken
-    /// for this device's own identity.
+    /// it registered (B68.28). Answers the identity the credential names. An identity this device
+    /// already trusts (its own included) keeps its key: another key claiming it is refused, so a
+    /// later directory entry can't take over a device; a key that really changed is forgotten first.
     pub fn trust_credential(
         &mut self,
         credential: &[u8],
@@ -168,8 +169,11 @@ impl Device {
             return Err(Error::Refused("not a basic credential"));
         }
         let identity = identity_of(&credential);
-        if identity == self.identity() && signature_public_key != self.signature_public_key() {
-            return Err(Error::Refused("that identity is this device's"));
+        match self.known.get(&identity) {
+            Some(key) if key.as_slice() != signature_public_key => {
+                return Err(Error::Refused("that identity is another device's"))
+            }
+            _ => {}
         }
         self.trust_device(&identity, signature_public_key);
         Ok(identity)

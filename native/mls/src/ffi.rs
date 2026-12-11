@@ -363,9 +363,22 @@ mod tests {
             vec![b"bob-phone".to_vec()]
         );
         call(&bob, op::TRUST, &[&who_a[2], &who_a[1]]).unwrap();
+        // A device listed later under an identity already trusted (this phone's own, or Bob's) is
+        // refused: it can't take the identity over.
         assert_eq!(
             call(&bob, op::TRUST, &[&who_b[2], &who_a[1]]),
-            Err(Error::Refused("that identity is this device's"))
+            Err(Error::Refused("that identity is another device's"))
+        );
+        let mallory = Session::default();
+        call(&mallory, op::CREATE, &[b"bob-phone"]).unwrap();
+        let who_m = call(&mallory, op::WHO, &[]).unwrap();
+        assert_eq!(
+            call(&alice, op::TRUST, &[&who_m[2], &who_m[1]]),
+            Err(Error::Refused("that identity is another device's"))
+        );
+        assert_eq!(
+            call(&alice, op::TRUST, &[&who_b[2], &who_b[1]]).unwrap(),
+            vec![b"bob-phone".to_vec()]
         );
 
         let packages = call(&bob, op::KEY_PACKAGES, &[&2u32.to_be_bytes()]).unwrap();
