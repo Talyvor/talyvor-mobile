@@ -1,0 +1,592 @@
+//! Talyvor Chat's end-to-end encryption on the phone: OpenMLS (RFC 9420), ciphersuite 1.
+//!
+//! One [`Device`] is one phone's member of every chat it is in. It makes its credential and key
+//! packages, creates and joins groups, adds and removes members, encrypts and decrypts, and exports
+//! secrets for media and call keys. It never touches the network: every message it makes is handed
+//! to the app, which sends it to Lens's delivery service, and every message from Lens is handed back.
+//!
+//! Handshakes (Commits, Welcomes' Commits) go out as MLS public messages so Lens can read the group's
+//! epoch and its Add and Remove proposals; application messages are always MLS private messages.
+//!
+//! The whole state, private keys included, is [`Device::save`]d to bytes that the app keeps encrypted
+//! under the phone's own key store (B68.28), and [`Device::load`]ed from them. Nothing here logs.
+
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::sync::RwLock;
+
+use openmls::prelude::tls_codec::{Deserialize as _, Serialize as _};
+use openmls::prelude::*;
+use openmls_basic_credential::SignatureKeyPair;
+use openmls_memory_storage::MemoryStorage;
+use openmls_rust_crypto::RustCrypto;
+use openmls_traits::OpenMlsProvider;
+
+/// MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519, RFC 9420 suite 1. Every Talyvor device uses it.
+pub const CIPHERSUITE: Ciphersuite = Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519;
+
+/// The exporter label a call's media key is derived under (B68 Phase 4).
+pub const CALL_KEY_LABEL: &str = "talyvor call";
+
+const STATE_MAGIC: &[u8; 6] = b"TLVMLS";
+const STATE_VERSION: u8 = 1;
+
+/// Why an operation was refused. It never carries key material, plaintext or a member's identity,
+/// so the app may report it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum Error {
+    #[error("the bytes are not the MLS message this call expects")]
+    Malformed,
+    #[error("this device is not in that group")]
+    UnknownGroup,
+    #[error("that member is not in the group")]
+    UnknownMember,
+    #[error("this device is no longer a member of the group")]
+    NotAMember,
+    #[error("the message was refused: {0}")]
+    Refused(&'static str),
+    #[error("the saved state is not a Talyvor MLS state")]
+    BadState,
+    #[error("MLS failed: {0}")]
+    Mls(&'static str),
+}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+/// What a received message did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Received {
+    /// A chat message: who sent it and what it says.
+    Application { sender: Vec<u8>, plaintext: Vec<u8> },
+    /// A Commit was merged: the group is now at `epoch`. `removed_me` means this device is out.
+    Commit {
+        sender: Option<Vec<u8>>,
+        added: Vec<Vec<u8>>,
+        removed: Vec<Vec<u8>>,
+        removed_me: bool,
+        epoch: u64,
+    },
+    /// This device's own Commit came back from Lens and was merged: the group is now at `epoch`.
+    OwnCommit { epoch: u64 },
+    /// This device's own chat message came back from Lens; the app already has it.
+    Own,
+}
+
+/// What a membership change sends: the Commit for the group and, when someone joined, their Welcome.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Outgoing {
+    pub commit: Vec<u8>,
+    pub welcome: Option<Vec<u8>>,
+}
+
+/// OpenMLS's RustCrypto provider over a storage this crate can save and load.
+#[derive(Default)]
+struct Provider {
+    crypto: RustCrypto,
+    storage: MemoryStorage,
+}
+
+impl OpenMlsProvider for Provider {
+    type CryptoProvider = RustCrypto;
+    type RandProvider = RustCrypto;
+    type StorageProvider = MemoryStorage;
+
+    fn storage(&self) -> &MemoryStorage {
+        &self.storage
+    }
+    fn crypto(&self) -> &RustCrypto {
+        &self.crypto
+    }
+    fn rand(&self) -> &RustCrypto {
+        &self.crypto
+    }
+}
+
+/// One phone's MLS identity and every group it is in.
+pub struct Device {
+    provider: Provider,
+    signer: SignatureKeyPair,
+    credential: CredentialWithKey,
+    /// Device id to signature key, as Lens registered them (B68.21). MLS's basic credentials are
+    /// only claims: no device joins a group this device is in unless its pair is here.
+    known: BTreeMap<Vec<u8>, Vec<u8>>,
+}
+
+impl Device {
+    /// A new device with a fresh Ed25519 signature key. `identity` is the device id Lens gave it.
+    pub fn create(identity: &[u8]) -> Result<Self> {
+        let provider = Provider::default();
+        let signer = SignatureKeyPair::new(CIPHERSUITE.signature_algorithm())
+            .map_err(|_| Error::Mls("signature key"))?;
+        signer
+            .store(provider.storage())
+            .map_err(|_| Error::Mls("storage"))?;
+        let known = BTreeMap::from([(identity.to_vec(), signer.to_public_vec())]);
+        Ok(Self::with(provider, signer, identity, known))
+    }
+
+    fn with(
+        provider: Provider,
+        signer: SignatureKeyPair,
+        identity: &[u8],
+        known: BTreeMap<Vec<u8>, Vec<u8>>,
+    ) -> Self {
+        let credential = CredentialWithKey {
+            credential: BasicCredential::new(identity.to_vec()).into(),
+            signature_key: signer.public().into(),
+        };
+        Self {
+            provider,
+            signer,
+            credential,
+            known,
+        }
+    }
+
+    /// Records a device Lens vouches for: its id and the signature key it registered.
+    pub fn trust_device(&mut self, identity: &[u8], signature_public_key: &[u8]) {
+        self.known
+            .insert(identity.to_vec(), signature_public_key.to_vec());
+    }
+
+    /// Forgets a device Lens says was removed; it can't be added to a group again.
+    pub fn forget_device(&mut self, identity: &[u8]) {
+        if identity != self.identity() {
+            self.known.remove(identity);
+        }
+    }
+
+    /// The device id this device signs as.
+    pub fn identity(&self) -> Vec<u8> {
+        self.credential.credential.serialized_content().to_vec()
+    }
+
+    /// The Ed25519 public key Lens registers for this device (B68.21).
+    pub fn signature_public_key(&self) -> Vec<u8> {
+        self.signer.to_public_vec()
+    }
+
+    /// `count` one-time key packages, each an MLS message ready to upload to Lens.
+    pub fn key_packages(&self, count: usize) -> Result<Vec<Vec<u8>>> {
+        (0..count)
+            .map(|_| self.key_package(false))
+            .collect::<Result<Vec<_>>>()
+    }
+
+    /// A last-resort key package, used again when the one-time ones run out.
+    pub fn last_resort_key_package(&self) -> Result<Vec<u8>> {
+        self.key_package(true)
+    }
+
+    fn key_package(&self, last_resort: bool) -> Result<Vec<u8>> {
+        let mut builder = KeyPackage::builder();
+        if last_resort {
+            builder = builder.mark_as_last_resort();
+        }
+        let bundle = builder
+            .build(
+                CIPHERSUITE,
+                &self.provider,
+                &self.signer,
+                self.credential.clone(),
+            )
+            .map_err(|_| Error::Mls("key package"))?;
+        serialize(MlsMessageOut::from(bundle.key_package().clone()))
+    }
+
+    /// A new group with this device as its only member. Returns the group id.
+    pub fn create_group(&mut self) -> Result<Vec<u8>> {
+        let config = MlsGroupCreateConfig::builder()
+            .ciphersuite(CIPHERSUITE)
+            .wire_format_policy(MIXED_PLAINTEXT_WIRE_FORMAT_POLICY)
+            .use_ratchet_tree_extension(true)
+            .build();
+        let group = MlsGroup::new(
+            &self.provider,
+            &self.signer,
+            &config,
+            self.credential.clone(),
+        )
+        .map_err(|_| Error::Mls("create group"))?;
+        Ok(group.group_id().as_slice().to_vec())
+    }
+
+    /// Adds the devices whose key packages are given. The Commit stays pending until the app calls
+    /// [`Device::merge_pending_commit`] (Lens took it) or [`Device::discard_pending_commit`] (Lens
+    /// answered 409: someone else's Commit won the epoch).
+    pub fn add_members(&mut self, group_id: &[u8], key_packages: &[Vec<u8>]) -> Result<Outgoing> {
+        let mut group = self.group(group_id)?;
+        let key_packages = key_packages
+            .iter()
+            .map(|bytes| {
+                let message = MlsMessageIn::tls_deserialize_exact(bytes.as_slice())
+                    .map_err(|_| Error::Malformed)?;
+                let MlsMessageBodyIn::KeyPackage(kp) = message.extract() else {
+                    return Err(Error::Malformed);
+                };
+                kp.validate(self.provider.crypto(), ProtocolVersion::Mls10)
+                    .map_err(|_| Error::Refused("key package"))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let mut in_group: HashSet<_> = group
+            .members()
+            .map(|m| identity_of(&m.credential))
+            .collect();
+        for kp in &key_packages {
+            self.check_new_leaf(kp.leaf_node(), &mut in_group)?;
+        }
+        let (commit, welcome, _) = group
+            .add_members(&self.provider, &self.signer, &key_packages)
+            .map_err(|_| Error::Mls("add members"))?;
+        Ok(Outgoing {
+            commit: serialize(commit)?,
+            welcome: Some(serialize(welcome)?),
+        })
+    }
+
+    /// Removes the members with these identities. Pending like [`Device::add_members`].
+    pub fn remove_members(&mut self, group_id: &[u8], identities: &[Vec<u8>]) -> Result<Outgoing> {
+        let mut group = self.group(group_id)?;
+        let leaves = identities
+            .iter()
+            .map(|identity| {
+                group
+                    .members()
+                    .find(|m| m.credential.serialized_content() == identity.as_slice())
+                    .map(|m| m.index)
+                    .ok_or(Error::UnknownMember)
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let (commit, welcome, _) = group
+            .remove_members(&self.provider, &self.signer, &leaves)
+            .map_err(|_| Error::Mls("remove members"))?;
+        Ok(Outgoing {
+            commit: serialize(commit)?,
+            welcome: welcome.map(serialize).transpose()?,
+        })
+    }
+
+    /// Lens accepted this device's pending Commit: move the group to the next epoch.
+    pub fn merge_pending_commit(&mut self, group_id: &[u8]) -> Result<u64> {
+        let mut group = self.group(group_id)?;
+        group
+            .merge_pending_commit(&self.provider)
+            .map_err(|_| Error::Mls("merge commit"))?;
+        Ok(group.epoch().as_u64())
+    }
+
+    /// Lens refused this device's pending Commit (409): drop it, then process the winning Commit and retry.
+    pub fn discard_pending_commit(&mut self, group_id: &[u8]) -> Result<()> {
+        let mut group = self.group(group_id)?;
+        group
+            .clear_pending_commit(self.provider.storage())
+            .map_err(|_| Error::Mls("discard commit"))
+    }
+
+    /// Joins the group a Welcome invites this device to. Returns the group id.
+    pub fn join(&mut self, welcome: &[u8]) -> Result<Vec<u8>> {
+        let message = MlsMessageIn::tls_deserialize_exact(welcome).map_err(|_| Error::Malformed)?;
+        let MlsMessageBodyIn::Welcome(welcome) = message.extract() else {
+            return Err(Error::Malformed);
+        };
+        let config = MlsGroupJoinConfig::builder()
+            .wire_format_policy(MIXED_PLAINTEXT_WIRE_FORMAT_POLICY)
+            .use_ratchet_tree_extension(true)
+            .build();
+        let staged = StagedWelcome::new_from_welcome(&self.provider, &config, welcome, None)
+            .map_err(|_| Error::Refused("welcome"))?;
+        let mut in_group = HashSet::new();
+        for member in staged.members() {
+            self.check_known(&member.credential, &member.signature_key)?;
+            if !in_group.insert(identity_of(&member.credential)) {
+                return Err(Error::Refused("already a member"));
+            }
+        }
+        let group = staged
+            .into_group(&self.provider)
+            .map_err(|_| Error::Refused("welcome"))?;
+        Ok(group.group_id().as_slice().to_vec())
+    }
+
+    /// Encrypts a chat message for everyone in the group's current epoch.
+    pub fn encrypt(&mut self, group_id: &[u8], plaintext: &[u8]) -> Result<Vec<u8>> {
+        let mut group = self.active_group(group_id)?;
+        let message = group
+            .create_message(&self.provider, &self.signer, plaintext)
+            .map_err(|_| Error::Mls("encrypt"))?;
+        serialize(message)
+    }
+
+    /// Processes one message from Lens: decrypts a chat message, or verifies and merges a Commit.
+    /// A replayed, tampered, out-of-epoch or foreign message is refused and changes nothing.
+    pub fn receive(&mut self, message: &[u8]) -> Result<Received> {
+        let message = MlsMessageIn::tls_deserialize_exact(message).map_err(|_| Error::Malformed)?;
+        let message = message
+            .try_into_protocol_message()
+            .map_err(|_| Error::Malformed)?;
+        let mut group = self.active_group(message.group_id().as_slice())?;
+        let processed = group
+            .process_message(&self.provider, message)
+            .map_err(|_| Error::Refused("could not verify or decrypt"))?;
+        let sender = identity_of(processed.credential());
+        match processed.into_content() {
+            ProcessedMessageContent::OwnPrivateMessage => Ok(Received::Own),
+            ProcessedMessageContent::OwnPendingCommit => {
+                group
+                    .merge_pending_commit(&self.provider)
+                    .map_err(|_| Error::Mls("merge commit"))?;
+                Ok(Received::OwnCommit {
+                    epoch: group.epoch().as_u64(),
+                })
+            }
+            ProcessedMessageContent::ApplicationMessage(app) => Ok(Received::Application {
+                sender,
+                plaintext: app.into_bytes(),
+            }),
+            ProcessedMessageContent::StagedCommitMessage(staged) => {
+                self.check_commit(&group, &staged, &sender)?;
+                let added = staged
+                    .add_proposals()
+                    .map(|p| identity_of(p.add_proposal().key_package().leaf_node().credential()))
+                    .collect();
+                let removed = staged
+                    .remove_proposals()
+                    .filter_map(|p| group.member(p.remove_proposal().removed()))
+                    .map(identity_of)
+                    .collect();
+                let removed_me = staged.self_removed();
+                group
+                    .merge_staged_commit(&self.provider, *staged)
+                    .map_err(|_| Error::Mls("merge commit"))?;
+                Ok(Received::Commit {
+                    sender: Some(sender),
+                    added,
+                    removed,
+                    removed_me,
+                    epoch: group.epoch().as_u64(),
+                })
+            }
+            // Every change comes as a Commit carrying its own proposals. One sent on its own would wait
+            // in the queue and ride along in this device's next Commit unseen, so it is never kept.
+            ProcessedMessageContent::ProposalMessage(_)
+            | ProcessedMessageContent::ExternalJoinProposalMessage(_) => {
+                Err(Error::Refused("standalone proposals are not used"))
+            }
+        }
+    }
+
+    /// A secret of `length` bytes from the group's current epoch, for media and call keys. Every
+    /// member derives the same one; nobody outside the epoch can.
+    pub fn export_secret(
+        &self,
+        group_id: &[u8],
+        label: &str,
+        context: &[u8],
+        length: usize,
+    ) -> Result<Vec<u8>> {
+        self.active_group(group_id)?
+            .export_secret(self.provider.crypto(), label, context, length)
+            .map_err(|_| Error::Mls("export secret"))
+    }
+
+    /// The identities of the group's members, this device included.
+    pub fn members(&self, group_id: &[u8]) -> Result<Vec<Vec<u8>>> {
+        Ok(self
+            .group(group_id)?
+            .members()
+            .map(|m| identity_of(&m.credential))
+            .collect())
+    }
+
+    /// The group's current epoch.
+    pub fn epoch(&self, group_id: &[u8]) -> Result<u64> {
+        Ok(self.group(group_id)?.epoch().as_u64())
+    }
+
+    /// Whether this device is still a member of the group.
+    pub fn is_member(&self, group_id: &[u8]) -> Result<bool> {
+        Ok(self.group(group_id)?.is_active())
+    }
+
+    /// Every key and every group's state, as bytes for the app to keep under the phone's key store.
+    /// They hold private keys: never log them and never keep them unencrypted.
+    pub fn save(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        out.extend_from_slice(STATE_MAGIC);
+        out.push(STATE_VERSION);
+        put(&mut out, &self.identity());
+        put(&mut out, self.signer.public());
+        out.extend_from_slice(&(self.known.len() as u64).to_be_bytes());
+        for (identity, key) in &self.known {
+            put(&mut out, identity);
+            put(&mut out, key);
+        }
+        let values = self.provider.storage.values.read().expect("storage lock");
+        let mut entries: Vec<_> = values.iter().collect();
+        entries.sort();
+        out.extend_from_slice(&(entries.len() as u64).to_be_bytes());
+        for (key, value) in entries {
+            put(&mut out, key);
+            put(&mut out, value);
+        }
+        out
+    }
+
+    /// The device [`Device::save`] wrote.
+    pub fn load(state: &[u8]) -> Result<Self> {
+        let mut reader = Reader(state);
+        if reader.take(STATE_MAGIC.len())? != STATE_MAGIC || reader.take(1)? != [STATE_VERSION] {
+            return Err(Error::BadState);
+        }
+        let identity = reader.bytes()?.to_vec();
+        let public_key = reader.bytes()?.to_vec();
+        let mut known = BTreeMap::new();
+        for _ in 0..reader.count()? {
+            let identity = reader.bytes()?.to_vec();
+            known.insert(identity, reader.bytes()?.to_vec());
+        }
+        let mut values = HashMap::new();
+        for _ in 0..reader.count()? {
+            let key = reader.bytes()?.to_vec();
+            let value = reader.bytes()?.to_vec();
+            values.insert(key, value);
+        }
+        if !reader.0.is_empty() {
+            return Err(Error::BadState);
+        }
+        let provider = Provider {
+            crypto: RustCrypto::default(),
+            storage: MemoryStorage {
+                values: RwLock::new(values),
+            },
+        };
+        let signer = SignatureKeyPair::read(
+            provider.storage(),
+            &public_key,
+            CIPHERSUITE.signature_algorithm(),
+        )
+        .ok_or(Error::BadState)?;
+        Ok(Self::with(provider, signer, &identity, known))
+    }
+
+    /// The credential is a basic one naming a device Lens vouched for, with the key it registered.
+    fn check_known(&self, credential: &Credential, signature_key: &[u8]) -> Result<()> {
+        let known = credential.credential_type() == CredentialType::Basic
+            && self
+                .known
+                .get(credential.serialized_content())
+                .map(Vec::as_slice)
+                == Some(signature_key);
+        if known {
+            Ok(())
+        } else {
+            Err(Error::Refused("unknown device"))
+        }
+    }
+
+    /// A joining device is known and not in the group already.
+    fn check_new_leaf(&self, leaf: &LeafNode, in_group: &mut HashSet<Vec<u8>>) -> Result<()> {
+        self.check_known(leaf.credential(), leaf.signature_key().as_slice())?;
+        if !in_group.insert(identity_of(leaf.credential())) {
+            return Err(Error::Refused("already a member"));
+        }
+        Ok(())
+    }
+
+    /// Before a Commit is merged: whoever it adds is known and new, a member who updates their leaf
+    /// stays the device they were, and it carries nothing but adds, removes and updates.
+    fn check_commit(&self, group: &MlsGroup, staged: &StagedCommit, sender: &[u8]) -> Result<()> {
+        let removed: HashSet<_> = staged
+            .remove_proposals()
+            .map(|p| p.remove_proposal().removed())
+            .collect();
+        let mut in_group: HashSet<_> = group
+            .members()
+            .filter(|m| !removed.contains(&m.index))
+            .map(|m| identity_of(&m.credential))
+            .collect();
+        let same_device = |leaf: &LeafNode, was: Option<&Credential>| {
+            self.check_known(leaf.credential(), leaf.signature_key().as_slice())?;
+            match was {
+                Some(was) if was == leaf.credential() => Ok(()),
+                _ => Err(Error::Refused("a member changed device")),
+            }
+        };
+        for queued in staged.queued_proposals() {
+            match queued.proposal() {
+                Proposal::Add(add) => {
+                    self.check_new_leaf(add.key_package().leaf_node(), &mut in_group)?
+                }
+                Proposal::Update(update) => {
+                    let was = match queued.sender() {
+                        Sender::Member(index) => group.member(*index),
+                        _ => None,
+                    };
+                    same_device(update.leaf_node(), was)?
+                }
+                Proposal::Remove(_) => {}
+                _ => return Err(Error::Refused("proposal type not used")),
+            }
+        }
+        if let Some(leaf) = staged.update_path_leaf_node() {
+            let was = group
+                .members()
+                .map(|m| m.credential)
+                .find(|c| c.serialized_content() == sender);
+            same_device(leaf, was.as_ref())?;
+        }
+        Ok(())
+    }
+
+    fn group(&self, group_id: &[u8]) -> Result<MlsGroup> {
+        MlsGroup::load(self.provider.storage(), &GroupId::from_slice(group_id))
+            .map_err(|_| Error::Mls("storage"))?
+            .ok_or(Error::UnknownGroup)
+    }
+
+    fn active_group(&self, group_id: &[u8]) -> Result<MlsGroup> {
+        let group = self.group(group_id)?;
+        if !group.is_active() {
+            return Err(Error::NotAMember);
+        }
+        Ok(group)
+    }
+}
+
+fn identity_of(credential: &Credential) -> Vec<u8> {
+    credential.serialized_content().to_vec()
+}
+
+fn serialize(message: MlsMessageOut) -> Result<Vec<u8>> {
+    message
+        .tls_serialize_detached()
+        .map_err(|_| Error::Mls("encode"))
+}
+
+fn put(out: &mut Vec<u8>, bytes: &[u8]) {
+    out.extend_from_slice(&(bytes.len() as u64).to_be_bytes());
+    out.extend_from_slice(bytes);
+}
+
+struct Reader<'a>(&'a [u8]);
+
+impl<'a> Reader<'a> {
+    fn take(&mut self, n: usize) -> Result<&'a [u8]> {
+        if self.0.len() < n {
+            return Err(Error::BadState);
+        }
+        let (head, tail) = self.0.split_at(n);
+        self.0 = tail;
+        Ok(head)
+    }
+
+    fn count(&mut self) -> Result<u64> {
+        Ok(u64::from_be_bytes(
+            self.take(8)?.try_into().expect("8 bytes"),
+        ))
+    }
+
+    fn bytes(&mut self) -> Result<&'a [u8]> {
+        let len = usize::try_from(self.count()?).map_err(|_| Error::BadState)?;
+        self.take(len)
+    }
+}

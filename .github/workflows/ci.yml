@@ -59,3 +59,43 @@ jobs:
       - if: matrix.platform == 'android'
         working-directory: android
         run: ./gradlew :app:compileDebugKotlin --no-daemon
+
+  # B68.27 — Talyvor Chat's MLS core: its tests between devices, then the libraries the app links on Android.
+  mls:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native/mls
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
+      # rust-toolchain.toml pins the compiler, clippy, rustfmt and every iOS and Android target.
+      - run: rustup toolchain install
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      # Android's four ABIs, linked by the NDK's clang at Expo's minimum API level (24).
+      - run: |
+          ndk="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ndk/aarch64-linux-android24-clang"
+          export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$ndk/armv7a-linux-androideabi24-clang"
+          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$ndk/x86_64-linux-android24-clang"
+          export CARGO_TARGET_I686_LINUX_ANDROID_LINKER="$ndk/i686-linux-android24-clang"
+          for target in aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android; do
+            cargo build --locked --release --target "$target"
+            test -s "target/$target/release/libtalyvor_mls.so"
+          done
+
+  # B68.27 — the same core for the iPhone and both simulators; only a Mac has Apple's SDKs.
+  mls-ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: native/mls
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
+      - run: rustup toolchain install
+      - run: |
+          for target in aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios; do
+            cargo build --locked --release --target "$target"
+            test -s "target/$target/release/libtalyvor_mls.a"
+          done
