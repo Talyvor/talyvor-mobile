@@ -89,20 +89,34 @@ final class MlsVault {
 
   private func makeKey() throws -> SecKey {
     var err: Unmanaged<CFError>?
-    var priv: [String: Any] = [kSecAttrIsPermanent as String: true, kSecAttrApplicationTag as String: tag]
-    var attrs: [String: Any] = [kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom, kSecAttrKeySizeInBits as String: 256]
+    let failed = MlsVaultError(description: "the phone's key store did not make the chat key")
     if SecureEnclave.isAvailable {
       guard let access = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .privateKeyUsage, &err)
       else { throw MlsVaultError(description: "the chat key's access control could not be made") }
-      priv[kSecAttrAccessControl as String] = access
-      attrs[kSecAttrTokenID as String] = kSecAttrTokenIDSecureEnclave
-    } else {
-      priv[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+      let attrs: [String: Any] = [
+        kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+        kSecAttrKeySizeInBits as String: 256,
+        kSecAttrTokenID as String: kSecAttrTokenIDSecureEnclave,
+        kSecPrivateKeyAttrs as String: [
+          kSecAttrIsPermanent as String: true,
+          kSecAttrApplicationTag as String: tag,
+          kSecAttrAccessControl as String: access,
+        ],
+      ]
+      guard let key = SecKeyCreateRandomKey(attrs as CFDictionary, &err) else { throw failed }
+      return key
     }
-    attrs[kSecPrivateKeyAttrs as String] = priv
-    guard let key = SecKeyCreateRandomKey(attrs as CFDictionary, &err) else {
-      throw MlsVaultError(description: "the phone's key store did not make the chat key")
-    }
+    // Without an Enclave the key is made in memory and added to the Keychain by SecItemAdd, which keeps its protection
+    // class: SecKeyCreateRandomKey stored a permanent key as accessible always, whatever its attributes asked.
+    guard let key = SecKeyCreateRandomKey([kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+                                           kSecAttrKeySizeInBits as String: 256] as CFDictionary, &err) else { throw failed }
+    let add: [String: Any] = [
+      kSecClass as String: kSecClassKey,
+      kSecValueRef as String: key,
+      kSecAttrApplicationTag as String: tag,
+      kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+    ]
+    guard SecItemAdd(add as CFDictionary, nil) == errSecSuccess else { throw failed }
     return key
   }
 }
