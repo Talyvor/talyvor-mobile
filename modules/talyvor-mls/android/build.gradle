@@ -1,0 +1,61 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.talyvor.mls'
+version = '1.0.0'
+
+android {
+  namespace "com.talyvor.mls"
+  defaultConfig {
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+  }
+  sourceSets {
+    main.jniLibs.srcDirs += [layout.buildDirectory.dir("rustJniLibs").get().asFile]
+  }
+}
+
+dependencies {
+  androidTestImplementation "androidx.test:runner:1.6.2"
+  androidTestImplementation "androidx.test.ext:junit:1.2.1"
+}
+
+// B68.28 — native/mls (B68.27) built by Cargo for each ABI this build packs, linked by the NDK's clang at Expo's minimum
+// API level, into the module's jniLibs. Only packing the app needs it: compiling Kotlin does not.
+def crate = file("$projectDir/../../../native/mls")
+def rustTargets = [
+  'arm64-v8a'  : ['aarch64-linux-android', 'aarch64-linux-android24-clang'],
+  'armeabi-v7a': ['armv7-linux-androideabi', 'armv7a-linux-androideabi24-clang'],
+  'x86'        : ['i686-linux-android', 'i686-linux-android24-clang'],
+  'x86_64'     : ['x86_64-linux-android', 'x86_64-linux-android24-clang'],
+]
+def abis = (findProperty('reactNativeArchitectures') ?: rustTargets.keySet().join(',')).split(',')*.trim()
+def jniOut = layout.buildDirectory.dir("rustJniLibs").get().asFile
+// The NDK this build is configured with, or the one the machine names when that one is not installed.
+def ndkDir = {
+  try {
+    androidComponents.sdkComponents.ndkDirectory.get().asFile
+  } catch (Exception ignored) {
+    file(System.getenv('ANDROID_NDK_HOME') ?: System.getenv('ANDROID_NDK_LATEST_HOME'))
+  }
+}
+def host = System.getProperty('os.name').toLowerCase().contains('mac') ? 'darwin-x86_64' : 'linux-x86_64'
+
+def cargoTasks = abis.collect { abi ->
+  def (target, linker) = rustTargets[abi]
+  tasks.register("cargoBuildMls_${abi}", Exec) {
+    workingDir crate
+    environment 'PATH', "${System.getProperty('user.home')}/.cargo/bin${File.pathSeparator}${System.getenv('PATH')}"
+    doFirst {
+      environment "CARGO_TARGET_${target.toUpperCase().replace('-', '_')}_LINKER",
+        "${ndkDir()}/toolchains/llvm/prebuilt/$host/bin/$linker"
+    }
+    commandLine 'sh', '-c', """cargo build --locked --release --target $target &&
+      mkdir -p "$jniOut/$abi" && cp "target/$target/release/libtalyvor_mls.so" "$jniOut/$abi/" """
+  }
+}
+
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('JniLibFolders') }.configureEach {
+  dependsOn cargoTasks
+}

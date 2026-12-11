@@ -21,6 +21,10 @@ openmls_traits = "=0.6.0"
 tls_codec = "0.5"
 thiserror = "2"
 
+# B68.28 — the Android module calls src/ffi.rs through JNI.
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "=0.21.1", default-features = false }
+
 [profile.release]
 lto = true
 codegen-units = 1

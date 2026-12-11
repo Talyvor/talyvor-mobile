@@ -21,6 +21,8 @@ use openmls_memory_storage::MemoryStorage;
 use openmls_rust_crypto::RustCrypto;
 use openmls_traits::OpenMlsProvider;
 
+pub mod ffi;
+
 /// MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519, RFC 9420 suite 1. Every Talyvor device uses it.
 pub const CIPHERSUITE: Ciphersuite = Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519;
 
@@ -48,6 +50,10 @@ pub enum Error {
     BadState,
     #[error("MLS failed: {0}")]
     Mls(&'static str),
+    #[error("this phone has no chat device yet")]
+    NoDevice,
+    #[error("the call's arguments are not what it takes")]
+    BadCall,
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -148,6 +154,31 @@ impl Device {
             .insert(identity.to_vec(), signature_public_key.to_vec());
     }
 
+    /// Records a device from Lens's directory by its credential, as serialised, and the signature key
+    /// it registered (B68.28). Answers the identity the credential names. An identity this device
+    /// already trusts (its own included) keeps its key: another key claiming it is refused, so a
+    /// later directory entry can't take over a device; a key that really changed is forgotten first.
+    pub fn trust_credential(
+        &mut self,
+        credential: &[u8],
+        signature_public_key: &[u8],
+    ) -> Result<Vec<u8>> {
+        let credential =
+            Credential::tls_deserialize_exact(credential).map_err(|_| Error::Malformed)?;
+        if credential.credential_type() != CredentialType::Basic {
+            return Err(Error::Refused("not a basic credential"));
+        }
+        let identity = identity_of(&credential);
+        match self.known.get(&identity) {
+            Some(key) if key.as_slice() != signature_public_key => {
+                return Err(Error::Refused("that identity is another device's"))
+            }
+            _ => {}
+        }
+        self.trust_device(&identity, signature_public_key);
+        Ok(identity)
+    }
+
     /// Forgets a device Lens says was removed; it can't be added to a group again.
     pub fn forget_device(&mut self, identity: &[u8]) {
         if identity != self.identity() {
@@ -163,6 +194,14 @@ impl Device {
     /// The Ed25519 public key Lens registers for this device (B68.21).
     pub fn signature_public_key(&self) -> Vec<u8> {
         self.signer.to_public_vec()
+    }
+
+    /// This device's basic credential, as serialised: what Lens registers beside its key (B68.21).
+    pub fn credential(&self) -> Result<Vec<u8>> {
+        self.credential
+            .credential
+            .tls_serialize_detached()
+            .map_err(|_| Error::Mls("encode"))
     }
 
     /// `count` one-time key packages, each an MLS message ready to upload to Lens.

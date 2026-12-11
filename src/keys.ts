@@ -23,7 +23,7 @@ export const biometricName = Platform.OS === 'ios' ? 'Face ID' : 'your fingerpri
 const keyPlatform = TalyvorKeys?.platform ?? Platform.OS
 
 /** The name this phone's key is registered with. */
-const phoneName = Platform.OS === 'ios' ? 'iPhone' : 'Android phone'
+export const phoneName = Platform.OS === 'ios' ? 'iPhone' : 'Android phone'
 
 // B55.4 — a key waiting for the web to let it in is asked about every 3 seconds, for 10 minutes.
 const POLL_MS = 3000
@@ -38,13 +38,13 @@ const utf8 = (s: string) => new TextEncoder().encode(s)
 
 const sha256 = async (b: Uint8Array<ArrayBuffer>) => new Uint8Array(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, b))
 
-function toBase64url(b: Uint8Array): string {
+export function toBase64url(b: Uint8Array): string {
   let s = ''
   for (const x of b) s += String.fromCharCode(x)
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-function fromBase64url(s: string): Uint8Array {
+export function fromBase64url(s: string): Uint8Array {
   const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4))
   return Uint8Array.from(bin, (c) => c.charCodeAt(0))
 }

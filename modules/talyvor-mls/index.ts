@@ -1,0 +1,64 @@
+import { requireOptionalNativeModule } from 'expo'
+
+/**
+ * B68.28 — TalyvorMls: this phone's one Talyvor Chat device, on native/mls (OpenMLS, RFC 9420 suite 1). Its private keys
+ * and groups are sealed under a key the Secure Enclave or Keychain (iPhone) or the Android Keystore holds, usable only
+ * while the phone is unlocked; they never reach JavaScript. Every byte string is base64url. A refusal rejects with code
+ * ERR_TALYVOR_MLS and words that carry no key, message or member.
+ */
+export interface ChatDeviceKeys {
+  /** The identity the device's credential names. */
+  identity: string
+  /** The Ed25519 public key Lens registers. */
+  signatureKey: string
+  /** The MLS basic credential, as serialised. */
+  credential: string
+}
+
+export interface TalyvorMlsNative {
+  /** This phone's device from its key store, or null when it has none yet. */
+  open(): Promise<ChatDeviceKeys | null>
+  /** A new device named identity, replacing any this phone had. */
+  create(identity: string): Promise<ChatDeviceKeys>
+  /** One of native/mls/src/ffi.rs's operations (Op); answers its list. Loading and saving the state are refused. */
+  call(op: number, args: string[]): Promise<string[]>
+  /** Forgets this phone's device and its keys. */
+  erase(): Promise<void>
+}
+
+/** native/mls/src/ffi.rs's operations the app asks for, with what each takes and answers. */
+export const Op = {
+  /** [count, 4 bytes] → one-time key packages */
+  keyPackages: 5,
+  /** [] → [last-resort key package] */
+  lastResortKeyPackage: 6,
+  /** [credential, signature key] → [identity]: a device Lens vouches for */
+  trust: 7,
+  /** [identity] → [] */
+  forget: 8,
+  /** [] → [group id] */
+  createGroup: 9,
+  /** [group id, key package…] → [commit, welcome] */
+  addMembers: 10,
+  /** [group id, identity…] → [commit] or [commit, welcome] */
+  removeMembers: 11,
+  /** [group id] → [epoch, 8 bytes] */
+  mergePendingCommit: 12,
+  /** [group id] → [] */
+  discardPendingCommit: 13,
+  /** [welcome] → [group id] */
+  join: 14,
+  /** [group id, plaintext] → [message] */
+  encrypt: 15,
+  /** [message] → ['application', sender, plaintext] | ['commit', epoch, removed me, sender, added, removed] | ['own_commit', epoch] | ['own'] */
+  receive: 16,
+  /** [group id, label, context, length 4 bytes] → [secret] */
+  exportSecret: 17,
+  /** [group id] → identities */
+  members: 18,
+  /** [group id] → [epoch, 8 bytes] */
+  epoch: 19,
+} as const
+
+/** null where the app runs without it: the web and Expo Go. */
+export default requireOptionalNativeModule<TalyvorMlsNative>('TalyvorMls')

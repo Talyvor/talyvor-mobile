@@ -1394,6 +1394,55 @@ export interface ThreadTimeline {
   read_at: string | null
 }
 
+/** B68.28 — the challenge adding a chat device is signed over (Lens B68.21): a person's first device is approved with the
+ * workspace's passkey or phone key; every later one by one of their own live devices (B68.29). */
+export interface ChatDeviceChallenge {
+  challenge: string
+  first: boolean
+  credential_ids: string[]
+  approving_devices: string[]
+}
+
+/** B68.28 — one of the person's chat devices as Lens keeps it: its public halves only, base64url. */
+export interface ChatDevice {
+  id: string
+  name: string
+  ciphersuite: number
+  signature_key: string
+  credential: string
+  added_at: string
+  approved_with: string
+  revoked_at?: string
+  key_packages_held: number
+  has_last_resort: boolean
+}
+
+/** B68.28 — a new chat device, its MLS keys base64url, approved by the phone's key over the challenge. */
+export interface ChatDeviceRegistration {
+  name: string
+  ciphersuite: number
+  signature_key: string
+  credential: string
+  challenge: string
+  assertion: DeviceAssertion
+}
+
+/** B68.28 — someone's live chat devices (Lens economy.ChatDirectoryEntry); a claim hands one key package per device. */
+export interface ChatPeople {
+  user_id: string
+  version: number
+  devices: { device_id: string; ciphersuite: number; signature_key: string; credential: string; key_package?: string; last_resort?: boolean }[]
+}
+
+/** B68.28 — one MLS message from a group, as the delivery service (Lens B68.22) stored it, base64url. */
+export interface ChatGroupMessage {
+  seq: number
+  epoch: number
+  kind: 'handshake' | 'application'
+  message: string
+  sent_at: string
+}
+
 /** B61.39 — the Help chat (suite B61.38, the BFF's help_chat.go): who wrote a line is the person, Help's AI, or a person
  * on Talyvor's team, who answers in the same chat later. */
 export type HelpBy = 'you' | 'ai' | 'team'
@@ -2028,6 +2077,34 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     /** B61.39 — the Help chat the BFF keeps for the workspace, 30 days. */
     /** B68.15 — the chat list: every agent, every Room the workspace is in, and Talyvor Help last, in Lens's order. */
     chats: async () => (await call<{ chats: ChatRow[] | null }>('GET', '/api/chats')).chats ?? [],
+    /** B68.28 — Talyvor Chat's devices and delivery (Lens B68.21 and B68.22 through the BFF): every key and message is
+     * base64url, made and opened on the phone; Lens keeps public keys and ciphertext only. */
+    chatDeviceChallenge: (signatureKey: string) => call<ChatDeviceChallenge>('POST', '/api/chat/devices/challenge', { signature_key: signatureKey }),
+    registerChatDevice: (device: ChatDeviceRegistration) => call<{ device: ChatDevice; version: number }>('POST', '/api/chat/devices', device),
+    /** The person's chat devices, revoked ones included. */
+    chatDevices: async () => (await call<{ version: number; devices: ChatDevice[] | null }>('GET', '/api/chat/devices')).devices ?? [],
+    /** Revokes one of the person's chat devices at once, unsigned. */
+    revokeChatDevice: (deviceId: string) => call<{ version: number }>('POST', `/api/chat/devices/${e(deviceId)}/revoke`, {}),
+    /** Keeps MLS key packages for this phone's device; answers how many unclaimed ones Lens holds. */
+    uploadChatKeyPackages: (deviceId: string, keyPackages: string[]) =>
+      call<{ held: number }>('POST', `/api/chat/devices/${e(deviceId)}/key-packages`, { key_packages: keyPackages }),
+    /** Someone's live devices and one key package each: a one-time package is handed out once. */
+    claimChatKeyPackages: (userId: string) => call<ChatPeople>('POST', `/api/chat/people/${e(userId)}/key-packages/claim`, {}),
+    /** Someone's live devices, without a key package. */
+    chatPeopleDevices: (userId: string) => call<ChatPeople>('GET', `/api/chat/people/${e(userId)}/devices`),
+    createChatGroup: (deviceId: string, groupId: string) => call<{ epoch: number }>('POST', '/api/chat/groups', { device_id: deviceId, group_id: groupId }),
+    /** A message for the group; a Commit carries its Welcome. A Commit for an epoch the group has left is a 409. */
+    postChatMessage: (deviceId: string, groupId: string, message: string, welcome?: string) =>
+      call<{ seq: number; epoch: number }>('POST', `/api/chat/groups/${e(groupId)}/messages`, { device_id: deviceId, message, ...(welcome ? { welcome } : {}) }),
+    /** The group's messages after the sequence number after; asking says the device has those up to it. */
+    chatMessages: (deviceId: string, groupId: string, after: number) =>
+      call<{ epoch: number; messages: ChatGroupMessage[] | null; more: boolean }>(
+        'GET',
+        `/api/chat/groups/${e(groupId)}/messages?device_id=${e(deviceId)}&after=${after}`,
+      ),
+    /** The Welcomes waiting for the device after the id after. */
+    chatWelcomes: async (deviceId: string, after: number) =>
+      (await call<{ welcomes: { id: number; welcome: string; sent_at: string }[] | null }>('GET', `/api/chat/devices/${e(deviceId)}/welcomes?after=${after}`)).welcomes ?? [],
     /** B68.19 — a Room, its members and who this workspace is in it. */
     room: (id: string) => call<RoomDetail>('GET', `/api/rooms/${e(id)}`),
     /** B68.19 — a Room's tasks board. */
