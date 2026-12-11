@@ -1,0 +1,44 @@
+# B68.28 — the iOS module's tests on the simulator: MlsVault and MlsCore as the app compiles them, linked with native/mls
+# built for the simulator (ci.yml's mls-ios job), inside a host app so the Keychain answers as it does in the app.
+name: TalyvorMlsTests
+options:
+  bundleIdPrefix: com.talyvor.mlstests
+  deploymentTarget:
+    iOS: "16.4"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    CODE_SIGN_IDENTITY: "-"
+    GENERATE_INFOPLIST_FILE: YES
+    # native/mls is built for the arm64 simulator (GitHub's macOS runners and Apple silicon).
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      base:
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  MlsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+      - ../ios/MlsVault.swift
+      - ../ios/MlsCore.swift
+    dependencies:
+      - target: Host
+    settings:
+      base:
+        SWIFT_OBJC_BRIDGING_HEADER: Tests/Bridging.h
+        # The static library by its path: beside it is the dylib Cargo also builds, which -l would pick.
+        OTHER_LDFLAGS: $(SRCROOT)/../../../native/mls/target/aarch64-apple-ios-sim/release/libtalyvor_mls.a
+schemes:
+  MlsTests:
+    build:
+      targets:
+        Host: all
+        MlsTests: [test]
+    test:
+      targets: [MlsTests]

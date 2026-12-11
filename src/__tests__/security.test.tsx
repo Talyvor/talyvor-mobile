@@ -28,7 +28,7 @@ function sources(dir: string): string[] {
     return /\.(ts|tsx|js)$/.test(f) ? [p] : []
   })
 }
-const appSources = [...sources(join(root, 'src')), ...sources(join(root, 'packages/bff-client/src')), ...sources(join(root, 'modules/talyvor-keys'))]
+const appSources = [...sources(join(root, 'src')), ...sources(join(root, 'packages/bff-client/src')), ...sources(join(root, 'modules/talyvor-keys')), ...sources(join(root, 'modules/talyvor-mls'))]
 
 const mockStore = new Map<string, string>()
 jest.mock('expo-secure-store', () => ({
@@ -104,6 +104,29 @@ describe('storage', () => {
       [...readFileSync(f, 'utf8').matchAll(/console\.\w+\(([^)]*)\)/g)].filter((m) => /token|session|secret|signature|assertion|key\b/i.test(m[1])).map((m) => `${f}: ${m[0]}`),
     )
     expect(leaks).toEqual([])
+  })
+
+  test("B68.28 — Talyvor Chat's native code writes no log at all, so its keys and messages can't reach one", () => {
+    const native = (dir: string, ext: RegExp): string[] =>
+      readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? native(join(dir, f), ext) : ext.test(f) ? [join(dir, f)] : []))
+    const files = [
+      ...native(join(root, 'native/mls/src'), /\.rs$/),
+      ...native(join(root, 'modules/talyvor-mls/ios'), /\.swift$/),
+      ...native(join(root, 'modules/talyvor-mls/android/src/main'), /\.kt$/),
+    ]
+    expect(files.map((f) => f.slice(root.length + 1)).sort()).toEqual([
+      'modules/talyvor-mls/android/src/main/java/com/talyvor/mls/MlsCore.kt',
+      'modules/talyvor-mls/android/src/main/java/com/talyvor/mls/MlsNative.kt',
+      'modules/talyvor-mls/android/src/main/java/com/talyvor/mls/MlsVault.kt',
+      'modules/talyvor-mls/android/src/main/java/com/talyvor/mls/TalyvorMlsModule.kt',
+      'modules/talyvor-mls/ios/MlsCore.swift',
+      'modules/talyvor-mls/ios/MlsVault.swift',
+      'modules/talyvor-mls/ios/TalyvorMlsModule.swift',
+      'native/mls/src/ffi.rs',
+      'native/mls/src/lib.rs',
+    ])
+    const logs = /\b(println!|eprintln!|print!|eprint!|dbg!|log::|tracing::|NSLog|os_log|Logger\(|print\(|debugPrint|dump\(|Log\.[vdiwe]\(|System\.out|System\.err|printStackTrace)/
+    expect(files.filter((f) => logs.test(readFileSync(f, 'utf8'))).map((f) => f.slice(root.length + 1))).toEqual([])
   })
 })
 

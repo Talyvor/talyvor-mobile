@@ -12,5 +12,8 @@ cargo build --release --target aarch64-linux-android   # libtalyvor_mls.so for A
 ```
 
 `rust-toolchain.toml` pins the compiler and lists every iOS and Android target. The app's native module
-(B68.28) links the static library on iOS and the shared one on Android, and keeps `Device::save`'s bytes
-encrypted under the phone's own key store.
+(`modules/talyvor-mls`, B68.28) reaches the crate through `src/ffi.rs`: one call taking an operation and a list
+of byte strings, as C for Swift and as JNI for Kotlin. It links the static library on iOS (the pod's build phase
+runs Cargo) and the shared one on Android (the module's Gradle build runs Cargo for each ABI it packs), and keeps
+`Device::save`'s bytes sealed under the phone's own key store: the Secure Enclave or Keychain on iOS, the Android
+Keystore on Android, usable only while the phone is unlocked. Building the app therefore needs rustup.
