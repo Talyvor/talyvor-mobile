@@ -1,5 +1,6 @@
 package com.talyvor.mls
 
+import android.app.KeyguardManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
@@ -52,7 +53,9 @@ private operator fun ByteArray.contains(needle: ByteArray) = (0..size - needle.s
 
 @RunWith(AndroidJUnit4::class)
 class MlsCoreTest {
-  private val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.noBackupFilesDir, "mls-test-${UUID.randomUUID()}")
+  private val context = InstrumentationRegistry.getInstrumentation().targetContext
+  private val dir = File(context.noBackupFilesDir, "mls-test-${UUID.randomUUID()}")
+  private val lockScreen = context.getSystemService(KeyguardManager::class.java).isDeviceSecure
   private val vaults = mutableListOf<MlsVault>()
 
   @After
@@ -61,7 +64,7 @@ class MlsCoreTest {
     dir.deleteRecursively()
   }
 
-  private fun vault(name: String) = MlsVault("$name-${UUID.randomUUID()}", dir).also { vaults += it }
+  private fun vault(name: String) = MlsVault("$name-${UUID.randomUUID()}", dir, lockScreen).also { vaults += it }
 
   /** A phone's device made and registered with the stub, its key packages uploaded, as the app does. */
   private fun phone(name: String, lens: DeliveryStub, vault: MlsVault): Pair<MlsCore, String> {
@@ -123,7 +126,7 @@ class MlsCoreTest {
     for (plain in listOf(utf8("TLVMLS"), utf8("sealed-phone"), who[1])) assertFalse(plain in sealed)
     val state = v.read()!!
     assertTrue(state.copyOfRange(0, 6).contentEquals(utf8("TLVMLS")))
-    assertTrue(v.file.path.startsWith(InstrumentationRegistry.getInstrumentation().targetContext.noBackupFilesDir.path))
+    assertTrue(v.file.path.startsWith(context.noBackupFilesDir.path))
 
     // The sealing key is the Keystore's: it never leaves it.
     val key = v.key()

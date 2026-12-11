@@ -108,7 +108,9 @@ jobs:
           unzip -q xcodegen.zip -d "$RUNNER_TEMP/xcodegen"
           "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen" generate
           sim=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r, ds in json.load(sys.stdin)['devices'].items() if 'iOS' in r for d in ds if d['name'].startswith('iPhone')))")
-          xcodebuild test -project TalyvorMlsTests.xcodeproj -scheme MlsTests -destination "id=$sim" -quiet
+          xcodebuild test -project TalyvorMlsTests.xcodeproj -scheme MlsTests -destination "id=$sim" > "$RUNNER_TEMP/xcodebuild.log" 2>&1 ||
+            { grep -E "error:|Test Case .*(passed|failed)|Executed" "$RUNNER_TEMP/xcodebuild.log" | tail -60; exit 1; }
+          grep -E "Test Case .*(passed|failed)|Executed" "$RUNNER_TEMP/xcodebuild.log" | tail -10
 
   # B68.28 — the app's module on the Android emulator: the same, with the keys sealed by the Android Keystore. Cargo
   # builds native/mls for the emulator's ABI as the module's Gradle build packs it.

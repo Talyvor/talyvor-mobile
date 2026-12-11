@@ -112,8 +112,11 @@ final class MlsCoreTests: XCTestCase {
     for plain in [Data("TLVMLS".utf8), Data("sealed-phone".utf8), who[1]] { XCTAssertNil(sealed.range(of: plain)) }
     let state = try XCTUnwrap(v.read())
     XCTAssertTrue(state.starts(with: Data("TLVMLS".utf8)))
-    XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: v.file.path)[.protectionKey] as? FileProtectionType,
-                   FileProtectionType.complete)
+    #if !targetEnvironment(simulator)
+      // The simulator keeps no data protection classes; a phone does.
+      XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: v.file.path)[.protectionKey] as? FileProtectionType,
+                     FileProtectionType.complete)
+    #endif
     XCTAssertEqual(try v.file.deletingLastPathComponent().resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
 
     // The sealing key: in the Keychain (the simulator has no Secure Enclave), only while unlocked, only on this phone.

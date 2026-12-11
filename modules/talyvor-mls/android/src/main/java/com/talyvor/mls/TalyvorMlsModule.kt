@@ -1,5 +1,6 @@
 package com.talyvor.mls
 
+import android.app.KeyguardManager
 import android.util.Base64
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
@@ -29,7 +30,9 @@ private fun <T> guarded(body: () -> T): T = try {
 
 class TalyvorMlsModule : Module() {
   private val context get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
-  private val core by lazy { MlsCore(MlsVault("device", context.noBackupFilesDir)) }
+  private val core by lazy {
+    MlsCore(MlsVault("device", context.noBackupFilesDir, context.getSystemService(KeyguardManager::class.java).isDeviceSecure))
+  }
 
   override fun definition() = ModuleDefinition {
     Name("TalyvorMls")

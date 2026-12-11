@@ -13,12 +13,15 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 // B68.28 — where the chat device's saved state lives: a file sealed with AES-256-GCM under a key the Android Keystore
-// holds (in StrongBox where the phone has one), which never leaves it and, from Android 9, opens only while the phone is
-// unlocked. The file is in the app's no-backup folder. Nothing here logs.
+// holds (in StrongBox where the phone has one), which never leaves it and, from Android 9 on a phone with a secure lock
+// screen, opens only while the phone is unlocked. Without a lock screen a phone is never locked, and Android 12 to 14
+// can't make such a key at all ("User ECDH key missing"), so there the key is made without it. The file is in the app's
+// no-backup folder. Nothing here logs.
 
 class MlsVaultException(message: String) : Exception(message)
 
-class MlsVault(name: String, dir: File) {
+/** `lockScreen` is KeyguardManager.isDeviceSecure: the phone has a PIN, pattern or password. */
+class MlsVault(name: String, dir: File, private val lockScreen: Boolean) {
   val file = File(File(dir, "talyvor-mls"), "$name.sealed")
   val alias = "com.talyvor.mls.$name"
 
@@ -74,7 +77,7 @@ class MlsVault(name: String, dir: File) {
       .setKeySize(256)
       .apply {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-          setUnlockedDeviceRequired(true)
+          setUnlockedDeviceRequired(lockScreen)
           setIsStrongBoxBacked(strongBox)
         }
       }
