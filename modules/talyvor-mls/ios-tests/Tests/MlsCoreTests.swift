@@ -121,7 +121,12 @@ final class MlsCoreTests: XCTestCase {
 
     // The sealing key: in the Keychain (the simulator has no Secure Enclave), only while unlocked, only on this phone.
     let attrs = try XCTUnwrap(v.keyAttributes())
-    XCTAssertEqual(attrs[kSecAttrAccessible as String] as? String, kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String)
+    XCTAssertNil(attrs[kSecAttrTokenID as String])
+    #if !targetEnvironment(simulator)
+      // The simulator's Keychain keeps no protection class either: it reads every item back as "dk", even one SecItemAdd
+      // was told is WhenUnlockedThisDeviceOnly (measured in ci.yml's mls-ios job); a phone keeps it.
+      XCTAssertEqual(attrs[kSecAttrAccessible as String] as? String, kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String)
+    #endif
 
     // The app can't ask for the state, nor slip one in.
     XCTAssertThrowsError(try core.call(.save, []))
