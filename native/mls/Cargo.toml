@@ -1,0 +1,26 @@
+[package]
+name = "talyvor-mls"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+rust-version = "1.91"
+description = "Talyvor Chat's end-to-end encryption: OpenMLS (RFC 9420) for the phone, with no network."
+
+[lib]
+# rlib for the tests, staticlib for iOS, cdylib for Android (B68.28 links them into the app's native module).
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[dependencies]
+# Pinned exactly: the phone, the web (B68 Phase 5) and Lens's framing test speak one version.
+openmls = "=0.9.2"
+openmls_rust_crypto = "=0.6.0"
+openmls_basic_credential = "=0.6.0"
+openmls_memory_storage = "=0.6.0"
+openmls_traits = "=0.6.0"
+tls_codec = "0.5"
+thiserror = "2"
+
+[profile.release]
+lto = true
+codegen-units = 1
