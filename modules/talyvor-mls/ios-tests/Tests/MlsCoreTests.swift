@@ -113,8 +113,11 @@ final class MlsCoreTests: XCTestCase {
     for plain in [Data("TLVMLS".utf8), Data("sealed-phone".utf8), who[1]] { XCTAssertNil(sealed.range(of: plain)) }
     let state = try XCTUnwrap(v.read())
     XCTAssertTrue(state.starts(with: Data("TLVMLS".utf8)))
-    XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: v.file.path)[.protectionKey] as? FileProtectionType,
-                   FileProtectionType.complete)
+    #if !targetEnvironment(simulator)
+      // The simulator keeps no data protection class: it reads this file's back as nil (measured in ci.yml's mls-ios).
+      XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: v.file.path)[.protectionKey] as? FileProtectionType,
+                     FileProtectionType.complete)
+    #endif
     XCTAssertEqual(try v.file.deletingLastPathComponent().resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
 
     // The sealing key: in the Secure Enclave where there is one (Apple silicon's simulator has one, its key reads back
