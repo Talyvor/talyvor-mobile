@@ -46,6 +46,9 @@ jobs:
       # B43.41 — ubuntu-26.04 has no JAVA_HOME_17_X64, so JAVA_HOME was empty and Gradle took the image's default JDK and
       # fetched every plugin from the portal on every run; one unlucky runner could not resolve foojay-resolver-convention.
       # A real JDK 17, and ~/.gradle cached on the generated android/ build files, so a plugin is fetched once and reused.
+      # B43.65 — the generated android/ files barely change when a native package is added, so the key stayed the same
+      # from 26 Nov, the cache was never saved again, and every run re-fetched each newer dependency from Maven Central
+      # until one got 429 Too Many Requests. The lockfile and our own modules' build files are in the key now.
       - if: matrix.platform == 'android'
         uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a # v5.5.0
         with:
@@ -55,6 +58,8 @@ jobs:
           cache-dependency-path: |
             android/**/*.gradle*
             android/gradle/wrapper/gradle-wrapper.properties
+            package-lock.json
+            modules/**/*.gradle*
       # The Android widget's provider is Kotlin written by plugins/with-android-widget-links.js; only a compile proves it.
       - if: matrix.platform == 'android'
         working-directory: android
@@ -124,6 +129,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
+      # The same key as build (android) plus Cargo.lock, so this job keeps its own cache: the emulator test's
+      # dependencies (the test platform, protobuf) are never in the one build (android) saves.
       - uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a # v5.5.0
         with:
           java-version: "17"
@@ -132,6 +139,9 @@ jobs:
           cache-dependency-path: |
             android/**/*.gradle*
             android/gradle/wrapper/gradle-wrapper.properties
+            package-lock.json
+            modules/**/*.gradle*
+            native/mls/Cargo.lock
       - working-directory: native/mls
         run: rustup toolchain install
       - name: Let the emulator use KVM
