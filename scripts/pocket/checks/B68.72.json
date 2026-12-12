@@ -1,0 +1,393 @@
+[
+ {
+  "route": "/",
+  "screen": "b68-72",
+  "name": "door",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the reference's rows are its own sample (Juno, Scout, Pixel) and its words are Pocket Live's (Resume); the build keeps the phone's own start again (B68.72 point 3)",
+  "dark": false
+ },
+ {
+  "route": "/",
+  "screen": "b68-72",
+  "name": "paused",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); await P.openSheet('pauseAll'); [...document.querySelectorAll('#ph button')].find((b) => b.textContent.trim() === 'Pause every agent').click(); await new Promise((r) => setTimeout(r, 900)); if (P.sheet) await P.closeSheet()",
+  "words": "report",
+  "why": "the reference's rows are its own sample (Juno, Scout, Pixel) and its words are Pocket Live's (Resume); the build keeps the phone's own start again (B68.72 point 3)",
+  "dark": false,
+  "answers": {
+   "/api/agents": {
+    "workspace_balance_ulxc": 124800000000,
+    "allocated_ulxc": 33900000000,
+    "unallocated_ulxc": 90900000000,
+    "spent_ulxc": 28000000000,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Research",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 16500000000,
+      "spent_ulxc": 12400000000,
+      "created_at": "2026-09-14T09:00:00Z"
+     },
+     {
+      "id": "agt_sales",
+      "name": "Sales",
+      "colour": "orchid",
+      "face": "squircle",
+      "balance_ulxc": 12000000000,
+      "spent_ulxc": 11000000000,
+      "created_at": "2026-10-05T09:00:00Z"
+     },
+     {
+      "id": "agt_ops",
+      "name": "Ops",
+      "colour": "lemon",
+      "face": "flower",
+      "balance_ulxc": 5400000000,
+      "spent_ulxc": 4600000000,
+      "created_at": "2026-10-09T09:00:00Z",
+      "paused_at": "2026-10-21T17:00:00Z"
+     }
+    ],
+    "all_paused_at": "2026-10-22T07:00:00Z"
+   },
+   "/api/chats": {
+    "chats": [
+     {
+      "kind": "agent",
+      "id": "agt_research",
+      "name": "Research",
+      "colour": "cobalt",
+      "face": "circle",
+      "state": "paused",
+      "line": "request",
+      "preview": "Needs your yes · $340.00",
+      "at": "2026-10-22T08:17:00Z",
+      "waiting": 1,
+      "unread": 0
+     },
+     {
+      "kind": "agent",
+      "id": "agt_sales",
+      "name": "Sales",
+      "colour": "orchid",
+      "face": "squircle",
+      "state": "paused",
+      "line": "request",
+      "preview": "Needs your yes · $90.00",
+      "at": "2026-10-22T07:41:00Z",
+      "waiting": 1,
+      "unread": 0
+     },
+     {
+      "kind": "room",
+      "id": "room_lisbon",
+      "name": "Lisbon trip",
+      "line": "room",
+      "preview": "2 of 5 tasks taken · €1,240.00 held",
+      "at": "2026-10-21T18:20:00Z",
+      "waiting": 0,
+      "unread": 0,
+      "tasks": {
+       "total": 5,
+       "taken": 2
+      },
+      "held": {
+       "minor": 124000,
+       "currency": "EUR"
+      }
+     },
+     {
+      "kind": "agent",
+      "id": "agt_ops",
+      "name": "Ops",
+      "colour": "lemon",
+      "face": "flower",
+      "state": "paused",
+      "line": "paused",
+      "preview": "Paused. It pays nothing",
+      "at": "2026-10-21T17:00:00Z",
+      "waiting": 0,
+      "unread": 0
+     },
+     {
+      "kind": "help",
+      "id": "help",
+      "name": "Talyvor Help",
+      "line": "help",
+      "preview": "Ask how anything in Talyvor works",
+      "at": null,
+      "waiting": 0,
+      "unread": 0
+     }
+    ]
+   }
+  },
+  "phoneKey": true
+ },
+ {
+  "route": "/",
+  "screen": "b68-72",
+  "name": "door",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the reference's rows are its own sample (Juno, Scout, Pixel) and its words are Pocket Live's (Resume); the build keeps the phone's own start again (B68.72 point 3)",
+  "dark": true
+ },
+ {
+  "route": "/",
+  "screen": "b68-72",
+  "name": "paused",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); await P.openSheet('pauseAll'); [...document.querySelectorAll('#ph button')].find((b) => b.textContent.trim() === 'Pause every agent').click(); await new Promise((r) => setTimeout(r, 900)); if (P.sheet) await P.closeSheet()",
+  "words": "report",
+  "why": "the reference's rows are its own sample (Juno, Scout, Pixel) and its words are Pocket Live's (Resume); the build keeps the phone's own start again (B68.72 point 3)",
+  "dark": true,
+  "answers": {
+   "/api/agents": {
+    "workspace_balance_ulxc": 124800000000,
+    "allocated_ulxc": 33900000000,
+    "unallocated_ulxc": 90900000000,
+    "spent_ulxc": 28000000000,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Research",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 16500000000,
+      "spent_ulxc": 12400000000,
+      "created_at": "2026-09-14T09:00:00Z"
+     },
+     {
+      "id": "agt_sales",
+      "name": "Sales",
+      "colour": "orchid",
+      "face": "squircle",
+      "balance_ulxc": 12000000000,
+      "spent_ulxc": 11000000000,
+      "created_at": "2026-10-05T09:00:00Z"
+     },
+     {
+      "id": "agt_ops",
+      "name": "Ops",
+      "colour": "lemon",
+      "face": "flower",
+      "balance_ulxc": 5400000000,
+      "spent_ulxc": 4600000000,
+      "created_at": "2026-10-09T09:00:00Z",
+      "paused_at": "2026-10-21T17:00:00Z"
+     }
+    ],
+    "all_paused_at": "2026-10-22T07:00:00Z"
+   },
+   "/api/chats": {
+    "chats": [
+     {
+      "kind": "agent",
+      "id": "agt_research",
+      "name": "Research",
+      "colour": "cobalt",
+      "face": "circle",
+      "state": "paused",
+      "line": "request",
+      "preview": "Needs your yes · $340.00",
+      "at": "2026-10-22T08:17:00Z",
+      "waiting": 1,
+      "unread": 0
+     },
+     {
+      "kind": "agent",
+      "id": "agt_sales",
+      "name": "Sales",
+      "colour": "orchid",
+      "face": "squircle",
+      "state": "paused",
+      "line": "request",
+      "preview": "Needs your yes · $90.00",
+      "at": "2026-10-22T07:41:00Z",
+      "waiting": 1,
+      "unread": 0
+     },
+     {
+      "kind": "room",
+      "id": "room_lisbon",
+      "name": "Lisbon trip",
+      "line": "room",
+      "preview": "2 of 5 tasks taken · €1,240.00 held",
+      "at": "2026-10-21T18:20:00Z",
+      "waiting": 0,
+      "unread": 0,
+      "tasks": {
+       "total": 5,
+       "taken": 2
+      },
+      "held": {
+       "minor": 124000,
+       "currency": "EUR"
+      }
+     },
+     {
+      "kind": "agent",
+      "id": "agt_ops",
+      "name": "Ops",
+      "colour": "lemon",
+      "face": "flower",
+      "state": "paused",
+      "line": "paused",
+      "preview": "Paused. It pays nothing",
+      "at": "2026-10-21T17:00:00Z",
+      "waiting": 0,
+      "unread": 0
+     },
+     {
+      "kind": "help",
+      "id": "help",
+      "name": "Talyvor Help",
+      "line": "help",
+      "preview": "Ask how anything in Talyvor works",
+      "at": null,
+      "waiting": 0,
+      "unread": 0
+     }
+    ]
+   }
+  },
+  "phoneKey": true
+ },
+ {
+  "route": "/",
+  "screen": "b68-72",
+  "name": "sheet",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); await P.openSheet('pauseAll')",
+  "words": "report",
+  "why": "the reference's rows are its own sample (Juno, Scout, Pixel) and its words are Pocket Live's (Resume); the build keeps the phone's own start again (B68.72 point 3)",
+  "press": [
+   "Pause every agent"
+  ]
+ },
+ {
+  "route": "/",
+  "screen": "b68-72",
+  "name": "start-sheet",
+  "live": "P.S.phase = 'p1'; await P.goTab('home'); await P.openSheet('pauseAll'); [...document.querySelectorAll('#ph button')].find((b) => b.textContent.trim() === 'Pause every agent').click(); await new Promise((r) => setTimeout(r, 900)); if (P.sheet) await P.closeSheet()",
+  "words": "report",
+  "why": "the reference's rows are its own sample (Juno, Scout, Pixel) and its words are Pocket Live's (Resume); the build keeps the phone's own start again (B68.72 point 3)",
+  "answers": {
+   "/api/agents": {
+    "workspace_balance_ulxc": 124800000000,
+    "allocated_ulxc": 33900000000,
+    "unallocated_ulxc": 90900000000,
+    "spent_ulxc": 28000000000,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Research",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 16500000000,
+      "spent_ulxc": 12400000000,
+      "created_at": "2026-09-14T09:00:00Z"
+     },
+     {
+      "id": "agt_sales",
+      "name": "Sales",
+      "colour": "orchid",
+      "face": "squircle",
+      "balance_ulxc": 12000000000,
+      "spent_ulxc": 11000000000,
+      "created_at": "2026-10-05T09:00:00Z"
+     },
+     {
+      "id": "agt_ops",
+      "name": "Ops",
+      "colour": "lemon",
+      "face": "flower",
+      "balance_ulxc": 5400000000,
+      "spent_ulxc": 4600000000,
+      "created_at": "2026-10-09T09:00:00Z",
+      "paused_at": "2026-10-21T17:00:00Z"
+     }
+    ],
+    "all_paused_at": "2026-10-22T07:00:00Z"
+   },
+   "/api/chats": {
+    "chats": [
+     {
+      "kind": "agent",
+      "id": "agt_research",
+      "name": "Research",
+      "colour": "cobalt",
+      "face": "circle",
+      "state": "paused",
+      "line": "request",
+      "preview": "Needs your yes · $340.00",
+      "at": "2026-10-22T08:17:00Z",
+      "waiting": 1,
+      "unread": 0
+     },
+     {
+      "kind": "agent",
+      "id": "agt_sales",
+      "name": "Sales",
+      "colour": "orchid",
+      "face": "squircle",
+      "state": "paused",
+      "line": "request",
+      "preview": "Needs your yes · $90.00",
+      "at": "2026-10-22T07:41:00Z",
+      "waiting": 1,
+      "unread": 0
+     },
+     {
+      "kind": "room",
+      "id": "room_lisbon",
+      "name": "Lisbon trip",
+      "line": "room",
+      "preview": "2 of 5 tasks taken · €1,240.00 held",
+      "at": "2026-10-21T18:20:00Z",
+      "waiting": 0,
+      "unread": 0,
+      "tasks": {
+       "total": 5,
+       "taken": 2
+      },
+      "held": {
+       "minor": 124000,
+       "currency": "EUR"
+      }
+     },
+     {
+      "kind": "agent",
+      "id": "agt_ops",
+      "name": "Ops",
+      "colour": "lemon",
+      "face": "flower",
+      "state": "paused",
+      "line": "paused",
+      "preview": "Paused. It pays nothing",
+      "at": "2026-10-21T17:00:00Z",
+      "waiting": 0,
+      "unread": 0
+     },
+     {
+      "kind": "help",
+      "id": "help",
+      "name": "Talyvor Help",
+      "line": "help",
+      "preview": "Ask how anything in Talyvor works",
+      "at": null,
+      "waiting": 0,
+      "unread": 0
+     }
+    ]
+   }
+  },
+  "press": [
+   "Start every agent again"
+  ],
+  "phoneKey": true
+ }
+]
