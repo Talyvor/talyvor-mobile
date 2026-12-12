@@ -354,3 +354,110 @@ fn only_devices_lens_registered_get_in() {
     bob.add_members(&group3, &eve.key_packages(1).unwrap())
         .unwrap();
 }
+
+// B68.29 — a second device approved by one the person has, and the backup sealed under their recovery code.
+
+/// What Lens checks an approval against (internal/economy/chat_devices.go ChatDeviceApprovalMessage).
+fn lens_approval_message(challenge: &str, new_key: &[u8]) -> Vec<u8> {
+    use base64_url_for_test as b64;
+    format!("talyvor-chat-device-v1:{challenge}:{}", b64(new_key)).into_bytes()
+}
+
+fn base64_url_for_test(bytes: &[u8]) -> String {
+    const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let n = chunk
+            .iter()
+            .enumerate()
+            .fold(0u32, |n, (i, b)| n | (*b as u32) << (16 - 8 * i));
+        for i in 0..=chunk.len() {
+            out.push(A[(n >> (18 - 6 * i) & 63) as usize] as char);
+        }
+    }
+    out
+}
+
+#[test]
+fn a_device_approves_a_new_one_over_lens_challenge_and_nothing_else() {
+    use openmls_traits::crypto::OpenMlsCrypto as _;
+    let old = device("old-phone");
+    let new = device("new-phone");
+    let challenge = "q0Zb3h-Lp_9xY2";
+    let signature = old
+        .approve_device(challenge.as_bytes(), &new.signature_public_key())
+        .expect("approve");
+    openmls_rust_crypto::RustCrypto::default()
+        .verify_signature(
+            openmls_traits::types::SignatureScheme::ED25519,
+            &lens_approval_message(challenge, &new.signature_public_key()),
+            &old.signature_public_key(),
+            &signature,
+        )
+        .expect("Lens's check passes");
+    // Nothing but a base64url challenge and a 32-byte key: the key can't be made to sign another message.
+    assert_eq!(
+        old.approve_device(b"a:b", &new.signature_public_key()),
+        Err(Error::BadCall)
+    );
+    assert_eq!(
+        old.approve_device(b"", &new.signature_public_key()),
+        Err(Error::BadCall)
+    );
+    assert_eq!(
+        old.approve_device(challenge.as_bytes(), &[7; 31]),
+        Err(Error::BadCall)
+    );
+    assert_eq!(
+        old.approve_device(challenge.as_bytes(), &old.signature_public_key()),
+        Err(Error::BadCall)
+    );
+}
+
+#[test]
+fn a_backup_opens_with_the_recovery_code_and_a_wrong_code_restores_nothing() {
+    let code = b"7KQ2M9XHB4TRWZ1C6PDF3NJ8VG5S0AYE";
+    let mut old = device("old-phone");
+    assert!(old.seal_backup(b"history").is_err(), "no code, no backup");
+    old.set_backup_secret(code).expect("code");
+    assert_eq!(old.set_backup_secret(b"short"), Err(Error::BadCall));
+    let sealed = old.seal_backup(b"Lunch at one?").expect("seal");
+    assert!(
+        !sealed.windows(13).any(|w| w == b"Lunch at one?"),
+        "the backup is sealed"
+    );
+    assert_ne!(
+        sealed,
+        old.seal_backup(b"Lunch at one?").unwrap(),
+        "a fresh salt and nonce each time"
+    );
+
+    // A new phone: a wrong code, a changed byte, or a backup cut short open nothing and leave it without a code.
+    let mut new = device("new-phone");
+    assert!(new
+        .open_backup(b"7KQ2M9XHB4TRWZ1C6PDF3NJ8VG5S0AYF", &sealed)
+        .is_err());
+    let mut altered = sealed.clone();
+    *altered.last_mut().unwrap() ^= 1;
+    assert!(new.open_backup(code, &altered).is_err());
+    assert!(new.open_backup(code, &sealed[..20]).is_err());
+    assert!(
+        new.seal_backup(b"x").is_err(),
+        "a refused restore sets no code"
+    );
+
+    // The right code: the history, and the new phone backs up under the same code from now on.
+    assert_eq!(
+        new.open_backup(code, &sealed).expect("open"),
+        b"Lunch at one?"
+    );
+    let again = new.seal_backup(b"and more").expect("seal");
+    let mut third = device("third-phone");
+    assert_eq!(third.open_backup(code, &again).expect("open"), b"and more");
+
+    // The code survives the phone's saved state; the device's own keys never go in a backup.
+    let reloaded = Device::load(&new.save()).expect("load");
+    assert!(reloaded.seal_backup(b"x").is_ok());
+    let key = new.signature_public_key();
+    assert!(!again.windows(key.len()).any(|w| w == key.as_slice()));
+}

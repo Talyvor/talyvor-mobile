@@ -52,6 +52,14 @@ pub mod op {
     pub const MEMBERS: u32 = 18;
     /// `[group id]` → `[epoch]`.
     pub const EPOCH: u32 = 19;
+    /// `[challenge, new device's signature key]` → `[signature]`: B68.29's approval of a new device.
+    pub const APPROVE_DEVICE: u32 = 20;
+    /// `[secret]` → `[]`: the recovery code backups are sealed under.
+    pub const SET_BACKUP_SECRET: u32 = 21;
+    /// `[history]` → `[sealed backup]`.
+    pub const SEAL_BACKUP: u32 = 22;
+    /// `[secret, sealed backup]` → `[history]`; a wrong secret opens nothing.
+    pub const OPEN_BACKUP: u32 = 23;
 }
 
 /// One device, behind a lock: a native module may call from any thread.
@@ -187,6 +195,13 @@ fn run(slot: &mut Option<Device>, op: u32, args: &[&[u8]]) -> Result<Vec<Vec<u8>
         }
         op::MEMBERS => device.members(arg(0)?)?,
         op::EPOCH => vec![device.epoch(arg(0)?)?.to_be_bytes().to_vec()],
+        op::APPROVE_DEVICE => vec![device.approve_device(arg(0)?, arg(1)?)?],
+        op::SET_BACKUP_SECRET => {
+            device.set_backup_secret(arg(0)?)?;
+            vec![]
+        }
+        op::SEAL_BACKUP => vec![device.seal_backup(arg(0)?)?],
+        op::OPEN_BACKUP => vec![device.open_backup(arg(0)?, arg(1)?)?],
         _ => return Err(Error::BadCall),
     })
 }

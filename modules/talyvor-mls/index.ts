@@ -58,6 +58,14 @@ export const Op = {
   members: 18,
   /** [group id] → [epoch, 8 bytes] */
   epoch: 19,
+  /** [challenge, new device's signature key] → [signature]: B68.29, this device approves a new one of the person's */
+  approveDevice: 20,
+  /** [recovery code] → []: what backups are sealed under, kept with the keys */
+  setBackupSecret: 21,
+  /** [history] → [sealed backup] */
+  sealBackup: 22,
+  /** [recovery code, sealed backup] → [history]; a wrong code opens nothing */
+  openBackup: 23,
 } as const
 
 /** null where the app runs without it: the web and Expo Go. */
