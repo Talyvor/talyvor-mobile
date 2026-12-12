@@ -10,13 +10,17 @@ if (process.env.POCKET_SHOTS === '1') {
   const shim = path.join(__dirname, 'scripts/pocket/secure-store.js')
   // B57.67: and the approval key, which signs only in a check that holds one (`phoneKey`).
   const keys = path.join(__dirname, 'scripts/pocket/talyvor-keys.js')
+  // B68.30: and a person's chat, whose encryption runs only in the phone's own module, as sample lines.
+  const personChat = path.join(__dirname, 'scripts/pocket/person-chat.js')
   const next = config.resolver.resolveRequest
   config.resolver.resolveRequest = (context, name, platform) =>
     platform === 'web' && name === 'expo-secure-store'
       ? { type: 'sourceFile', filePath: shim }
       : platform === 'web' && name.endsWith('/modules/talyvor-keys')
         ? { type: 'sourceFile', filePath: keys }
-        : (next ?? context.resolveRequest)(context, name, platform)
+        : platform === 'web' && /(^@|\.)\/person-chat$/.test(name)
+          ? { type: 'sourceFile', filePath: personChat }
+          : (next ?? context.resolveRequest)(context, name, platform)
 }
 
 module.exports = config

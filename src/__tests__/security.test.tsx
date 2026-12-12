@@ -189,7 +189,7 @@ describe('the bundle', () => {
     const dir = mkdtempSync(join(tmpdir(), 'bundle-'))
     writeFileSync(join(dir, 'clean.js'), 'fetch("https://app.talyvor.com/api"); const dev = "http://localhost:8081"')
     expect(scan(dir)).toEqual([])
-    for (const planted of ['sk_live_' + 'a'.repeat(24), 'sk-ant-' + 'b'.repeat(30), 'AKIA' + 'C'.repeat(16), 'http://lens.talyvor.internal:8080', 'http://10.0.0.7/', 'http://localhost:4000']) {
+    for (const planted of ['sk_live_' + 'a'.repeat(24), 'sk-ant-' + 'b'.repeat(30), 'sk-' + 'd'.repeat(20) + 'T3BlbkFJ' + 'e'.repeat(20), 'AKIA' + 'C'.repeat(16), 'http://lens.talyvor.internal:8080', 'http://10.0.0.7/', 'http://localhost:4000']) {
       const d = mkdtempSync(join(tmpdir(), 'bundle-'))
       writeFileSync(join(d, 'entry.hbc'), `xx${planted}xx`)
       expect(scan(d)).toHaveLength(1)

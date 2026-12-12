@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto'
 import * as SecureStore from 'expo-secure-store'
 
 import TalyvorMls, { Op } from '../modules/talyvor-mls'
+import { eraseChatStore } from './chat-store'
 import { biometricName, checkItsYou, fromBase64url, keyGoneText, phoneName, signWithThisPhone, toBase64url } from './keys'
 
 // B68.28 — this phone's Talyvor Chat device (modules/talyvor-mls), registered with Lens (B68.21) through the BFF and
@@ -155,6 +156,7 @@ export async function removeChatDevice(client: BffClient, id: string) {
     await mls().erase()
     await SecureStore.deleteItemAsync(CHAT_DEVICE)
     await SecureStore.deleteItemAsync(BACKUP_VERSION)
+    await eraseChatStore()
   }
 }
 

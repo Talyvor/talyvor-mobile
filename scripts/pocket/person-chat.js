@@ -1,0 +1,33 @@
+// B68.30 — a person's chat in pocket-shots' web export (metro.config.js swaps it in for src/person-chat.ts): the chat's
+// encryption runs only in the phone's own module, which the web has not, so the shots draw these sample lines. Only
+// against the shots' BFF.
+if (process.env.EXPO_PUBLIC_BFF_URL !== 'https://bff.pocket-shots.invalid') throw new Error('the pocket-shots person chat loads only against the shots BFF')
+
+const at = (daysAgo, h, m) => {
+  const d = new Date()
+  d.setDate(d.getDate() - daysAgo)
+  d.setHours(h, m, 0, 0)
+  return d.toISOString()
+}
+const media = { id: 'cmed_sample', token: 'sample', key: 'A'.repeat(43), bytes: 182_400 }
+
+const lines = [
+  { key: 's1', at: at(1, 18, 5), from: 'them', said: { t: 'text', words: 'Dinner came to $240.00. Can you send me your half?' } },
+  { key: 's2', at: at(1, 18, 12), from: 'me', said: { t: 'text', words: 'On it. Here is the receipt.' } },
+  { key: 's3', at: at(1, 18, 13), from: 'me', said: { t: 'file', media, name: 'Dinner receipt.pdf', type: 'application/pdf' } },
+  { key: 'd1', at: at(0, 8, 2), from: 'talyvor', said: { t: 'device', added: 1 } },
+  { key: 's4', at: at(0, 8, 12), from: 'them', said: { t: 'voice', media, ms: 14_000 } },
+]
+
+export const MEDIA_MAX_BYTES = 100 << 20
+export const chatsOnThisPhone = () => true
+export const chatDeviceOn = async () => true
+export const openPersonChat = async () => ({ lines, unread: 0 })
+export const markPersonChatRead = async () => undefined
+export const sendWords = async (_client, _person, words) => ({ key: `s${Date.now()}`, at: new Date().toISOString(), from: 'me', said: { t: 'text', words } })
+export const sendMedia = async () => {
+  throw new Error('Not sent. Check your connection and try again.')
+}
+export const mediaFile = async () => {
+  throw new Error('no media in the shots')
+}

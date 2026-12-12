@@ -117,9 +117,17 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Talyvor uses the camera to scan a code, such as the one your new phone shows to link it to your chats.",
+          "cameraPermission": "Talyvor uses the camera to scan a code, such as the one your new phone shows to link it to your chats, and to take a photo you send in a chat.",
           "microphonePermission": false,
           "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Talyvor opens your photos only when you choose one to send in a chat.",
+          "cameraPermission": "Talyvor uses the camera to scan a code, such as the one your new phone shows to link it to your chats, and to take a photo you send in a chat.",
+          "microphonePermission": false
         }
       ],
       "./plugins/with-android-widget-links",
