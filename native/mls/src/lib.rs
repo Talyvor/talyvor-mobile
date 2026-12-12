@@ -19,6 +19,8 @@ use openmls::prelude::*;
 use openmls_basic_credential::SignatureKeyPair;
 use openmls_memory_storage::MemoryStorage;
 use openmls_rust_crypto::RustCrypto;
+use openmls_traits::signatures::Signer as _;
+use openmls_traits::types::{AeadType, HashType};
 use openmls_traits::OpenMlsProvider;
 
 pub mod ffi;
@@ -31,6 +33,17 @@ pub const CALL_KEY_LABEL: &str = "talyvor call";
 
 const STATE_MAGIC: &[u8; 6] = b"TLVMLS";
 const STATE_VERSION: u8 = 1;
+
+/// B68.29 — what a device signs to approve another (Lens's ChatDeviceApprovalMessage), before the
+/// challenge, a colon and the new device's key in base64url.
+const APPROVAL_PREFIX: &[u8] = b"talyvor-chat-device-v1:";
+const BACKUP_MAGIC: &[u8; 6] = b"TLVBAK";
+const BACKUP_VERSION: u8 = 1;
+const BACKUP_INFO: &[u8] = b"talyvor-chat-backup-v1";
+/// Where the backup secret is kept in the device's state; OpenMLS's own keys never start with it.
+const BACKUP_SECRET_KEY: &[u8] = b"talyvor/backup-secret";
+/// A recovery code carries 160 bits; nothing shorter than 16 bytes seals a backup.
+const BACKUP_SECRET_MIN: usize = 16;
 
 /// Why an operation was refused. It never carries key material, plaintext or a member's identity,
 /// so the app may report it.
@@ -446,6 +459,95 @@ impl Device {
         Ok(self.group(group_id)?.is_active())
     }
 
+    /// B68.29 — this device's approval of a new device of the same person: its signature, by this
+    /// device's key, over Lens's challenge and the new device's Ed25519 key, as Lens checks it (B68.21,
+    /// ChatDeviceApprovalMessage). It signs nothing else: the challenge must be base64url and the key
+    /// 32 bytes, another device's, so the message can only ever be an approval of that one key.
+    pub fn approve_device(&self, challenge: &[u8], new_signature_key: &[u8]) -> Result<Vec<u8>> {
+        let base64url = |c: &u8| c.is_ascii_alphanumeric() || *c == b'-' || *c == b'_';
+        if challenge.is_empty() || challenge.len() > 256 || !challenge.iter().all(base64url) {
+            return Err(Error::BadCall);
+        }
+        if new_signature_key.len() != 32 || new_signature_key == self.signer.public() {
+            return Err(Error::BadCall);
+        }
+        let mut message = APPROVAL_PREFIX.to_vec();
+        message.extend_from_slice(challenge);
+        message.push(b':');
+        message.extend_from_slice(encode_base64url(new_signature_key).as_bytes());
+        self.signer
+            .sign(&message)
+            .map_err(|_| Error::Mls("signature"))
+    }
+
+    /// B68.29 — the secret this device's backups are sealed under: the bytes of the person's recovery
+    /// code (or, later, a passkey's PRF output). Kept in the device's state, so it stays under the
+    /// phone's key store with the keys.
+    pub fn set_backup_secret(&mut self, secret: &[u8]) -> Result<()> {
+        if secret.len() < BACKUP_SECRET_MIN {
+            return Err(Error::BadCall);
+        }
+        self.provider
+            .storage
+            .values
+            .write()
+            .expect("storage lock")
+            .insert(BACKUP_SECRET_KEY.to_vec(), secret.to_vec());
+        Ok(())
+    }
+
+    fn backup_secret(&self) -> Option<Vec<u8>> {
+        let values = self.provider.storage.values.read().expect("storage lock");
+        values.get(BACKUP_SECRET_KEY).cloned()
+    }
+
+    /// B68.29 — `history` sealed under the backup secret, for Lens to keep without opening it (B68.25):
+    /// a fresh salt and nonce, a key from HKDF-SHA256 over the secret, then AES-256-GCM. The device's
+    /// own keys are never in it: a phone that restores keeps the keys the person approved it with.
+    pub fn seal_backup(&self, history: &[u8]) -> Result<Vec<u8>> {
+        let secret = self
+            .backup_secret()
+            .ok_or(Error::Refused("no recovery code on this device"))?;
+        let rand = self.provider.rand();
+        let salt = rand.random_vec(16).map_err(|_| Error::Mls("random"))?;
+        let nonce = rand.random_vec(12).map_err(|_| Error::Mls("random"))?;
+        let mut out = BACKUP_MAGIC.to_vec();
+        out.push(BACKUP_VERSION);
+        out.extend_from_slice(&salt);
+        let key = backup_key(self.provider.crypto(), &salt, &secret)?;
+        let sealed = self
+            .provider
+            .crypto()
+            .aead_encrypt(AeadType::Aes256Gcm, &key, history, &nonce, &out)
+            .map_err(|_| Error::Mls("seal"))?;
+        out.extend_from_slice(&nonce);
+        out.extend_from_slice(&sealed);
+        Ok(out)
+    }
+
+    /// B68.29 — the history in a backup [`Device::seal_backup`] made under `secret`. A wrong secret, or
+    /// bytes changed or cut short, open nothing and change nothing. Once it opens, `secret` becomes
+    /// this device's backup secret, so it backs up under the same recovery code from then on.
+    pub fn open_backup(&mut self, secret: &[u8], sealed: &[u8]) -> Result<Vec<u8>> {
+        const HEADER: usize = 6 + 1 + 16;
+        if sealed.len() < HEADER + 12 + 16
+            || &sealed[..6] != BACKUP_MAGIC
+            || sealed[6] != BACKUP_VERSION
+        {
+            return Err(Error::Refused("not a backup"));
+        }
+        let (header, rest) = sealed.split_at(HEADER);
+        let (nonce, ciphertext) = rest.split_at(12);
+        let key = backup_key(self.provider.crypto(), &header[7..], secret)?;
+        let history = self
+            .provider
+            .crypto()
+            .aead_decrypt(AeadType::Aes256Gcm, &key, ciphertext, nonce, header)
+            .map_err(|_| Error::Refused("the backup did not open"))?;
+        self.set_backup_secret(secret)?;
+        Ok(history)
+    }
+
     /// Every key and every group's state, as bytes for the app to keep under the phone's key store.
     /// They hold private keys: never log them and never keep them unencrypted.
     pub fn save(&self) -> Vec<u8> {
@@ -589,6 +691,36 @@ impl Device {
         }
         Ok(group)
     }
+}
+
+/// The backup's key: HKDF-SHA256 over the person's secret, under the backup's own salt.
+fn backup_key(crypto: &RustCrypto, salt: &[u8], secret: &[u8]) -> Result<Vec<u8>> {
+    if secret.len() < BACKUP_SECRET_MIN {
+        return Err(Error::BadCall);
+    }
+    let prk = crypto
+        .hkdf_extract(HashType::Sha2_256, salt, secret)
+        .map_err(|_| Error::Mls("key"))?;
+    let key = crypto
+        .hkdf_expand(HashType::Sha2_256, prk.as_slice(), BACKUP_INFO, 32)
+        .map_err(|_| Error::Mls("key"))?;
+    Ok(key.as_slice().to_vec())
+}
+
+/// Base64url without padding, as Lens writes a key into an approval.
+fn encode_base64url(bytes: &[u8]) -> String {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let n = chunk
+            .iter()
+            .enumerate()
+            .fold(0u32, |n, (i, b)| n | u32::from(*b) << (16 - 8 * i));
+        for i in 0..=chunk.len() {
+            out.push(char::from(ALPHABET[(n >> (18 - 6 * i) & 63) as usize]));
+        }
+    }
+    out
 }
 
 fn identity_of(credential: &Credential) -> Vec<u8> {

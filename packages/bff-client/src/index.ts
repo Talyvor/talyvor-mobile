@@ -1417,14 +1417,16 @@ export interface ChatDevice {
   has_last_resort: boolean
 }
 
-/** B68.28 — a new chat device, its MLS keys base64url, approved by the phone's key over the challenge. */
+/** B68.28 — a new chat device, its MLS keys base64url: the person's first approved by the phone's key over the
+ * challenge, every later one by one of their live chat devices (B68.29), its MLS key over Lens's approval message. */
 export interface ChatDeviceRegistration {
   name: string
   ciphersuite: number
   signature_key: string
   credential: string
   challenge: string
-  assertion: DeviceAssertion
+  assertion?: DeviceAssertion
+  approval?: { device_id: string; signature: string }
 }
 
 /** B68.28 — someone's live chat devices (Lens economy.ChatDirectoryEntry); a claim hands one key package per device. */
@@ -1596,7 +1598,7 @@ const e = encodeURIComponent
 
 /** B61.27 — `onLocked` hears every 423: the BFF has locked the phone's session (suite B61.25), and only unlocking opens it. */
 export function createBffClient(baseUrl: string, token: () => string | null, fetchImpl: typeof fetch = fetch, onLocked?: () => void) {
-  async function send(method: string, path: string, body: string | FormData | undefined, headers: Record<string, string>): Promise<Response> {
+  async function send(method: string, path: string, body: string | FormData | Uint8Array<ArrayBuffer> | undefined, headers: Record<string, string>): Promise<Response> {
     const t = token()
     if (t) headers.Authorization = `Bearer ${t}`
     const res = await fetchImpl(baseUrl + path, { method, headers, body })
@@ -2105,6 +2107,20 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     /** The Welcomes waiting for the device after the id after. */
     chatWelcomes: async (deviceId: string, after: number) =>
       (await call<{ welcomes: { id: number; welcome: string; sent_at: string }[] | null }>('GET', `/api/chat/devices/${e(deviceId)}/welcomes?after=${after}`)).welcomes ?? [],
+    /** B68.29 — the person's sealed chat backup (Lens B68.25), written from one of their chat devices over the version it
+     * last saw (0: none yet). Lens can't open it. 409 when another of their devices wrote first. */
+    putChatBackup: async (deviceId: string, baseVersion: number, sealed: Uint8Array<ArrayBuffer>) =>
+      (await (
+        await send('PUT', `/api/chat/backup?device_id=${e(deviceId)}&base_version=${baseVersion}`, sealed, {
+          Accept: 'application/json',
+          'Content-Type': 'application/octet-stream',
+        })
+      ).json()) as { version: number },
+    /** B68.29 — the sealed backup and its version; 404 when there is none. */
+    chatBackup: async (deviceId: string) => {
+      const res = await send('GET', `/api/chat/backup?device_id=${e(deviceId)}`, undefined, { Accept: 'application/octet-stream' })
+      return { version: Number(res.headers.get('Chat-Backup-Version') ?? 0), sealed: new Uint8Array(await res.arrayBuffer()) }
+    },
     /** B68.19 — a Room, its members and who this workspace is in it. */
     room: (id: string) => call<RoomDetail>('GET', `/api/rooms/${e(id)}`),
     /** B68.19 — a Room's tasks board. */

@@ -35,6 +35,7 @@ import { fonts, useTheme } from '@/theme'
 // B57.225 — Sign out everywhere, the web's Connect your AI card (suite B52.9, B57.158), above signing out of this phone.
 // B68.14 — You, the fourth tab (design/talyvor-chat CHAT-DESIGN.md section 1): Settings as it was, with no Back. The AI
 // chat, no longer a tab, opens from Help's card for a workspace that has it (B59.3).
+// B68.29 — Your devices, under Security keys: the phones the person chats on, adding one, and the chats' backup.
 
 type HelpRow = { to: '/help' | '/chat' | '/settings/help' | '/settings/data' | '/settings/close'; icon: IconName; title: string; line?: string }
 
@@ -114,6 +115,21 @@ export default function SettingsScreen() {
           {/* B61.27 — Face ID on or off for opening the app. */}
           <UnlockSettings />
           <SecurityKeys />
+          {/* B68.29 — the phones the person chats on, adding one, and the backup of their chats. */}
+          <Card>
+            <Row
+              first
+              left={
+                <View style={tile}>
+                  <Icon name="phone" size={18} color={c.ink} />
+                </View>
+              }
+              title="Your devices"
+              sub="The phones you chat on, and your backup"
+              right={<Icon name="chev" size={16} color={c.ink3} />}
+              onPress={() => router.push('/settings/devices')}
+            />
+          </Card>
           {account?.account_type === 'business' ? (
             <TeamAndRoles />
           ) : account ? (

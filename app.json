@@ -114,6 +114,14 @@
       "expo-font",
       "expo-image",
       "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Talyvor uses the camera to scan a code, such as the one your new phone shows to link it to your chats.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       "./plugins/with-android-widget-links",
       "./plugins/with-app-shortcuts",
       "./plugins/with-tls-only",
