@@ -106,3 +106,49 @@ export function StartEveryAgentSheet({ visible, signs, onClose, onStarted }: { v
     </BottomSheet>
   )
 }
+
+/** B68.72 — the chat list's strip while every agent is paused (Talyvor Chat screen 23): ink, in the page's colour, on
+ * every filter and never counted as waiting. Its one button starts them straight away, signed with this phone's key as
+ * the sheet's is; with the key off it opens the sheet, which says where to start them. `onStarted` once Lens has. */
+export function EveryAgentPausedStrip({ signs, onSheet, onStarted }: { signs: boolean | null; onSheet: () => void; onStarted: () => void }) {
+  const { client } = useSession()
+  const { c } = useTheme()
+  const [busy, setBusy] = useState(false)
+  const [said, setSaid] = useState('')
+  const off = signs === null || busy
+  const label = signs ? `Start them with ${biometricName}` : 'Start them again'
+
+  const start = async () => {
+    setBusy(true)
+    setSaid('')
+    const why = await resumeWithThisPhone(client, null, 'Start every agent', ON_WEB)
+    setBusy(false)
+    if (why) return setSaid(why)
+    play('resume')
+    onStarted()
+  }
+
+  return (
+    <View testID="every-agent-paused" style={{ gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 22, backgroundColor: c.ink }}>
+      <View style={{ gap: 2 }}>
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, lineHeight: 21, color: c.page }}>Every agent is paused</Text>
+        <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, lineHeight: 19, color: c.page, opacity: 0.78 }}>Nothing they ask for is paid until you start them again.</Text>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={busy ? undefined : label}
+        accessibilityState={{ disabled: off }}
+        accessibilityHint={off ? (busy ? 'Starting…' : 'Reading…') : undefined}
+        disabled={off}
+        onPress={() => (signs ? void start() : onSheet())}
+        style={({ pressed }) => [
+          { alignSelf: 'flex-start', minHeight: 44, borderRadius: 999, paddingHorizontal: 18, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: c.page },
+          (pressed || off) && { opacity: 0.6 },
+        ]}>
+        {signs ? <Icon name="faceid" size={18} color={c.ink} /> : null}
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink }}>{busy ? 'Starting…' : label}</Text>
+      </Pressable>
+      {said ? <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, lineHeight: 19, color: c.page }}>{said}</Text> : null}
+    </View>
+  )
+}

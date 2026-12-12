@@ -60,7 +60,8 @@ const BFF = 'https://bff.pocket-shots.invalid'
 const REFERENCE = resolve(process.env.POCKET_REFERENCE || join(homedir(), 'talyvor-queue/design/pocket'))
 const LIVE = resolve(process.env.POCKET_LIVE_REFERENCE || join(homedir(), 'talyvor-queue/design/pocket-live'))
 const LAUNCH_PACK = resolve(process.env.LAUNCH_PACK_REFERENCE || join(homedir(), 'talyvor-queue/design/launch-pack/design'))
-const SIZE = { width: 390, height: 844 }
+// B68.72: POCKET_SHOTS_WIDTH shoots the app narrower, as 360 for the smallest phone; the default is 390.
+const SIZE = { width: Number(process.env.POCKET_SHOTS_WIDTH) || 390, height: 844 }
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf', '.ico': 'image/x-icon' }
 
 const [item, checksArg] = process.argv.slice(2)
@@ -250,7 +251,7 @@ async function sideBySide(appPng, refPng, file, caption) {
   const img = (b, w) => `<img style="display:block;width:${w}px" src="data:image/png;base64,${b.toString('base64')}">`
   await page.setContent(
     `<body style="margin:0;background:#888;font:14px sans-serif"><div style="display:flex;gap:24px;align-items:flex-start;padding:16px;width:max-content">` +
-      `<figure style="margin:0">${img(appPng, SIZE.width)}<figcaption>The app at 390x844</figcaption></figure>` +
+      `<figure style="margin:0">${img(appPng, SIZE.width)}<figcaption>The app at ${SIZE.width}x844</figcaption></figure>` +
       `<figure style="margin:0">${img(refPng, SIZE.width)}<figcaption>${caption}</figcaption></figure></div></body>`,
   )
   await page.locator('body > div').screenshot({ path: file })
@@ -262,7 +263,7 @@ for (const c of checks) {
   console.log(`\n${label} — the app at ${c.route}`)
   const ref = await reference(c)
   const { ctx, page } = await app(c)
-  const file = join(OUT, `${label}-390.png`)
+  const file = join(OUT, `${label}-${SIZE.width}.png`)
   await sideBySide(await page.screenshot(), ref.png, file, c.launchPack ? `Launch pack ${c.launchPack}` : c.live !== undefined ? 'Pocket Live' : 'Pocket reference')
   console.log(`  wrote ${file.slice(REPO.length + 1)}`)
   const hay = normalise(await page.evaluate(`(${haystackOf})(document.body)`))

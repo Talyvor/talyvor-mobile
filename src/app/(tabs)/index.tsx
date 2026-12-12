@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from 'expo-router'
-import { useCallback, useEffect, useState } from 'react'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useAccount } from '@/account'
@@ -11,6 +11,7 @@ import { KeyRecoveryCard } from '@/components/key-recovery-card'
 import { MoneyLabel, paymentRequestCapabilities } from '@/components/money-label'
 import { PhoneKeyCard } from '@/components/phone-key-card'
 import { PreparedPaymentCard, decidedPrepared, pendingPrepared } from '@/components/prepared-payment-card'
+import { EveryAgentPausedStrip, StartEveryAgentSheet, useSigns } from '@/components/start-every-agent'
 import { LoadState, Screen, useLoad } from '@/components/ui'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
@@ -21,7 +22,9 @@ import { setWaiting } from '@/waiting'
  * All, Agents and Rooms, and one frosted card of rows from /api/chats, Talyvor Help last. An agent's request waiting
  * is its row's "Needs your yes", first in the list; its row opens the agent's page, where the request is approved,
  * until B68.16 draws its chat. A payment an assistant prepared, a key asking to join and a recovery have no row, so
- * they stay above the list, and what was decided and this phone's key stay under it. A link to Agents opens the Agents filter (B68.14). */
+ * they stay above the list, and what was decided and this phone's key stay under it. A link to Agents opens the Agents filter (B68.14).
+ * B68.72 — screen 23: Pause every agent has a second door here, beside Search, for an account with an agent; while every
+ * agent is paused it starts them again, and a strip above the list says they are paused, read from the book as Money reads it. */
 export default function ChatsScreen() {
   const { c } = useTheme()
   const { client } = useSession()
@@ -47,9 +50,22 @@ export default function ChatsScreen() {
       decidedPrepared(client).catch(() => []),
     ])
     const decided = (approvals?.approvals ?? []).filter((a) => a.status !== 'pending')
-    return { chats, accounts: accounts.accounts ?? [], prepared, agents: book?.agents ?? [], decided, preparedDecided }
+    return { chats, accounts: accounts.accounts ?? [], prepared, agents: book?.agents ?? [], allPaused: !!book?.all_paused_at, decided, preparedDecided }
   }, [client])
   const { data, error, loading, reload } = useLoad(load)
+  // Back from a sheet over the list (Pause every agent, an agent's chat), the list reads again: what was paused or
+  // started there shows here. The first focus is the first read's.
+  const focused = useRef(false)
+  useFocusEffect(
+    useCallback(() => {
+      if (focused.current) reload()
+      focused.current = true
+    }, [reload]),
+  )
+  const signs = useSigns()
+  const [starting, setStarting] = useState(false)
+  const hasAgents = !!data?.agents.some((a) => !a.archived_at)
+  const allPaused = hasAgents && !!data?.allPaused
   const waiting = data ? data.chats.reduce((n, r) => n + r.waiting, 0) + data.prepared.length : 0
   useEffect(() => {
     if (data) setWaiting(waiting)
@@ -66,6 +82,13 @@ export default function ChatsScreen() {
         <View style={{ justifyContent: 'center' }}>
           <MoneyLabel capability={capabilities} />
         </View>
+        {hasAgents ? (
+          allPaused ? (
+            <RoundButton icon="play" label="Start every agent again" onPress={() => setStarting(true)} />
+          ) : (
+            <RoundButton icon="pause" label="Pause every agent" onPress={() => router.push('/pause-all')} />
+          )
+        ) : null}
         <RoundButton icon="search" label="Search chats" onPress={() => setSearch((s) => (s === null ? '' : null))} />
         <RoundButton icon="plus" label="New" onPress={() => setMaking(true)} />
       </View>
@@ -74,6 +97,7 @@ export default function ChatsScreen() {
       {/* A recovery of this account's key started without the code is said on the first screen too, not only on Money. */}
       <KeyRecoveryCard />
       <Filters on={filter} onPick={setFilter} />
+      {allPaused ? <EveryAgentPausedStrip signs={signs} onSheet={() => setStarting(true)} onStarted={reload} /> : null}
       {/* Mounted on every filter, so the count of keys waiting and a push's sheet do not wait for All. */}
       <View style={all ? undefined : { display: 'none' }}>
         <KeyEnrolmentCards onWaiting={() => undefined} open={params.enrolment} />
@@ -85,6 +109,15 @@ export default function ChatsScreen() {
       {all && !search && data ? <DecidedApprovals decided={data.decided} agents={data.agents} prepared={data.preparedDecided} /> : null}
       {all && !search ? <PhoneKeyCard /> : null}
       <NewSheet open={making} onClose={() => setMaking(false)} />
+      <StartEveryAgentSheet
+        visible={starting}
+        signs={signs}
+        onClose={() => setStarting(false)}
+        onStarted={() => {
+          setStarting(false)
+          reload()
+        }}
+      />
     </Screen>
   )
 }

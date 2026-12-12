@@ -1917,6 +1917,131 @@ describe('B57.71 Pause every agent, and starting again with Face ID', () => {
   })
 })
 
+// B68.72 — Talyvor Chat screen 23: Pause every agent's second door, on the chat list's top row, and the strip while
+// every agent is paused. The sheets are B57.71's, unchanged; Money keeps its own door (B61.54's test above).
+describe('B68.72 Pause every agent from the chat list', () => {
+  beforeEach(() => {
+    mockStore.clear()
+    mockStore.set('talyvor.session', JSON.stringify({ token: 'session-1', expires_at: '2099-01-01T00:00:00Z' }))
+    mockPhone.face = true
+    mockPhone.reasons = []
+  })
+  const FILTERS = ['All', 'Agents', 'Rooms']
+  const allCalls = (calls: ReturnType<typeof mockBff>) => calls.filter((c) => c.method === 'POST' && /^\/api\/agents\/(pause|resume)-all/.test(c.path))
+  const signOn = () => {
+    mockStore.set('talyvor.device-key', 'dev_1')
+    mockStore.set('talyvor.device-workspace', 'ws_1')
+  }
+  const open = async () => {
+    await renderRouter('./src/app', { initialUrl: '/' })
+    await screen.findByTestId('chat-list')
+  }
+
+  test('on every filter the top row has Pause every agent, which opens the pause sheet; Not now comes back, and pausing shows the strip and the play button', async () => {
+    signOn()
+    const calls = mockBff()
+    await open()
+    for (const f of FILTERS) {
+      await fireEvent.press(screen.getByRole('tab', { name: f }))
+      expect(screen.getByRole('button', { name: 'Pause every agent' })).toBeTruthy()
+      expect(screen.queryByTestId('every-agent-paused')).toBeNull()
+    }
+    await fireEvent.press(screen.getByRole('tab', { name: 'All' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'Pause every agent' }))
+    expect(await screen.findByText('Pause every agent?')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: 'Not now' }))
+    await waitFor(() => expect(screen).toHavePathname('/'))
+    expect(allCalls(calls)).toEqual([])
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Pause every agent' }))
+    await fireEvent.press(await screen.findByRole('button', { name: 'Pause every agent' }))
+    expect(await screen.findByText('Every agent is paused')).toBeTruthy()
+    await fireEvent.press(screen.getByRole('button', { name: 'Home' }))
+    await waitFor(() => expect(screen).toHavePathname('/'))
+    const strip = await screen.findByTestId('every-agent-paused')
+    expect(within(strip).getByText('Every agent is paused')).toBeTruthy()
+    expect(within(strip).getByText('Nothing they ask for is paid until you start them again.')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Pause every agent' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Start every agent again' })).toBeTruthy()
+    expect(allCalls(calls).map((c) => c.path)).toEqual(['/api/agents/pause-all'])
+  })
+
+  test('while every agent is paused, each filter has the strip and the play button, which opens the start-again sheet as built', async () => {
+    signOn()
+    const calls = mockBff({ allPaused: true })
+    await open()
+    for (const f of FILTERS) {
+      await fireEvent.press(screen.getByRole('tab', { name: f }))
+      expect(await screen.findByTestId('every-agent-paused')).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Start every agent again' })).toBeTruthy()
+    }
+    // The strip is not something waiting: the tab still counts only the request.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Chats, 1 waiting' })).toBeTruthy())
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Start every agent again' }))
+    expect(await screen.findByText('Start every agent again?')).toBeTruthy()
+    expect(screen.getByText('An agent you paused on its own stays paused.')).toBeTruthy()
+    const buttons = screen.getAllByRole('button', { name: 'Start them with Face ID' })
+    await fireEvent.press(buttons[buttons.length - 1])
+    await waitFor(() => expect(screen.queryByTestId('every-agent-paused')).toBeNull())
+    expect(screen.getByRole('button', { name: 'Pause every agent' })).toBeTruthy()
+    expect(allCalls(calls).map((c) => c.path)).toEqual(['/api/agents/resume-all/challenge', '/api/agents/resume-all'])
+    expect(mockPhone.reasons).toEqual(['Start every agent'])
+  })
+
+  test("the strip's Start them with Face ID starts every agent straight away, signed over the resume-all challenge", async () => {
+    signOn()
+    const calls = mockBff({ allPaused: true })
+    await open()
+    const strip = await screen.findByTestId('every-agent-paused')
+    await fireEvent.press(await within(strip).findByRole('button', { name: 'Start them with Face ID' }))
+    await waitFor(() => expect(screen.queryByTestId('every-agent-paused')).toBeNull())
+    expect(screen.queryByText('Start every agent again?')).toBeNull()
+    expect(allCalls(calls).map((c) => c.path)).toEqual(['/api/agents/resume-all/challenge', '/api/agents/resume-all'])
+    expect(JSON.parse(allCalls(calls)[1].body!)).toEqual({ assertion: { device_id: 'dev_1', challenge: 'ch_resume_all', signature: 'signed:talyvor-device-v1:ch_resume_all' } })
+    expect(mockPhone.reasons).toEqual(['Start every agent'])
+    expect(screen.getByRole('button', { name: 'Pause every agent' })).toBeTruthy()
+  })
+
+  test('a cancelled Face ID on the strip starts nothing and says so; with the key off, the strip opens the sheet', async () => {
+    signOn()
+    mockPhone.face = false
+    const calls = mockBff({ allPaused: true })
+    await open()
+    let strip = await screen.findByTestId('every-agent-paused')
+    await fireEvent.press(await within(strip).findByRole('button', { name: 'Start them with Face ID' }))
+    expect(await within(strip).findByText('Nothing changed. You can try again.')).toBeTruthy()
+    expect(allCalls(calls).map((c) => c.path)).toEqual(['/api/agents/resume-all/challenge'])
+
+    mockStore.delete('talyvor.device-key')
+    const off = mockBff({ allPaused: true })
+    await open()
+    strip = await screen.findByTestId('every-agent-paused')
+    await fireEvent.press(await within(strip).findByRole('button', { name: 'Start them again' }))
+    expect(await screen.findByText('Start your agents again on the web with your passkey, or turn on Approve with Face ID on this phone.')).toBeTruthy()
+    expect(allCalls(off)).toEqual([])
+  })
+
+  test('an account with no agents has no Pause every agent and no strip', async () => {
+    mockBff({ allPaused: true })
+    const inner = globalThis.fetch
+    globalThis.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+      const path = url.replace('https://bff.test', '')
+      if (path === '/api/agents') return new Response(JSON.stringify({ agents: [], all_paused_at: '2026-10-17T08:30:00Z' }), { status: 200 })
+      if (path === '/api/chats') return new Response(JSON.stringify({ chats: [{ kind: 'help', id: 'help', name: 'Talyvor Help', line: 'help', preview: 'Ask how anything in Talyvor works', at: null, waiting: 0, unread: 0 }] }), { status: 200 })
+      return inner(url, init)
+    }) as unknown as typeof fetch
+    await open()
+    for (const f of FILTERS) {
+      await fireEvent.press(screen.getByRole('tab', { name: f }))
+      expect(screen.queryByRole('button', { name: 'Pause every agent' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Start every agent again' })).toBeNull()
+      expect(screen.queryByTestId('every-agent-paused')).toBeNull()
+    }
+    expect(screen.getByRole('button', { name: 'Search chats' })).toBeTruthy()
+  })
+})
+
 // B61.15 — Nick, 15 Nov: no LXC at all for now; every figure is in the account's own currency. Each screen a launch
 // workspace opens, with populated data and the peg read, says LXC, µLXC or ulxc nowhere: not in its text, nor in what a
 // screen reader or a field's placeholder says.

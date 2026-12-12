@@ -111,6 +111,7 @@ const ICONS = {
     </>
   ),
   pause: <Path d="M9 6.5v11M15 6.5v11" />,
+  play: <Path d="M8.5 5.8v12.4L18 12z" />,
   search: (
     <>
       <Circle cx="11" cy="11" r="6" />
