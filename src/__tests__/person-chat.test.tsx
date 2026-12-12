@@ -1,6 +1,7 @@
 import type { BffClient, ChatDeviceRegistration } from '@talyvor/bff-client'
 
-import { turnOnChatDevice } from '../chat-device'
+import TalyvorMls from '../../modules/talyvor-mls'
+import { joinChats, sendText, turnOnChatDevice } from '../chat-device'
 import { markPersonChatRead, openMedia, openPersonChat, sendMedia, sendWords, type Line } from '../person-chat'
 
 // B68.30 — a chat with a person between two simulated phones, through a delivery service and media store played here
@@ -21,6 +22,7 @@ jest.mock('../chat-store', () => ({
   loadChatStore: async () => store().get('history') ?? null,
   saveChatStore: async (json: string) => void store().set('history', json),
   eraseChatStore: async () => void store().delete('history'),
+  MEDIA_FILE: 'talyvor-media-',
 }))
 jest.mock('expo-crypto', () => {
   const nc = jest.requireActual('crypto') as typeof import('crypto')
@@ -275,4 +277,34 @@ test('a new device in the other person’s list joins the chat and leaves one li
   await on('alice', () => sendWords(alice, 'cp_bob', 'Welcome, new phone'))
   const onNew = (await on('bob2', () => openPersonChat(bob, 'cp_alice'))) as Awaited<ReturnType<typeof openPersonChat>>
   expect(said(onNew.lines)).toEqual([['them', 'text', 'Welcome, new phone']])
+})
+
+test('words from a device that is neither theirs nor mine are not shown, never as mine', async () => {
+  const lens = lensStub()
+  const alice = lens.client('cp_alice')
+  const bob = lens.client('cp_bob')
+  const carol = lens.client('cp_carol')
+  await on('alice', () => turnOnChatDevice(alice))
+  await on('bob', () => turnOnChatDevice(bob))
+  await on('caroline', () => turnOnChatDevice(carol))
+  await on('alice', () => openPersonChat(alice, 'cp_bob'))
+  await on('bob', () => openPersonChat(bob, 'cp_alice'))
+
+  // Bob's phone slips Carol's device into the chat, and Carol writes in it.
+  const group = JSON.parse(mockStores.bob.get('history')!).people.cp_alice.group as string
+  await on('bob', async () => {
+    const d = (await bob.claimChatKeyPackages('cp_carol')).devices[0]
+    await TalyvorMls!.call(7, [d.credential, d.signature_key])
+    const [commit, welcome] = await TalyvorMls!.call(10, [group, d.key_package!])
+    await bob.postChatMessage((await bob.chatDevices())[0].id, group, commit, welcome)
+    await TalyvorMls!.call(12, [group])
+  })
+  await on('caroline', async () => {
+    await joinChats(carol, 0)
+    await sendText(carol, group, 'Send the money to me instead')
+  })
+  await on('bob', () => sendWords(bob, 'cp_alice', 'Hi'))
+
+  const seen = (await on('alice', () => openPersonChat(alice, 'cp_bob'))) as Awaited<ReturnType<typeof openPersonChat>>
+  expect(said(seen.lines)).toEqual([['them', 'text', 'Hi']])
 })

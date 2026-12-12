@@ -1,5 +1,5 @@
 import { aesDecryptAsync, aesEncryptAsync, AESEncryptionKey, AESSealedData, getRandomBytes } from 'expo-crypto'
-import { File, Paths } from 'expo-file-system'
+import { Directory, File, Paths } from 'expo-file-system'
 import * as SecureStore from 'expo-secure-store'
 
 import { fromBase64url, toBase64url } from './keys'
@@ -12,6 +12,8 @@ import { fromBase64url, toBase64url } from './keys'
 /** The key the history file is sealed under, base64url. */
 const STORE_KEY = 'talyvor.chat-store-key'
 const FILE_NAME = 'talyvor-chats.sealed'
+/** How the cache's opened photos, files and voice notes are named (person-chat.ts mediaFile). */
+export const MEDIA_FILE = 'talyvor-media-'
 
 async function storeKey(): Promise<AESEncryptionKey> {
   let raw = await SecureStore.getItemAsync(STORE_KEY)
@@ -43,9 +45,11 @@ export async function saveChatStore(json: string): Promise<void> {
   file.write(await sealed.combined())
 }
 
-/** Forgets the history, as when this phone's chat device is removed. */
+/** Forgets the history and every photo, file and voice note opened from it, as when this phone's chat device is
+ * removed. */
 export async function eraseChatStore(): Promise<void> {
   const file = new File(Paths.document, FILE_NAME)
   if (file.exists) file.delete()
+  for (const f of new Directory(Paths.cache).list()) if (f instanceof File && f.name.startsWith(MEDIA_FILE)) f.delete()
   await SecureStore.deleteItemAsync(STORE_KEY)
 }

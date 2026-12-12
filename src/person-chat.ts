@@ -1,10 +1,10 @@
 import type { BffClient } from '@talyvor/bff-client'
-import { aesDecryptAsync, aesEncryptAsync, AESEncryptionKey, AESSealedData } from 'expo-crypto'
+import { aesDecryptAsync, aesEncryptAsync, AESEncryptionKey, AESSealedData, CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto'
 import { File, Paths } from 'expo-file-system'
 
 import TalyvorMls, { Op } from '../modules/talyvor-mls'
 import { joinChats, readChat, startChat, thisChatDevice } from './chat-device'
-import { loadChatStore, saveChatStore } from './chat-store'
+import { loadChatStore, MEDIA_FILE, saveChatStore } from './chat-store'
 import { fromBase64url, toBase64url } from './keys'
 
 // B68.30 — a chat with a person (CHAT-DESIGN.md section 8, screen 4), on the phone's encrypted chat device (B68.28).
@@ -114,6 +114,13 @@ async function trustTheirs(client: BffClient, personId: string) {
   return { devices: theirs.devices.map((d) => d.device_id), identities }
 }
 
+/** The identities of this person's own live chat devices, this phone's among them. */
+async function trustMine(client: BffClient) {
+  const identities = new Set<string>()
+  for (const d of await client.chatDevices()) if (!d.revoked_at) identities.add((await mls().call(Op.trust, [d.credential, d.signature_key]))[0])
+  return identities
+}
+
 /** Adds the person's devices that are new since this phone last looked to the chat. A Commit Lens refuses (another
  * one won the epoch) adds nothing, and the next read tries again. Claiming hands out one key package of each of their
  * devices; their phones give Lens more when they run low. */
@@ -148,6 +155,7 @@ export function openPersonChat(client: BffClient, personId: string): Promise<Per
     const me = await device()
     const store = await load()
     const theirs = await trustTheirs(client, personId)
+    const mine = await trustMine(client)
 
     // Invitations waiting for this phone: each chat joined is kept with its members, for whichever person it is with.
     const joined = await joinChats(client, store.welcomes)
@@ -157,7 +165,10 @@ export function openPersonChat(client: BffClient, personId: string): Promise<Per
     let chat = store.people[personId]
     if (!chat) {
       const taken = new Set(Object.values(store.people).map((p) => p.group))
-      const theirGroup = Object.keys(store.groups).find((g) => !taken.has(g) && store.groups[g].some((m) => theirs.identities.has(m)))
+      // A chat is theirs only when they are in it and nobody else is: every member is one of their devices or mine.
+      const theirGroup = Object.keys(store.groups).find(
+        (g) => !taken.has(g) && store.groups[g].some((m) => theirs.identities.has(m)) && store.groups[g].every((m) => theirs.identities.has(m) || mine.has(m)),
+      )
       const group = theirGroup ?? (await startChat(client, personId))
       if (!theirGroup) store.groups[group] = await native.call(Op.members, [group])
       chat = { group, after: 0, lines: [], read: 0, devices: theirs.devices }
@@ -181,8 +192,9 @@ export function openPersonChat(client: BffClient, personId: string): Promise<Per
       for (const l of page.lines) {
         if (l.kind !== 'text') continue
         const { said, at } = readSaid(l.words)
-        // Words from one of the person's own other phones are theirs to show on the right.
-        chat.lines.push({ key: `s${l.seq}`, at: when(at), from: theirs.identities.has(l.sender) ? 'them' : 'me', said })
+        // Words from another of my own phones are mine; from a device that is neither theirs nor mine, nothing is shown.
+        const from = theirs.identities.has(l.sender) ? 'them' : mine.has(l.sender) ? 'me' : null
+        if (from) chat.lines.push({ key: `s${l.seq}`, at: when(at), from, said })
       }
       more = page.more && page.last > before
     }
@@ -247,10 +259,12 @@ export async function openMedia(client: BffClient, media: Media): Promise<Uint8A
 
 const EXT: Record<string, string> = { photo: 'jpg', voice: 'm4a' }
 
-/** Opened media as a file in the app's cache, for the photo, the player or sharing; opened once per media. */
+/** Opened media as a file in the app's cache, for the photo, the player or sharing; opened once per media and key, and
+ * erased with the chats (chat-store.ts). */
 export async function mediaFile(client: BffClient, said: MediaSaid): Promise<string> {
   const ext = said.t === 'file' ? (said.name.match(/\.([A-Za-z0-9]{1,8})$/)?.[1] ?? 'bin') : EXT[said.t]
-  const file = new File(Paths.cache, `talyvor-media-${said.media.id}.${ext}`)
+  const keyed = (await digestStringAsync(CryptoDigestAlgorithm.SHA256, said.media.key)).slice(0, 16)
+  const file = new File(Paths.cache, `${MEDIA_FILE}${said.media.id}-${keyed}.${ext}`)
   if (!file.exists) {
     const bytes = await openMedia(client, said.media)
     file.create()

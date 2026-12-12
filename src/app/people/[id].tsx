@@ -25,10 +25,11 @@ const SHORTEST_NOTE_MS = 600
 const notSent = (err: unknown) => (err instanceof BffError ? refusalText(err) : err instanceof Error ? err.message : 'Not sent. Check your connection and try again.')
 
 export default function PersonChatScreen() {
-  const { id, name: named, checked: said } = useLocalSearchParams<{ id: string; name?: string; checked?: string }>()
+  const { id } = useLocalSearchParams<{ id: string }>()
   const { client } = useSession()
   const { c } = useTheme()
-  const [who, setWho] = useState<{ name: string; checked: boolean }>({ name: named ?? '', checked: said === '1' })
+  // Who they are comes from Lens only, never from the address that opened the chat.
+  const [who, setWho] = useState<{ name: string; checked: boolean; blocked?: boolean } | null>(null)
   const [state, setState] = useState<'phone' | 'off' | 'on' | null>(() => (chatsOnThisPhone() ? null : 'phone'))
   const [lines, setLines] = useState<Line[] | null>(null)
   const [error, setError] = useState('')
@@ -43,9 +44,12 @@ export default function PersonChatScreen() {
     // Their name and identity check as Lens holds them for this person's contacts.
     void client
       .chatContacts()
-      .then((c) => [...(c.contacts ?? []), ...(c.asked_me ?? []), ...(c.asked ?? [])].find((p) => p.id === id))
-      .then((p) => p && setWho({ name: p.name || p.handle, checked: p.identity_checked }))
-      .catch(() => undefined)
+      .then((c) => {
+        const p = (c.contacts ?? []).find((p) => p.id === id)
+        const blocked = (c.blocked ?? []).find((p) => p.id === id)
+        setWho(p ? { name: p.name || p.handle, checked: p.identity_checked } : blocked ? { name: blocked.name || blocked.handle, checked: false, blocked: true } : { name: '', checked: false })
+      })
+      .catch(() => setWho({ name: '', checked: false }))
     if (chatsOnThisPhone()) void chatDeviceOn().then((on) => setState(on ? 'on' : 'off'))
   }, [client, id])
 
@@ -61,14 +65,14 @@ export default function PersonChatScreen() {
   }, [client, id])
 
   useEffect(() => {
-    if (state !== 'on') return
+    if (state !== 'on' || !who?.name || who.blocked) return
     const first = setTimeout(() => void read(), 0)
     const t = setInterval(() => void read(), REPLY_POLL_MS)
     return () => {
       clearTimeout(first)
       clearInterval(t)
     }
-  }, [state, read])
+  }, [state, read, who])
 
   const run = async (work: () => Promise<Line>) => {
     setSending(true)
@@ -129,12 +133,12 @@ export default function PersonChatScreen() {
     await run(async () => sendMedia(client, id, await new File(uri).bytes(), { t: 'voice', ms }))
   }
 
-  const name = who.name || 'Chat'
+  const name = who?.name || 'Chat'
   return (
     <Screen
       backdrop="calm"
       toEnd
-      header={<PersonHeader name={name} checked={who.checked} />}
+      header={<PersonHeader name={name} checked={!!who?.checked} />}
       footer={
         state === 'on' && lines ? (
           <PersonComposer
@@ -150,6 +154,8 @@ export default function PersonChatScreen() {
           />
         ) : undefined
       }>
+      {who && !who.name ? <Body muted>You can chat with your contacts on Talyvor. This person is not one of them.</Body> : null}
+      {who?.blocked ? <Body muted>You blocked {name}. Nothing they send reaches you.</Body> : null}
       {state === 'phone' ? <Body muted>Encrypted chats need the Talyvor app on a phone.</Body> : null}
       {state === 'off' ? (
         <View style={{ gap: 12 }}>

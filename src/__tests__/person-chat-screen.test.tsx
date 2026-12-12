@@ -79,3 +79,11 @@ test('a person’s chat: their name and identity check, the lock line, what they
   const sheet = within(await screen.findByTestId('pchat-add'))
   for (const name of ['Choose a photo', 'Take a photo', 'Choose a file']) expect(sheet.getByRole('button', { name })).toBeTruthy()
 })
+
+test('an id that is not a contact gets no name from the address and no chat', async () => {
+  await renderRouter('./src/app', { initialUrl: '/people/cp_eve?name=Dana%20Reyes&checked=1' })
+  expect(await screen.findByText('You can chat with your contacts on Talyvor. This person is not one of them.')).toBeTruthy()
+  expect(screen.queryByText('Dana Reyes')).toBeNull()
+  expect(screen.queryByTestId('pchat-checked')).toBeNull()
+  expect(screen.queryByLabelText('Message Chat')).toBeNull()
+})
