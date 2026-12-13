@@ -1,10 +1,12 @@
-import { type ChatRow, type CurrencyAccount } from '@talyvor/bff-client'
+import { type ChatPerson, type ChatRow, type CurrencyAccount } from '@talyvor/bff-client'
 import { router } from 'expo-router'
+import { useState } from 'react'
 import { Image, Modal, Pressable, Text, TextInput, View } from 'react-native'
 
 import { type Shows } from '@/account'
 import { chatWhen } from '@/activity'
 import { balancesByCurrency } from '@/balances'
+import { type ListRow } from '@/person-rows'
 import { Face } from './face'
 import { HOME_MONEY } from './home'
 import { Icon, type IconName } from './icon'
@@ -18,25 +20,30 @@ import { fonts, useTheme } from '@/theme'
 // strip, the filters All, Agents and Rooms, and one frosted card of rows 72 high, from Lens's /api/chats (B68.5). Lens
 // words each row's second line and orders the rows (requests waiting first, then the newest, Talyvor Help last); the
 // phone draws them. Tangerine is only for your yes; unread is counted in ink.
+// B68.34 — people's chats in the list too (person-rows.ts: made on the phone from the chat it decrypted), the People
+// filter, and New's New chat and Scan a code.
 
-export type ChatFilter = 'all' | 'agents' | 'rooms'
+export type ChatFilter = 'all' | 'people' | 'agents' | 'rooms'
 export const CHAT_FILTERS: { id: ChatFilter; label: string }[] = [
   { id: 'all', label: 'All' },
+  { id: 'people', label: 'People' },
   { id: 'agents', label: 'Agents' },
   { id: 'rooms', label: 'Rooms' },
 ]
 
 /** The rows a filter and a search show, in Lens's order: a filter keeps its kind, a search keeps the names it is in. */
-export function shownChats(rows: readonly ChatRow[], filter: ChatFilter, search: string): ChatRow[] {
+export function shownChats(rows: readonly ListRow[], filter: ChatFilter, search: string): ListRow[] {
   const q = search.trim().toLowerCase()
+  const kind = { people: 'person', agents: 'agent', rooms: 'room' } as const
   return rows
-    .filter((r) => filter === 'all' || (filter === 'agents' ? r.kind === 'agent' : r.kind === 'room'))
+    .filter((r) => filter === 'all' || r.kind === kind[filter])
     .filter((r) => !q || r.name.toLowerCase().includes(q))
 }
 
 /** What the list says when no row is shown (section 2's empty states). */
 export function emptyWords(filter: ChatFilter, search: string): string {
   if (search.trim()) return 'No chat with that name.'
+  if (filter === 'people') return 'No chats with people yet. Press the plus to start one.'
   return filter === 'agents' ? 'No agents yet. Press the plus to make one.' : 'Nothing here yet.'
 }
 
@@ -71,8 +78,10 @@ export function MoneyStrip({ shows, accounts }: { shows: Shows; accounts: readon
   )
 }
 
-/** The second line's icon for what the row is about; a message the agent wrote, and Help's line, have none. */
-function lineIcon(r: ChatRow): IconName | null {
+/** The second line's icon for what the row is about; a message the agent wrote, and Help's line, have none. A person's
+ * row brings its own (person-rows.ts). */
+function lineIcon(r: ListRow): IconName | null {
+  if (r.kind === 'person') return r.icon
   switch (r.line) {
     case 'request':
       return 'approvals'
@@ -110,8 +119,15 @@ export function initials(name: string) {
   return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '').slice(0, 2)).toUpperCase()
 }
 
-function Picture({ row }: { row: ChatRow }) {
+function Picture({ row }: { row: ListRow }) {
   const { c } = useTheme()
+  // A person's picture is their initials on a tint of ink.
+  if (row.kind === 'person')
+    return (
+      <View testID="chat-person-picture" style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: c.tint }}>
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 17, color: c.ink }}>{initials(row.name)}</Text>
+      </View>
+    )
   if (row.kind === 'agent') return <Face agent={row} state={row.state === 'paused' ? 'asleep' : 'happy'} size={52} />
   if (row.kind === 'help') return <Image accessibilityIgnoresInvertColors source={require('../../assets/logo/app-icon-120.png')} style={{ width: 52, height: 52, borderRadius: 26 }} />
   return (
@@ -121,23 +137,25 @@ function Picture({ row }: { row: ChatRow }) {
   )
 }
 
-/** Where a row opens: an agent's chat (B68.16), Talyvor Help's chat, or a Room's screen (B68.19). */
-function opens(row: ChatRow): () => void {
+/** Where a row opens: an agent's chat (B68.16), a person's (B68.30), Talyvor Help's chat, or a Room's screen (B68.19). */
+function opens(row: ListRow): () => void {
+  if (row.kind === 'person') return () => router.push({ pathname: '/people/[id]', params: { id: row.id } })
   if (row.kind === 'agent') return () => router.push({ pathname: '/chats/[id]', params: { id: row.id } })
   if (row.kind === 'help') return () => router.push('/help')
   return () => router.push({ pathname: '/rooms/[id]', params: { id: row.id } })
 }
 
 /** One row, 72 high: the picture, then the name, its label and the time, over the line and its count. */
-export function ChatListRow({ row, first }: { row: ChatRow; first: boolean }) {
+export function ChatListRow({ row, first }: { row: ListRow; first: boolean }) {
   const { c } = useTheme()
   const count = row.waiting > 0 ? row.waiting : row.unread
   const loud = count > 0
   const icon = lineIcon(row)
-  const iconTone = row.line === 'request' ? c.tangerineInk : c.ink3
+  const iconTone = row.kind !== 'person' && row.line === 'request' ? c.tangerineInk : c.ink3
   const time = row.kind === 'help' || !row.at ? null : chatWhen(row.at)
   const open = opens(row)
-  const said = [row.name, row.kind === 'agent' ? 'AI agent' : row.kind === 'help' ? 'AI' : 'Room', row.preview, time, row.waiting ? `${row.waiting} waiting` : row.unread ? `${row.unread} unread` : null]
+  const label = row.kind === 'agent' ? 'AI agent' : row.kind === 'help' ? 'AI' : row.kind === 'room' ? 'Room' : null
+  const said = [row.name, label, row.preview, time, row.waiting ? `${row.waiting} waiting` : row.unread ? `${row.unread} unread` : null]
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72 }}>
       <Picture row={row} />
@@ -146,7 +164,7 @@ export function ChatListRow({ row, first }: { row: ChatRow; first: boolean }) {
           <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: loud ? fonts.uiHeavy : fonts.uiBold, fontSize: 16, color: c.ink }}>
             {row.name}
           </Text>
-          <KindLabel kind={row.kind} />
+          {row.kind === 'person' ? null : <KindLabel kind={row.kind} />}
           <View style={{ flex: 1 }} />
           {time ? <Text style={{ fontFamily: loud ? fonts.uiMedium : fonts.ui, fontSize: 12.5, color: loud ? c.ink : c.ink3, fontVariant: ['tabular-nums'] }}>{time}</Text> : null}
         </View>
@@ -172,7 +190,7 @@ export function ChatListRow({ row, first }: { row: ChatRow; first: boolean }) {
 }
 
 /** The list: one frosted card of rows, or what it says when there are none. */
-export function ChatList({ rows, filter, search }: { rows: readonly ChatRow[]; filter: ChatFilter; search: string }) {
+export function ChatList({ rows, filter, search }: { rows: readonly ListRow[]; filter: ChatFilter; search: string }) {
   const shown = shownChats(rows, filter, search)
   if (shown.length === 0)
     return (
@@ -211,36 +229,85 @@ export function ChatSearch({ value, onChange }: { value: string; onChange: (v: s
   )
 }
 
-/** New: what you can start from Chats. The phone has no Room maker and no scanner yet, so New agent alone. */
-export function NewSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** One row of New: a round icon, its name and one line, and the chevron. */
+function NewRow({ icon, title, line, onPress }: { icon: IconName; title: string; line: string; onPress: () => void }) {
   const { c } = useTheme()
-  const go = () => {
+  return (
+    <Press kind="row" accessibilityRole="link" accessibilityLabel={title} onPress={onPress}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
+        <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
+          <Icon name={icon} size={20} color={c.ink} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{title}</Text>
+          <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink3 }}>{line}</Text>
+        </View>
+        <Icon name="chev" size={18} color={c.ink3} />
+      </View>
+    </Press>
+  )
+}
+
+/** A contact in New chat: their initials on a tint of ink, their name and "Identity checked". */
+function PersonPick({ person, onPress }: { person: ChatPerson; onPress: () => void }) {
+  const { c } = useTheme()
+  const name = person.name || person.handle
+  return (
+    <Press kind="row" accessibilityRole="link" accessibilityLabel={[name, person.identity_checked ? 'Identity checked' : null].filter(Boolean).join(', ')} onPress={onPress}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
+        <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.tint }}>
+          <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink }}>{initials(name)}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{name}</Text>
+          <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink3 }}>{person.identity_checked ? 'Identity checked' : `@${person.handle}`}</Text>
+        </View>
+        <Icon name="chev" size={18} color={c.ink3} />
+      </View>
+    </Press>
+  )
+}
+
+/** New: what you can start from Chats (section 2): New agent, New chat and Scan a code. New groups come with Phase 3.
+ * New chat lists the person's contacts on Talyvor; someone not yet a contact is added by scanning their code. */
+export function NewSheet({ open, onClose, people }: { open: boolean; onClose: () => void; people: readonly ChatPerson[] | null }) {
+  const { c } = useTheme()
+  const [picking, setPicking] = useState(false)
+  const close = () => {
+    setPicking(false)
     onClose()
-    router.push('/agents/new')
+  }
+  const go = (to: Parameters<typeof router.push>[0]) => {
+    close()
+    router.push(to)
   }
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(17,18,22,0.4)' }}>
-        <Pressable accessible={false} style={{ flex: 1 }} onPress={onClose} />
-        <Sheet onClose={onClose}>
+        <Pressable accessible={false} style={{ flex: 1 }} onPress={close} />
+        <Sheet onClose={close}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>
-              New
+              {picking ? 'New chat' : 'New'}
             </Text>
             <MoneyLabel capability={HOME_MONEY} />
           </View>
-          <Press kind="row" accessibilityRole="link" accessibilityLabel="New agent" onPress={go}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
-              <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
-                <Icon name="agents" size={20} color={c.ink} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>New agent</Text>
-                <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink3 }}>Its own account, card and limits</Text>
-              </View>
-              <Icon name="chev" size={18} color={c.ink3} />
+          {picking ? (
+            <View testID="new-chat-people">
+              <Body muted>Your contacts on Talyvor.</Body>
+              {people?.length ? (
+                people.map((p) => <PersonPick key={p.id} person={p} onPress={() => go({ pathname: '/people/[id]', params: { id: p.id } })} />)
+              ) : (
+                <NewRow icon="scan" title="Scan a code" line="Add a person, pay, or link a device" onPress={() => go('/code?tab=scan')} />
+              )}
             </View>
-          </Press>
+          ) : (
+            <>
+              <NewRow icon="agents" title="New agent" line="Its own account, card and limits" onPress={() => go('/agents/new')} />
+              <NewRow icon="chat" title="New chat" line="With someone on Talyvor" onPress={() => setPicking(true)} />
+              <NewRow icon="scan" title="Scan a code" line="Add a person, pay, or link a device" onPress={() => go('/code?tab=scan')} />
+            </>
+          )}
         </Sheet>
       </View>
     </Modal>

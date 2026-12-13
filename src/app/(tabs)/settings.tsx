@@ -39,6 +39,8 @@ import { fonts, useTheme } from '@/theme'
 // B68.29 — Your devices, under Security keys: the phones the person chats on, adding one, and the chats' backup.
 // B68.74 — Talyvor in other chats, under Limits, as the web's Settings draws it (suite B68.66): Claude through the
 // connector, then Slack, Teams and Discord (components/other-chats.tsx).
+// B68.34 — the chat card of CHAT-DESIGN.md section 8 under the profile: My code (Codes, B68.32) and Who can read what
+// (settings/privacy.tsx). Link a computer comes with Phase 5.
 
 type HelpRow = { to: '/help' | '/chat' | '/settings/help' | '/settings/data' | '/settings/close'; icon: IconName; title: string; line?: string }
 
@@ -110,6 +112,31 @@ export default function SettingsScreen() {
                 onPress={() => router.push('/settings/company')}
               />
             ) : null}
+          </Card>
+          <Card testID="you-chat-card">
+            <Row
+              first
+              left={
+                <View style={tile}>
+                  <Icon name="scan" size={18} color={c.ink} />
+                </View>
+              }
+              title="My code"
+              sub="People scan it to add you or pay you"
+              right={<Icon name="chev" size={16} color={c.ink3} />}
+              onPress={() => router.push('/code')}
+            />
+            <Row
+              left={
+                <View style={tile}>
+                  <Icon name="eye" size={18} color={c.ink} />
+                </View>
+              }
+              title="Who can read what"
+              sub="Chats, calls, payments, agents"
+              right={<Icon name="chev" size={16} color={c.ink3} />}
+              onPress={() => router.push('/settings/privacy')}
+            />
           </Card>
           <FindMeSettings />
 
