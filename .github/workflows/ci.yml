@@ -50,7 +50,7 @@ jobs:
       # from 26 Nov, the cache was never saved again, and every run re-fetched each newer dependency from Maven Central
       # until one got 429 Too Many Requests. The lockfile and our own modules' build files are in the key now.
       - if: matrix.platform == 'android'
-        uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a # v5.5.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: "17"
           distribution: "temurin"
@@ -131,7 +131,7 @@ jobs:
       - run: npx expo prebuild --platform android --no-install
       # The same key as build (android) plus Cargo.lock, so this job keeps its own cache: the emulator test's
       # dependencies (the test platform, protobuf) are never in the one build (android) saves.
-      - uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a # v5.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: "17"
           distribution: "temurin"
