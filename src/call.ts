@@ -12,6 +12,9 @@ import { personChatGroups } from './person-chat'
 // B68.49), encrypted with the chat's MLS keys (call-encryption.ts, B68.50). The call starts only once LiveKit reports
 // this phone's end-to-end encryption active with that key: until then nothing is published, and if it never comes the
 // call ends at Lens and doesn't start. Four controls: Mute, Speaker or Flip, Video or Camera, End.
+// B68.53 — Share screen: this phone's screen as one more track, published only once the call is encrypted, so it is
+// encrypted with the same key as the voice and video; on Android through its screen capture, on an iPhone through the
+// broadcast extension (plugins/with-screen-share.js). Their shared screen takes the large tile in place of their camera.
 
 export type CallKind = 'voice' | 'video'
 
@@ -36,7 +39,11 @@ export type CallView = {
   camera: boolean
   front: boolean
   theirs: VideoTrack | null
+  /** `theirs` is their shared screen, not their camera */
+  theirScreen: boolean
   mine: VideoTrack | null
+  /** this phone's screen is shared in the call: the "You're sharing your screen" bar shows, with Stop */
+  sharing: boolean
 }
 
 const fresh = (kind: CallKind): CallView => ({
@@ -49,7 +56,9 @@ const fresh = (kind: CallKind): CallView => ({
   camera: kind === 'video',
   front: true,
   theirs: null,
+  theirScreen: false,
   mine: null,
+  sharing: false,
 })
 
 let globals = false
@@ -160,12 +169,17 @@ export class ChatCallSession {
     const room = this.room
     if (!room || this.view.ended) return
     const them = [...room.remoteParticipants.values()][0]
-    const theirs = them?.getTrackPublication(Track.Source.Camera)
+    const shown = (p: ReturnType<Participant['getTrackPublication']>) => (p?.isSubscribed && !p.isMuted ? ((p.videoTrack as VideoTrack | undefined) ?? null) : null)
+    // Their shared screen, when they share it, in place of their camera.
+    const screen = shown(them?.getTrackPublication(Track.Source.ScreenShare))
     const mine = room.localParticipant.getTrackPublication(Track.Source.Camera)
     this.set({
       since: this.view.since ?? (them ? Date.now() : null),
-      theirs: theirs?.isSubscribed && !theirs.isMuted ? ((theirs.videoTrack as VideoTrack | undefined) ?? null) : null,
+      theirs: screen ?? shown(them?.getTrackPublication(Track.Source.Camera)),
+      theirScreen: screen != null,
       mine: mine && !mine.isMuted ? ((mine.videoTrack as VideoTrack | undefined) ?? null) : null,
+      // Stopped from the phone's own controls (Control Center, Android's notification), the bar goes with it.
+      sharing: room.localParticipant.getTrackPublication(Track.Source.ScreenShare) != null,
     })
   }
 
@@ -206,6 +220,28 @@ export class ChatCallSession {
     this.set({ front })
   }
 
+  /** Share screen: this phone's screen into the call, after pick (an iPhone's broadcast picker) shows the phone's own
+   * start. Android asks its own permission first; a no there shares nothing. */
+  async share(pick?: () => Promise<void>) {
+    const room = this.live()
+    if (!room || this.view.sharing) return
+    try {
+      await pick?.()
+      await room.localParticipant.setScreenShareEnabled(true)
+    } catch {
+      // Not started at the phone's own prompt: nothing is shared, and the call goes on.
+    }
+    this.refresh()
+  }
+
+  /** Stop: this phone's screen out of the call, and the phone's own broadcast ended with it. */
+  async stopSharing() {
+    const room = this.live()
+    if (!room) return
+    await room.localParticipant.setScreenShareEnabled(false).catch(() => undefined)
+    this.refresh()
+  }
+
   private live(): Room | null {
     return this.view.encrypted && !this.view.ended ? this.room : null
   }
@@ -214,7 +250,7 @@ export class ChatCallSession {
    * Lens hasn't answered yet is ended there once it does. */
   async end(error = '') {
     if (this.view.ended) return
-    this.set({ ended: true, error, encrypted: false, theirs: null, mine: null })
+    this.set({ ended: true, error, encrypted: false, theirs: null, theirScreen: false, mine: null, sharing: false })
     const room = this.room
     this.room = null
     await room?.disconnect().catch(() => undefined)

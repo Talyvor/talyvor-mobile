@@ -13,7 +13,7 @@ jest.setTimeout(60_000)
 
 /** What happened on the phone, in order: the encryption reported, a track published, the room left, a sound route. */
 const mockLog: string[] = []
-const mockLiveKit = { encrypts: true, rooms: [] as { join(): void }[] }
+const mockLiveKit = { encrypts: true, rooms: [] as { join(sharing?: string[]): void; stopShareFromPhone(): void }[] }
 jest.mock('livekit-client', () => {
   const actual = jest.requireActual('livekit-client')
   const { EventEmitter: MockEmitter } = jest.requireActual('events')
@@ -26,6 +26,11 @@ jest.mock('livekit-client', () => {
       if (on) this.pubs.set('camera', { isMuted: false, videoTrack: { restartTrack: async (o: { facingMode: string }) => void mockLog.push(`camera flipped to ${o.facingMode}`) } })
       else this.pubs.delete('camera')
     })
+    setScreenShareEnabled = jest.fn(async (on: boolean) => {
+      mockLog.push(`screen ${on ? 'shared' : 'stopped'}`)
+      if (on) this.pubs.set('screen_share', { isMuted: false, videoTrack: {} })
+      else this.pubs.delete('screen_share')
+    })
     getTrackPublication(source: string) {
       return this.pubs.get(source)
     }
@@ -33,7 +38,7 @@ jest.mock('livekit-client', () => {
   class Room extends MockEmitter {
     isE2EEEnabled = false
     localParticipant = new Local()
-    remoteParticipants = new Map<string, { getTrackPublication: () => undefined }>()
+    remoteParticipants = new Map<string, { getTrackPublication: (source: string) => object | undefined }>()
     mockOptions: { encryption?: unknown }
     constructor(mockOptions: { encryption?: unknown }) {
       super()
@@ -49,13 +54,19 @@ jest.mock('livekit-client', () => {
       this.emit(actual.RoomEvent.ParticipantEncryptionStatusChanged, true, this.localParticipant)
     })
     disconnect = jest.fn(async () => void mockLog.push('left the room'))
-    /** The other person joins. */
-    join() {
-      this.remoteParticipants.set('them', { getTrackPublication: () => undefined })
+    /** The other person joins, sharing the tracks named. */
+    join(sharing: string[] = []) {
+      const track = { isSubscribed: true, isMuted: false, videoTrack: {} }
+      this.remoteParticipants.set('them', { getTrackPublication: (source: string) => (sharing.includes(source) ? track : undefined) })
       this.emit(actual.RoomEvent.ParticipantConnected)
     }
+    /** The phone's own controls stop this phone's shared screen (Control Center, Android's notification). */
+    stopShareFromPhone() {
+      this.localParticipant.pubs.delete('screen_share')
+      this.emit(actual.RoomEvent.LocalTrackUnpublished)
+    }
   }
-  return { RoomEvent: actual.RoomEvent, Track: { Source: { Camera: 'camera' } }, Room }
+  return { RoomEvent: actual.RoomEvent, Track: { Source: { Camera: 'camera', ScreenShare: 'screen_share' } }, Room }
 })
 jest.mock('@livekit/react-native', () => ({
   registerGlobals: () => undefined,
@@ -260,4 +271,48 @@ test('a missed or ended call is a centred line in the chat, drawn from Lens’s 
   const lines = await screen.findAllByTestId('pchat-call-line')
   expect(lines.map((l) => within(l).getByText(/call/i).props.children)).toEqual([`Missed call · ${clock(at(11))}`, `Call ended · ${clock(at(31))}`])
   expect(asked).toContain('GET /api/chat/groups/g_dana/calls')
+})
+
+test('Share screen shares this phone’s screen into the encrypted call with its bar; Stop, or the phone’s own stop, ends it', async () => {
+  await renderRouter('./src/app', { initialUrl: '/people/cp_dana' })
+  await fireEvent.press(await screen.findByRole('button', { name: 'Call Dana Reyes' }))
+  await fireEvent.press(within(await screen.findByTestId('pchat-call')).getByText('Voice call'))
+  expect(await screen.findByTestId('call-encrypted')).toBeTruthy()
+  await act(async () => mockLiveKit.rooms[0]!.join())
+  expect(screen.queryByTestId('call-sharing')).toBeNull()
+
+  mockLog.length = 0
+  await fireEvent.press(screen.getByRole('button', { name: 'Share screen' }))
+  const bar = await screen.findByTestId('call-sharing')
+  expect(within(bar).getByText('You’re sharing your screen')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Share screen' })).toBeNull()
+  // Shared only after the call was reported encrypted with the chat's key: the same key as the voice.
+  expect(mockLog).toEqual(['screen shared'])
+
+  await fireEvent.press(within(bar).getByRole('button', { name: 'Stop' }))
+  expect(mockLog).toEqual(['screen shared', 'screen stopped'])
+  expect(screen.queryByTestId('call-sharing')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Share screen' })).toBeTruthy()
+
+  // Stopped from the phone's own controls, the bar goes with it.
+  await fireEvent.press(screen.getByRole('button', { name: 'Share screen' }))
+  expect(await screen.findByTestId('call-sharing')).toBeTruthy()
+  await act(async () => mockLiveKit.rooms[0]!.stopShareFromPhone())
+  expect(screen.queryByTestId('call-sharing')).toBeNull()
+
+  // Ending the call ends the sharing too: the room is left with it.
+  await fireEvent.press(screen.getByRole('button', { name: 'Share screen' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'End' }))
+  expect(await screen.findByLabelText('Message Dana')).toBeTruthy()
+  expect(mockLog.at(-1)).toBe('left the room')
+})
+
+test('their shared screen takes the large tile in place of their camera', async () => {
+  await renderRouter('./src/app', { initialUrl: '/people/cp_dana' })
+  await fireEvent.press(await screen.findByRole('button', { name: 'Call Dana Reyes' }))
+  await fireEvent.press(within(await screen.findByTestId('pchat-call')).getByText('Voice call'))
+  expect(await screen.findByTestId('call-encrypted')).toBeTruthy()
+  await act(async () => mockLiveKit.rooms[0]!.join(['camera', 'screen_share']))
+  expect(await screen.findByLabelText('Dana’s screen')).toBeTruthy()
+  expect(screen.queryByLabelText('Dana’s camera')).toBeNull()
 })
