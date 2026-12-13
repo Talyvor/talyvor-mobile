@@ -1,0 +1,23 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.talyvor.calls'
+version = '1.0.0'
+
+android {
+  namespace "com.talyvor.calls"
+}
+
+// B68.51 — a call's push is taken from expo-notifications' Firebase service, which keeps every other push. Expo links
+// expo-notifications as its prebuilt artifact (its local-maven-repo), or as a project when built from source.
+def notificationsPackage = new groovy.json.JsonSlurper().parse(file("$projectDir/../../../node_modules/expo-notifications/package.json"))
+def expoNotifications = findProject(':expo-notifications') ?: "host.exp.exponent:expo.modules.notifications:${notificationsPackage.version}"
+
+dependencies {
+  implementation 'com.facebook.react:react-android'
+  implementation expoNotifications
+  implementation 'com.google.firebase:firebase-messaging:25.0.1'
+  implementation 'androidx.core:core:1.17.0'
+}

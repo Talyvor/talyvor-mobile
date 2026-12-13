@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 
 import { useHideFromAppSwitcher } from '@/app-switcher'
+import { useCallRinging } from '@/call-ring'
 import { BackdropHues } from '@/components/backdrop'
 import { EffectsLayer } from '@/components/effects'
 import { forgetTopLine, TopLine } from '@/components/live'
@@ -29,6 +30,8 @@ function Navigator() {
   // B61.27 — nothing reads the account while the app is locked or a sign-up has still to choose its account.
   const open = ready && signedIn && !locked && !joining
   usePushApprovals(client, open)
+  // B68.51 — a call answered on the phone's own call screen opens its chat once the app is open.
+  useCallRinging(ready && signedIn && !joining, open)
   useLiveActivities(client, open)
   useHideFromAppSwitcher(ready && signedIn)
   // B61.78 — a line said at the top is forgotten when the app is covered, so the app switcher never shows it.
