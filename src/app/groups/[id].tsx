@@ -11,7 +11,7 @@ import { Icon } from '@/components/icon'
 import { BottomSheet } from '@/components/pay-sheet'
 import { initials } from '@/components/person-thread'
 import { Body, Button, Eyebrow, LoadState, Screen } from '@/components/ui'
-import { addAsker, addMyAgent, addToGroup, type GroupView, inviteLink, markGroupRead, openGroupChat, removeFromGroup, sendGroupWords, setGroupRole } from '@/group-chat'
+import { addAsker, addMyAgent, addToGroup, type GroupView, inviteLink, leaveGroup, markGroupRead, openGroupChat, removeFromGroup, sendGroupWords, setGroupRole } from '@/group-chat'
 import { thisChatDevice } from '@/chat-device'
 import { chatsOnThisPhone } from '@/person-chat'
 import { useSession } from '@/session'
@@ -23,6 +23,7 @@ import { fonts, useTheme } from '@/theme'
 // share sheet and answers asks to join; only an agent's owner sees Add my agent. Lens decides who may: its no is shown.
 // B57.272 — in Pocket: the header's picture wears the group's agent's face, and the People sheet is drawn in the
 // person picker's rows.
+// B68.86 — anyone in the group, admin or member, leaves it from the People sheet; the phone then keeps only "You left".
 
 const said = (err: unknown) => (err instanceof BffError ? refusalText(err) : err instanceof Error ? err.message : 'Nothing changed. Check your connection and try again.')
 
@@ -99,6 +100,7 @@ function PeopleSheet({ open, onClose, g, onChanged }: { open: boolean; onClose: 
   const [note, setNote] = useState('')
   const [picked, setPicked] = useState<ChatGroupPerson | null>(null)
   const [adding, setAdding] = useState(false)
+  const [leaving, setLeaving] = useState(false)
   const [contacts, setContacts] = useState<ChatPerson[]>([])
   const [agents, setAgents] = useState<Agent[]>([])
   const [invites, setInvites] = useState<ChatGroupInvite[]>([])
@@ -126,6 +128,7 @@ function PeopleSheet({ open, onClose, g, onChanged }: { open: boolean; onClose: 
       setNote(done ?? '')
       setPicked(null)
       setAdding(false)
+      setLeaving(false)
       onChanged()
       void readMore()
     } catch (err) {
@@ -257,7 +260,19 @@ function PeopleSheet({ open, onClose, g, onChanged }: { open: boolean; onClose: 
           </PickCard>
         ) : null}
         {note ? <Body style={{ color: c.ink2 }}>{note}</Body> : null}
+        {g.you ? <Button variant="danger" label="Leave the group" disabled={busy} onPress={() => setLeaving(true)} /> : null}
       </View>
+      <BottomSheet visible={leaving} onClose={() => setLeaving(false)} edge={false} testID="gchat-leave">
+        <View style={{ gap: 10 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>
+            {`Leave ${g.name || 'the group'}?`}
+          </Text>
+          <Body muted>Your phone forgets this group and its messages. Someone in it can add you again.</Body>
+          <Button variant="danger" label="Leave" disabled={busy} onPress={() => void run(() => leaveGroup(client, g.group).then(onClose))} />
+          <Button label="Not now" variant="outline" onPress={() => setLeaving(false)} />
+          {note ? <Body style={{ color: c.danger }}>{note}</Body> : null}
+        </View>
+      </BottomSheet>
       <BottomSheet visible={!!picked} onClose={() => setPicked(null)} edge={false} testID="gchat-person">
         {picked ? (
           <View style={{ gap: 10 }}>

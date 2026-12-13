@@ -303,7 +303,11 @@ export async function trustGroupDevices(client: BffClient, me: string, group: st
 }
 
 /** One line of a chat as the phone opened it. */
-export type ChatLine = { seq: number; kind: 'text'; sender: string; words: string } | { seq: number; kind: 'members'; epoch: number; removedMe: boolean }
+/** `leaving`: B68.86, a member's phone asked to leave; this phone commits it (group-chat.ts) unless a Commit comes first. */
+export type ChatLine =
+  | { seq: number; kind: 'text'; sender: string; words: string }
+  | { seq: number; kind: 'members'; epoch: number; removedMe: boolean }
+  | { seq: number; kind: 'leaving'; sender: string }
 
 /** The chat's messages after the sequence number after, opened on the phone. A message the phone refuses (replayed,
  * altered, or from outside the chat) and this phone's own are left out. */
@@ -320,6 +324,7 @@ export async function readChat(client: BffClient, group: string, after: number):
     if (kind === 'application') lines.push({ seq: m.seq, kind: 'text', sender: out[1], words: text(out[2]) })
     if (kind === 'commit') lines.push({ seq: m.seq, kind: 'members', epoch: epochOf(out[1]), removedMe: fromBase64url(out[2])[0] === 1 })
     if (kind === 'commit' || kind === 'own_commit') chatEpochMoved(group)
+    if (kind === 'leaving') lines.push({ seq: m.seq, kind: 'leaving', sender: out[1] })
   }
   return { lines, last, more: page.more }
 }

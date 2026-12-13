@@ -72,6 +72,8 @@ export type GroupView = {
   unread: number
   /** what the phone can call each person, agent and device in the group */
   names: Record<string, string>
+  /** B68.86 — this person, once they left: no longer one of the group's people, still "You" in its last line */
+  me?: string
 }
 
 function held(store: ChatStore, group: string): GroupChatHeld {
@@ -199,6 +201,42 @@ export function removeFromGroup(client: BffClient, group: string, whom: { person
   })
 }
 
+/** B68.86 — this phone's person leaves the group, admin or member: their device's Remove of itself goes to Lens, which
+ * the next member's phone to read it commits. The phone then forgets the group, its keys and its messages, and keeps only
+ * its name and "You left". */
+export function leaveGroup(client: BffClient, group: string): Promise<void> {
+  return locked(async () => {
+    const native = mls()
+    const me = await device()
+    const store = await load()
+    const chat = held(store, group)
+    if (chat.left) return
+    const [asked] = await native.call(Op.leave, [group])
+    await client.postChatMessage(me, group, asked!)
+    await native.call(Op.forgetGroup, [group])
+    const at = new Date().toISOString()
+    const event: ChatGroupEvent = { id: 0, seq: 0, kind: 'left', by: null, person: chat.me ?? null, at }
+    store.chats![group] = { group, after: chat.after, lines: [{ key: 'left', at, from: 'talyvor', said: { t: 'member', event } }], read: 0, events: chat.events, name: chat.name, me: chat.me, left: true }
+    delete store.groups[group]
+    await saveChatStore(JSON.stringify(store))
+  })
+}
+
+/** B68.86 — commits the asks to leave this phone has read. Lens keeps the first member's Commit and records "left"; a
+ * 409 means another phone's came first, and reading it next time takes the ask with it. */
+async function commitLeaves(client: BffClient, me: string, chat: GroupChatHeld) {
+  const out = await mls()
+    .call(Op.commitLeaves, [chat.group])
+    .catch(() => null)
+  if (!out) {
+    chat.leaving = false
+    return
+  }
+  await commit(client, me, chat.group, out)
+    .then(() => (chat.leaving = false))
+    .catch(() => undefined)
+}
+
 /** An admin makes one of the group's people an admin, or a member again. */
 export async function setGroupRole(client: BffClient, group: string, person: string, role: 'admin' | 'member') {
   await client.setChatGroupRole(await device(), group, person, role)
@@ -213,9 +251,14 @@ export function openGroupChat(client: BffClient, group: string): Promise<GroupVi
     const store = await load()
     const joined = await joinChats(client, store.welcomes)
     store.welcomes = joined.last
-    for (const g of joined.groups) store.groups[g] = await native.call(Op.members, [g])
+    for (const g of joined.groups) {
+      // Added again after leaving: the group starts afresh on this phone.
+      if (store.chats?.[g]?.left) delete store.chats[g]
+      store.groups[g] = await native.call(Op.members, [g])
+    }
     await noteGroups(client, me, store, joined.groups)
     const chat = held(store, group)
+    if (chat.left) return { group, name: chat.name ?? null, people: [], you: null, who: {}, lines: chat.lines, unread: 0, names: {}, me: chat.me }
     const info = await client.chatGroup(me, group)
     const people = info.people ?? []
     const who = await roster(client, me, group, people)
@@ -228,7 +271,13 @@ export function openGroupChat(client: BffClient, group: string): Promise<GroupVi
       chat.after = page.last
       for (const l of page.lines) {
         if (l.kind === 'members') {
+          // Any Commit takes every ask to leave read before it.
+          chat.leaving = false
           read.push({ seq: l.seq, members: true })
+          continue
+        }
+        if (l.kind === 'leaving') {
+          chat.leaving = true
           continue
         }
         const { said, at } = readSaid(l.words)
@@ -246,6 +295,7 @@ export function openGroupChat(client: BffClient, group: string): Promise<GroupVi
       }
       more = page.more && page.last > before
     }
+    if (chat.leaving) await commitLeaves(client, me, chat)
     // Membership changes, each placed by the message it came with.
     const events: ChatGroupEvent[] = await client.chatGroupEvents(me, group, chat.events).catch(() => [])
     for (const e of events) {

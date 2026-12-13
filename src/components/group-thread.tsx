@@ -171,7 +171,7 @@ export function GroupThread({ g }: { g: GroupView }) {
         return (
           <Fragment key={l.key}>
             {pill}
-            {l.said.t === 'member' ? <MemberLine words={`${memberWords(l.said.event, g.names, g.you?.person ?? undefined)} · ${clock(l.at)}`} /> : <Bubble line={l} g={g} />}
+            {l.said.t === 'member' ? <MemberLine words={`${memberWords(l.said.event, g.names, g.you?.person ?? g.me)} · ${clock(l.at)}`} /> : <Bubble line={l} g={g} />}
           </Fragment>
         )
       })}

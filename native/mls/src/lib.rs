@@ -94,6 +94,9 @@ pub enum Received {
     OwnCommit { epoch: u64 },
     /// This device's own chat message came back from Lens; the app already has it.
     Own,
+    /// B68.86 — a member asked to leave: their device's Remove of itself, kept pending until this device's next
+    /// Commit, which [`Device::commit_leaves`] makes at once (or another member's Commit takes it first).
+    Leaving { sender: Vec<u8> },
 }
 
 /// What a membership change sends: the Commit for the group and, when someone joined, their Welcome.
@@ -340,6 +343,41 @@ impl Device {
             .map_err(|_| Error::Mls("discard commit"))
     }
 
+    /// B68.86 — this device leaves the group: its Remove of its own leaf, an MLS public message for Lens, which any
+    /// other member commits. The app then [`Device::forget_group`]s it.
+    pub fn leave(&mut self, group_id: &[u8]) -> Result<Vec<u8>> {
+        let mut group = self.active_group(group_id)?;
+        let proposal = group
+            .leave_group(&self.provider, &self.signer)
+            .map_err(|_| Error::Mls("leave"))?;
+        serialize(proposal)
+    }
+
+    /// B68.86 — forgets the group: its keys, its epochs and what waits in it. Nothing sent to it after opens here.
+    pub fn forget_group(&mut self, group_id: &[u8]) -> Result<()> {
+        let mut group = self.group(group_id)?;
+        group
+            .delete(self.provider.storage())
+            .map_err(|_| Error::Mls("storage"))
+    }
+
+    /// B68.86 — commits the members' asks to leave this device received ([`Received::Leaving`]), and nothing else:
+    /// they are the only proposals it ever keeps. Pending like [`Device::add_members`]; after a 409 the other
+    /// member's Commit, once received, has taken them.
+    pub fn commit_leaves(&mut self, group_id: &[u8]) -> Result<Outgoing> {
+        let mut group = self.active_group(group_id)?;
+        if !group.has_pending_proposals() {
+            return Err(Error::Refused("nobody asked to leave"));
+        }
+        let (commit, welcome, _) = group
+            .commit_to_pending_proposals(&self.provider, &self.signer)
+            .map_err(|_| Error::Mls("commit"))?;
+        Ok(Outgoing {
+            commit: serialize(commit)?,
+            welcome: welcome.map(serialize).transpose()?,
+        })
+    }
+
     /// Joins the group a Welcome invites this device to. Returns the group id.
     pub fn join(&mut self, welcome: &[u8]) -> Result<Vec<u8>> {
         let message = MlsMessageIn::tls_deserialize_exact(welcome).map_err(|_| Error::Malformed)?;
@@ -424,9 +462,25 @@ impl Device {
                 })
             }
             // Every change comes as a Commit carrying its own proposals. One sent on its own would wait
-            // in the queue and ride along in this device's next Commit unseen, so it is never kept.
-            ProcessedMessageContent::ProposalMessage(_)
-            | ProcessedMessageContent::ExternalJoinProposalMessage(_) => {
+            // in the queue and ride along in this device's next Commit unseen, so it is never kept, with one
+            // exception (B68.86): a member's Remove of its own leaf, which is how a member leaves. It is kept
+            // until the next Commit and the app is told, so it commits it.
+            ProcessedMessageContent::ProposalMessage(queued) => {
+                let leaving = match (queued.sender(), queued.proposal()) {
+                    (Sender::Member(index), Proposal::Remove(remove)) => {
+                        remove.removed() == *index && *index != group.own_leaf_index()
+                    }
+                    _ => false,
+                };
+                if !leaving {
+                    return Err(Error::Refused("standalone proposals are not used"));
+                }
+                group
+                    .store_pending_proposal(self.provider.storage(), *queued)
+                    .map_err(|_| Error::Mls("storage"))?;
+                Ok(Received::Leaving { sender })
+            }
+            ProcessedMessageContent::ExternalJoinProposalMessage(_) => {
                 Err(Error::Refused("standalone proposals are not used"))
             }
         }
@@ -831,5 +885,91 @@ impl<'a> Reader<'a> {
     fn bytes(&mut self) -> Result<&'a [u8]> {
         let len = usize::try_from(self.count()?).map_err(|_| Error::BadState)?;
         self.take(len)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn trio() -> (Device, Device, Device, Vec<u8>) {
+        let mut devices: Vec<Device> = ["alice-phone", "bob-phone", "carol-phone"]
+            .iter()
+            .map(|n| Device::create(n.as_bytes()).unwrap())
+            .collect();
+        let keys: Vec<_> = devices
+            .iter()
+            .map(|d| (d.identity(), d.signature_public_key()))
+            .collect();
+        for d in devices.iter_mut() {
+            for (identity, key) in &keys {
+                d.trust_device(identity, key);
+            }
+        }
+        let mut carol = devices.pop().unwrap();
+        let mut bob = devices.pop().unwrap();
+        let mut alice = devices.pop().unwrap();
+        let group_id = alice.create_group().unwrap();
+        let kps = [
+            bob.key_packages(1).unwrap().remove(0),
+            carol.key_packages(1).unwrap().remove(0),
+        ];
+        let out = alice.add_members(&group_id, &kps).unwrap();
+        alice.merge_pending_commit(&group_id).unwrap();
+        bob.join(out.welcome.as_ref().unwrap()).unwrap();
+        carol.join(out.welcome.as_ref().unwrap()).unwrap();
+        (alice, bob, carol, group_id)
+    }
+
+    /// B68.86 — the one standalone proposal a device keeps is a member's Remove of itself: Bob's Remove of Carol, his
+    /// Update and his Add are refused as before, keep nothing, and leave nothing for a Commit to take along.
+    #[test]
+    fn a_standalone_proposal_other_than_a_members_own_remove_is_refused() {
+        let (mut alice, bob, _carol, group_id) = trio();
+        let mut bobs = bob.group(&group_id).unwrap();
+        let carols_leaf = bobs
+            .members()
+            .find(|m| m.credential.serialized_content() == b"carol-phone")
+            .unwrap()
+            .index;
+        let (remove_carol, _) = bobs
+            .propose_remove_member(&bob.provider, &bob.signer, carols_leaf)
+            .unwrap();
+        let (update, _) = bobs
+            .propose_self_update(&bob.provider, &bob.signer, LeafNodeParameters::default())
+            .unwrap();
+        let mut dave = Device::create(b"dave-phone").unwrap();
+        dave.trust_device(&alice.identity(), &alice.signature_public_key());
+        let kp = MlsMessageIn::tls_deserialize_exact(dave.key_packages(1).unwrap()[0].as_slice())
+            .unwrap();
+        let MlsMessageBodyIn::KeyPackage(kp) = kp.extract() else {
+            panic!("not a key package")
+        };
+        let kp = kp
+            .validate(bob.provider.crypto(), ProtocolVersion::Mls10)
+            .unwrap();
+        let (add, _) = bobs
+            .propose_add_member(&bob.provider, &bob.signer, &kp)
+            .unwrap();
+
+        for proposal in [remove_carol, update, add] {
+            assert_eq!(
+                alice.receive(&serialize(proposal).unwrap()),
+                Err(Error::Refused("standalone proposals are not used"))
+            );
+        }
+        assert_eq!(
+            alice.commit_leaves(&group_id).err(),
+            Some(Error::Refused("nobody asked to leave"))
+        );
+        // Alice's next Commit carries only what she asked for: Bob goes, Carol stays.
+        alice
+            .remove_members(&group_id, &[b"bob-phone".to_vec()])
+            .unwrap();
+        alice.merge_pending_commit(&group_id).unwrap();
+        assert_eq!(
+            alice.members(&group_id).unwrap(),
+            vec![b"alice-phone".to_vec(), b"carol-phone".to_vec()]
+        );
     }
 }

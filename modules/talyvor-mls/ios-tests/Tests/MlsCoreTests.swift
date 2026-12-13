@@ -101,6 +101,50 @@ final class MlsCoreTests: XCTestCase {
     XCTAssertThrowsError(try alice.call(.receive, [lens.fetch(group, after: 2)[0]]))
   }
 
+  /// B68.86 — Carol leaves: her phone posts its own Remove and forgets the group. Alice and Bob both commit it; Lens
+  /// keeps Bob's and answers Alice's 409, so it is committed once, and Carol's phone reads nothing after.
+  func testALeaveIsCommittedOnceByWhoeverReadsItFirstAndTheLeaverReadsNothingAfter() throws {
+    let lens = DeliveryStub()
+    let bobVault = vault("bob")
+    let (alice, _) = try phone("alice", lens, vault: vault("alice"))
+    let (bob, bobID) = try phone("bob", lens, vault: bobVault)
+    let (carol, carolID) = try phone("carol", lens, vault: vault("carol"))
+    let whos = [try alice.open()!, try bob.open()!, try carol.open()!]
+    for core in [alice, bob, carol] { for who in whos { _ = try core.call(.trust, [who[2], who[1]]) } }
+    let group = try alice.call(.createGroup, [])[0]
+    let added = try alice.call(.addMembers, [group, lens.claim(bobID).keyPackage, lens.claim(carolID).keyPackage])
+    lens.post(group, added[0], welcome: added[1], to: [bobID, carolID])
+    _ = try alice.call(.mergePendingCommit, [group])
+    XCTAssertEqual(try bob.call(.join, [lens.welcomes(bobID)[0]]), [group])
+    XCTAssertEqual(try carol.call(.join, [lens.welcomes(carolID)[0]]), [group])
+
+    lens.post(group, try carol.call(.leave, [group])[0])
+    _ = try carol.call(.forgetGroup, [group])
+    let asked = lens.fetch(group, after: 1)[0]
+    XCTAssertEqual(try alice.call(.receive, [asked]), [Data("leaving".utf8), Data("carol-phone".utf8)])
+    XCTAssertEqual(try bob.call(.receive, [asked]), [Data("leaving".utf8), Data("carol-phone".utf8)])
+
+    // Bob's phone starts again before it commits: the ask was kept in the vault with the group.
+    let bobAgain = MlsCore(vault: bobVault)
+    let bobs = try bobAgain.call(.commitLeaves, [group])
+    let alices = try alice.call(.commitLeaves, [group])
+    lens.post(group, bobs[0])
+    _ = try bobAgain.call(.mergePendingCommit, [group])
+    _ = try alice.call(.discardPendingCommit, [group])
+    let commit = try alice.call(.receive, [bobs[0]])
+    XCTAssertEqual(commit[0], Data("commit".utf8))
+    XCTAssertEqual(try MlsCore.decode(commit[5]), [Data("carol-phone".utf8)])
+    XCTAssertThrowsError(try alice.call(.commitLeaves, [group]))
+    XCTAssertThrowsError(try bobAgain.call(.receive, [alices[0]]))
+    XCTAssertEqual(try alice.call(.members, [group]), [Data("alice-phone".utf8), Data("bob-phone".utf8)])
+
+    lens.post(group, try alice.call(.encrypt, [group, Data("Carol has gone".utf8)])[0])
+    let after = lens.fetch(group, after: 3)[0]
+    XCTAssertEqual(try bobAgain.call(.receive, [after])[2], Data("Carol has gone".utf8))
+    XCTAssertThrowsError(try carol.call(.receive, [bobs[0]]))
+    XCTAssertThrowsError(try carol.call(.receive, [after]))
+  }
+
   func testTheKeysAreSealedByTheKeyStoreAndNeverHandedToTheApp() throws {
     let v = vault("sealed")
     let core = MlsCore(vault: v)

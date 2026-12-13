@@ -113,6 +113,52 @@ class MlsCoreTest {
     listOf(alice, bob, bobAgain).forEach { it.close() }
   }
 
+  /** B68.86 — Carol leaves: her phone posts its own Remove and forgets the group. Alice and Bob both commit it; Lens
+   * keeps Bob's and answers Alice's 409, so it is committed once, and Carol's phone reads nothing after. */
+  @Test
+  fun aLeaveIsCommittedOnceByWhoeverReadsItFirstAndTheLeaverReadsNothingAfter() {
+    val lens = DeliveryStub()
+    val bobVault = vault("bob")
+    val (alice, _) = phone("alice", lens, vault("alice"))
+    val (bob, bobID) = phone("bob", lens, bobVault)
+    val (carol, carolID) = phone("carol", lens, vault("carol"))
+    val whos = listOf(alice, bob, carol).map { it.open()!! }
+    for (core in listOf(alice, bob, carol)) for (who in whos) core.call(MlsOp.TRUST, listOf(who[2], who[1]))
+    val group = alice.call(MlsOp.CREATE_GROUP, emptyList())[0]
+    val added = alice.call(MlsOp.ADD_MEMBERS, listOf(group, lens.claim(bobID).third, lens.claim(carolID).third))
+    lens.post(group, added[0], welcome = added[1], to = listOf(bobID, carolID))
+    alice.call(MlsOp.MERGE_PENDING_COMMIT, listOf(group))
+    assertArrayEquals(group, bob.call(MlsOp.JOIN, listOf(lens.welcomes(bobID)[0]))[0])
+    assertArrayEquals(group, carol.call(MlsOp.JOIN, listOf(lens.welcomes(carolID)[0]))[0])
+
+    lens.post(group, carol.call(MlsOp.LEAVE, listOf(group))[0])
+    carol.call(MlsOp.FORGET_GROUP, listOf(group))
+    val asked = lens.fetch(group, after = 1)[0]
+    assertEquals(listOf("leaving", "carol-phone"), alice.call(MlsOp.RECEIVE, listOf(asked)).map { String(it) })
+    assertEquals(listOf("leaving", "carol-phone"), bob.call(MlsOp.RECEIVE, listOf(asked)).map { String(it) })
+
+    // Bob's phone starts again before it commits: the ask was kept in the vault with the group.
+    val bobAgain = MlsCore(bobVault)
+    val bobs = bobAgain.call(MlsOp.COMMIT_LEAVES, listOf(group))
+    val alices = alice.call(MlsOp.COMMIT_LEAVES, listOf(group))
+    lens.post(group, bobs[0])
+    bobAgain.call(MlsOp.MERGE_PENDING_COMMIT, listOf(group))
+    alice.call(MlsOp.DISCARD_PENDING_COMMIT, listOf(group))
+    val commit = alice.call(MlsOp.RECEIVE, listOf(bobs[0]))
+    assertEquals("commit", String(commit[0]))
+    assertEquals(listOf("carol-phone"), MlsCore.decode(commit[5]).map { String(it) })
+    assertThrows(MlsVaultException::class.java) { alice.call(MlsOp.COMMIT_LEAVES, listOf(group)) }
+    assertThrows(MlsVaultException::class.java) { bobAgain.call(MlsOp.RECEIVE, listOf(alices[0])) }
+    assertEquals(listOf("alice-phone", "bob-phone"), alice.call(MlsOp.MEMBERS, listOf(group)).map { String(it) })
+
+    lens.post(group, alice.call(MlsOp.ENCRYPT, listOf(group, utf8("Carol has gone")))[0])
+    val after = lens.fetch(group, after = 3)[0]
+    assertEquals("Carol has gone", String(bobAgain.call(MlsOp.RECEIVE, listOf(after))[2]))
+    assertThrows(MlsVaultException::class.java) { carol.call(MlsOp.RECEIVE, listOf(bobs[0])) }
+    assertThrows(MlsVaultException::class.java) { carol.call(MlsOp.RECEIVE, listOf(after)) }
+    listOf(alice, bob, carol, bobAgain).forEach { it.close() }
+  }
+
   @Test
   fun theKeysAreSealedByTheKeyStoreAndNeverHandedToTheApp() {
     val v = vault("sealed")

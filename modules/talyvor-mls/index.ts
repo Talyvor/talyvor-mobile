@@ -50,7 +50,7 @@ export const Op = {
   join: 14,
   /** [group id, plaintext] → [message] */
   encrypt: 15,
-  /** [message] → ['application', sender, plaintext] | ['commit', epoch, removed me, sender, added, removed] | ['own_commit', epoch] | ['own'] */
+  /** [message] → ['application', sender, plaintext] | ['commit', epoch, removed me, sender, added, removed] | ['own_commit', epoch] | ['own'] | ['leaving', sender] */
   receive: 16,
   /** [group id, label, context, length 4 bytes] → [secret] */
   exportSecret: 17,
@@ -72,6 +72,12 @@ export const Op = {
   verifyCode: 25,
   /** [challenge, device id] → [signature]: B50.74, this device opens a session with Lens for its calls */
   signSession: 26,
+  /** [group id] → [proposal]: B68.86, this device's Remove of itself, for another member to commit */
+  leave: 27,
+  /** [group id] → []: B68.86, the group's keys and state are forgotten on this phone */
+  forgetGroup: 28,
+  /** [group id] → [commit]: B68.86, the asks to leave this phone read, committed (pending as addMembers) */
+  commitLeaves: 29,
 } as const
 
 /** null where the app runs without it: the web and Expo Go. */
