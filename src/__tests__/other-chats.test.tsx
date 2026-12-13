@@ -76,18 +76,37 @@ test('the card lists Claude, then Slack, Teams and Discord, each with what it ge
   await openYou()
   const card = within(await screen.findByTestId('other-chats'))
   expect(card.getByText('Talyvor in other chats')).toBeTruthy()
-  expect(await card.findByText('Through our connector · Connected')).toBeTruthy()
+  expect(await card.findByText('Through our connector')).toBeTruthy()
   expect(card.getByRole('button', { name: 'Manage' })).toBeTruthy()
   const slack = within(await screen.findByTestId('other-chats-slack'))
   expect(slack.getByText('Not connected · can get approvals, receipts or both')).toBeTruthy()
   expect(slack.getByText(NEVER)).toBeTruthy()
   expect(slack.getByRole('button', { name: 'Connect Slack' })).toBeTruthy()
   const teams = within(screen.getByTestId('other-chats-teams'))
-  expect(teams.getByText('Connected to example.webhook.office.com · gets approvals and receipts')).toBeTruthy()
+  expect(teams.getByText('example.webhook.office.com · gets approvals and receipts')).toBeTruthy()
   expect(teams.getByText(NEVER)).toBeTruthy()
   const discord = within(screen.getByTestId('other-chats-discord'))
   expect(discord.getByText(NEVER)).toBeTruthy()
   expect(card.queryByTestId('other-chats-plan')).toBeNull()
+})
+
+// B57.261 — drawn in Pocket as the web's B57.258 draws it: each row starts with its letter tile, a connected row wears the
+// Connected chip at its end (so its line is just the host and what it gets), and the never-gets line sits past the tile.
+test('in Pocket, each row starts with its letter tile and a connected one wears the Connected chip', async () => {
+  mockBff({ hook: { kind: 'teams', host: 'example.webhook.office.com', approvals: true, receipts: true, updated_at: '2026-12-12T09:00:00Z' }, assistants: [{ id: 'g1', name: 'Claude' }] })
+  await openYou()
+  const claude = within(await screen.findByTestId('other-chats-claude'))
+  expect(await claude.findByText('Connected')).toBeTruthy()
+  expect(claude.getByText('Through our connector')).toBeTruthy()
+  for (const [kind, letter] of [['claude', 'C'], ['slack', 'S'], ['teams', 'T'], ['discord', 'D']]) {
+    expect(within(await screen.findByTestId(`other-chats-tile-${kind}`)).getByText(letter)).toBeTruthy()
+  }
+  const teams = within(screen.getByTestId('other-chats-teams'))
+  expect(teams.getByText('Connected')).toBeTruthy()
+  expect(teams.getByText('example.webhook.office.com · gets approvals and receipts')).toBeTruthy()
+  const slack = within(screen.getByTestId('other-chats-slack'))
+  expect(slack.queryByText('Connected')).toBeNull()
+  expect(slack.getByTestId('other-chats-slack-never').props.style).toEqual(expect.objectContaining({ paddingLeft: 48 }))
 })
 
 test('saving a Slack webhook calls /api/approval-chat, replaces the one saved, and draws only the host Lens answered', async () => {
@@ -104,7 +123,7 @@ test('saving a Slack webhook calls /api/approval-chat, replaces the one saved, a
   await fireEvent.changeText(slack.getByLabelText('Slack incoming webhook address'), ' https://hooks.slack.com/services/T0/B0/x ')
   await fireEvent.press(slack.getByRole('switch', { name: 'Receipts' }))
   await fireEvent.press(slack.getByRole('button', { name: 'Save webhook' }))
-  expect(await slack.findByText('Connected to hooks.slack.com · gets approvals and receipts')).toBeTruthy()
+  expect(await slack.findByText('hooks.slack.com · gets approvals and receipts')).toBeTruthy()
   expect(bff.calls.at(-1)).toEqual({ method: 'PUT', body: { kind: 'slack', url: 'https://hooks.slack.com/services/T0/B0/x', approvals: true, receipts: true } })
   expect(bff.state.hook?.kind).toBe('slack')
   expect(screen.queryByText(/services\/T0/)).toBeNull()
@@ -115,7 +134,7 @@ test('removing the webhook asks first, then calls DELETE /api/approval-chat', as
   const bff = mockBff({ hook: { kind: 'discord', host: 'discord.com', approvals: false, receipts: true, updated_at: '2026-12-12T09:00:00Z' } })
   await openYou()
   const discord = within(await screen.findByTestId('other-chats-discord'))
-  expect(await discord.findByText('Connected to discord.com · gets receipts')).toBeTruthy()
+  expect(await discord.findByText('discord.com · gets receipts')).toBeTruthy()
   await fireEvent.press(discord.getByRole('button', { name: 'Remove' }))
   expect(discord.getByText('Nothing more then goes to Discord.')).toBeTruthy()
   expect(bff.calls).toEqual([])

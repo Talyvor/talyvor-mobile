@@ -2,13 +2,13 @@ import { BffError, type ApprovalChat, type ChatHook, type ChatKind } from '@taly
 import { router } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
 import { useCallback, useState } from 'react'
-import { View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { CardTitle } from '@/components/account-requests'
-import { Body, Button, Card, Field, Row, Toggle, useLoad } from '@/components/ui'
+import { Body, Button, Card, Chip, Field, Row, Toggle, useLoad } from '@/components/ui'
 import { config } from '@/config'
 import { useSession } from '@/session'
-import { useTheme } from '@/theme'
+import { fonts, useTheme } from '@/theme'
 
 // other-chats.tsx — B68.74, the phone's twin of the web's "Talyvor in other chats" (suite B68.66, apps/web/src/areas/
 // lens/OtherChats.tsx), on You, with the same words. Claude, through Talyvor's connector, connected or not and the way to
@@ -16,6 +16,9 @@ import { useTheme } from '@/theme'
 // saved and removed through the BFF's /api/approval-chat (Lens B56.16 and B68.65). One way: nothing comes back from a
 // chat, and every decision is made in Talyvor. One webhook per workspace, so saving one replaces whichever was saved; its
 // address is typed once into a hidden field and what is drawn afterwards is Lens's answer, the kind and the host.
+// B57.261 — drawn in Pocket as the web's B57.258 draws it: each row starts with its letter tile (You's 36 tile, as
+// w-security draws a key's kind), a connected row wears the Connected chip at its end, and the never-gets line sits under
+// the title, past the tile.
 
 export const OTHER_CHATS_WORDS = {
   title: 'Talyvor in other chats',
@@ -49,6 +52,24 @@ function refusal(err: unknown, nothing: string): string {
   return `${nothing}. You can try again.`
 }
 
+/** A row's 36 letter tile, as You's setting rows draw a key's kind. */
+function LetterTile({ name }: { name: string }) {
+  const { c } = useTheme()
+  return (
+    <View
+      testID={`other-chats-tile-${name.toLowerCase()}`}
+      style={{ width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
+      <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink }}>{name.charAt(0)}</Text>
+    </View>
+  )
+}
+
+const connectedChip = (
+  <Chip tone="good" dot>
+    Connected
+  </Chip>
+)
+
 /** Connect your AI is on the web's Settings; the phone opens it there. */
 const openConnect = () => void WebBrowser.openBrowserAsync(`${config.bffUrl}/settings/connect`).catch(() => undefined)
 
@@ -56,14 +77,18 @@ function ClaudeRow() {
   const { client } = useSession()
   const load = useCallback(async () => (await client.connectedAssistants()).some((a) => /claude/i.test(a.name)), [client])
   const { data: connected, error, loading } = useLoad(load)
-  const status = loading && connected === null ? 'Reading…' : error ? 'Couldn’t be read just now' : connected ? 'Connected' : 'Not connected'
+  const status = loading && connected === null ? ' · Reading…' : error ? ' · Couldn’t be read just now' : connected ? '' : ' · Not connected'
   return (
-    <Row
-      first
-      title="Claude"
-      sub={`Through our connector · ${status}`}
-      right={<Button small variant="secondary" label={connected ? 'Manage' : 'How to connect'} onPress={openConnect} />}
-    />
+    <View testID="other-chats-claude">
+      <Row
+        first
+        left={<LetterTile name="Claude" />}
+        title="Claude"
+        sub={`Through our connector${status}`}
+        under={connected ? connectedChip : undefined}
+        right={<Button small variant="secondary" label={connected ? 'Manage' : 'How to connect'} onPress={openConnect} />}
+      />
+    </View>
   )
 }
 
@@ -102,10 +127,15 @@ function ChatRow({ kind, saved, canConnect, onChanged }: { kind: ChatKind; saved
     <View testID={`other-chats-${kind}`} style={{ borderTopWidth: 1, borderTopColor: c.line, paddingBottom: 12, gap: 8 }}>
       <Row
         first
+        left={<LetterTile name={name} />}
         title={name}
-        sub={mine ? `Connected to ${mine.host} · gets ${getsWords(mine)}` : 'Not connected · can get approvals, receipts or both'}
+        sub={mine ? `${mine.host} · gets ${getsWords(mine)}` : 'Not connected · can get approvals, receipts or both'}
+        under={mine ? connectedChip : undefined}
       />
-      <Body muted>{OTHER_CHATS_WORDS.neverGets}</Body>
+      {/* Under the title, past the letter tile. */}
+      <View testID={`other-chats-${kind}-never`} style={{ paddingLeft: 48 }}>
+        <Body muted>{OTHER_CHATS_WORDS.neverGets}</Body>
+      </View>
       {mode === 'idle' && (canConnect || mine) ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {canConnect ? (
