@@ -83,11 +83,13 @@ const ICONS = {
       <Path d="M9 9.5h6M9 12.5h3.5" />
     </>
   ),
+  // B57.265 — the chat reference's scan mark: four corners round a code's two squares (Scan a code, My code).
   scan: (
     <>
-      <Path d="M5 19V5" />
-      <Path d="M5 19h14" />
-      <Path d="m8 15 3.5-4 3 2.5L19 8" />
+      <Path d="M4 8.5v-2A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2" />
+      <Rect x="8.5" y="8.5" width="3" height="3" rx="0.6" />
+      <Rect x="12.8" y="12.8" width="2.7" height="2.7" rx="0.6" />
+      <Path d="M14 8.8h1.5M8.8 13.5v1.7" />
     </>
   ),
   work: (
@@ -222,6 +224,15 @@ const ICONS = {
       <Rect x="4" y="4.5" width="16" height="15" rx="3" />
       <Circle cx="9" cy="9.5" r="1.5" />
       <Path d="m5 17 4.5-4.5 3 3 2.5-2.5 4.5 4.5" />
+    </>
+  ),
+  // B57.265 — the chat reference's handset and note, for Who can read what's call and payment.
+  call: <Path d="M6.5 4h3L11 8 9 9.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4z" />,
+  money: (
+    <>
+      <Rect x="3" y="6.5" width="18" height="11" rx="2.8" />
+      <Circle cx="12" cy="12" r="2.5" />
+      <Path d="M6.5 10.5v3M17.5 10.5v3" />
     </>
   ),
   // B61.135 — the statement's downloads (pocket-live DESIGN.md 16.2): an arrow into a tray, the PDF, the sheet, the rows.

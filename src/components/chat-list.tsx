@@ -1,7 +1,7 @@
 import { type ChatPerson, type ChatRow, type CurrencyAccount } from '@talyvor/bff-client'
 import { router } from 'expo-router'
-import { useState } from 'react'
-import { Image, Modal, Pressable, Text, TextInput, View } from 'react-native'
+import { useState, type ReactNode } from 'react'
+import { Image, Pressable, Text, TextInput, View } from 'react-native'
 
 import { type Shows } from '@/account'
 import { chatWhen } from '@/activity'
@@ -12,8 +12,9 @@ import { HOME_MONEY } from './home'
 import { Icon, type IconName } from './icon'
 import { Money } from './money'
 import { MoneyLabel } from './money-label'
+import { BottomSheet } from './pay-sheet'
 import { Press } from './press'
-import { Body, Card, Sheet } from './ui'
+import { Body, Card } from './ui'
 import { fonts, useTheme } from '@/theme'
 
 // B68.15 — the chat list, screen 1 of Talyvor Chat on the phone (CHAT-DESIGN.md section 2, its Phase 1 form): the money
@@ -229,47 +230,39 @@ export function ChatSearch({ value, onChange }: { value: string; onChange: (v: s
   )
 }
 
-/** One row of New: a round icon, its name and one line, and the chevron. */
-function NewRow({ icon, title, line, onPress }: { icon: IconName; title: string; line: string; onPress: () => void }) {
+/** One row of New or New chat, as the reference's rows in a card: a round picture, its name and one line, and the
+ * chevron, with a hairline over every row but the first (B57.265). */
+function PickRow({ picture, title, line, label, first, onPress }: { picture: ReactNode; title: string; line: string; label: string; first: boolean; onPress: () => void }) {
   const { c } = useTheme()
   return (
-    <Press kind="row" accessibilityRole="link" accessibilityLabel={title} onPress={onPress}>
+    <Press kind="row" accessibilityRole="link" accessibilityLabel={label} onPress={onPress}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
-        <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
-          <Icon name={icon} size={20} color={c.ink} />
+        <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>{picture}</View>
+        <View style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: first ? 0 : 1, borderTopColor: c.hairline, paddingVertical: 11 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text numberOfLines={1} style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>
+              {title}
+            </Text>
+            <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink3 }}>{line}</Text>
+          </View>
+          <Icon name="chev" size={16} color={c.ink3} />
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{title}</Text>
-          <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink3 }}>{line}</Text>
-        </View>
-        <Icon name="chev" size={18} color={c.ink3} />
       </View>
     </Press>
   )
 }
 
-/** A contact in New chat: their initials on a tint of ink, their name and "Identity checked". */
-function PersonPick({ person, onPress }: { person: ChatPerson; onPress: () => void }) {
-  const { c } = useTheme()
-  const name = person.name || person.handle
+/** The rows of New or New chat in one frosted card, as SH.newChat and SH.pickPerson draw them. */
+function PickCard({ testID, children }: { testID: string; children: ReactNode }) {
   return (
-    <Press kind="row" accessibilityRole="link" accessibilityLabel={[name, person.identity_checked ? 'Identity checked' : null].filter(Boolean).join(', ')} onPress={onPress}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
-        <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.tint }}>
-          <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink }}>{initials(name)}</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{name}</Text>
-          <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink3 }}>{person.identity_checked ? 'Identity checked' : `@${person.handle}`}</Text>
-        </View>
-        <Icon name="chev" size={18} color={c.ink3} />
-      </View>
-    </Press>
+    <Card tight testID={testID}>
+      <View style={{ marginVertical: -10, marginHorizontal: -2 }}>{children}</View>
+    </Card>
   )
 }
 
-/** New: what you can start from Chats (section 2): New agent, New chat and Scan a code. New groups come with Phase 3.
- * New chat lists the person's contacts on Talyvor; someone not yet a contact is added by scanning their code. */
+/** New, from the header's plus (SH.newChat): New agent, New chat and Scan a code. New chat turns the sheet into the
+ * person's contacts on Talyvor (SH.pickPerson), each opening their chat; with none yet, Scan a code adds one. */
 export function NewSheet({ open, onClose, people }: { open: boolean; onClose: () => void; people: readonly ChatPerson[] | null }) {
   const { c } = useTheme()
   const [picking, setPicking] = useState(false)
@@ -281,35 +274,45 @@ export function NewSheet({ open, onClose, people }: { open: boolean; onClose: ()
     close()
     router.push(to)
   }
+  const mark = (icon: IconName) => <Icon name={icon} size={20} color={c.ink} />
+  const scan = (first: boolean) => <PickRow picture={mark('scan')} title="Scan a code" line="Add a person, pay, or link a device" label="Scan a code" first={first} onPress={() => go('/code?tab=scan')} />
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
-      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(17,18,22,0.4)' }}>
-        <Pressable accessible={false} style={{ flex: 1 }} onPress={close} />
-        <Sheet onClose={close}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>
-              {picking ? 'New chat' : 'New'}
-            </Text>
-            <MoneyLabel capability={HOME_MONEY} />
-          </View>
-          {picking ? (
-            <View testID="new-chat-people">
-              <Body muted>Your contacts on Talyvor.</Body>
-              {people?.length ? (
-                people.map((p) => <PersonPick key={p.id} person={p} onPress={() => go({ pathname: '/people/[id]', params: { id: p.id } })} />)
-              ) : (
-                <NewRow icon="scan" title="Scan a code" line="Add a person, pay, or link a device" onPress={() => go('/code?tab=scan')} />
-              )}
-            </View>
-          ) : (
-            <>
-              <NewRow icon="agents" title="New agent" line="Its own account, card and limits" onPress={() => go('/agents/new')} />
-              <NewRow icon="chat" title="New chat" line="With someone on Talyvor" onPress={() => setPicking(true)} />
-              <NewRow icon="scan" title="Scan a code" line="Add a person, pay, or link a device" onPress={() => go('/code?tab=scan')} />
-            </>
-          )}
-        </Sheet>
+    <BottomSheet visible={open} onClose={close} edge={false}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>
+          {picking ? 'New chat' : 'New'}
+        </Text>
+        {picking ? null : <MoneyLabel capability={HOME_MONEY} />}
       </View>
-    </Modal>
+      {picking ? (
+        <View testID="new-chat-people" style={{ gap: 14 }}>
+          <Body muted>Your contacts on Talyvor.</Body>
+          <PickCard testID="new-chat-card">
+            {people?.length
+              ? people.map((p, i) => {
+                  const name = p.name || p.handle
+                  return (
+                    <PickRow
+                      key={p.id}
+                      picture={<Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink2 }}>{initials(name)}</Text>}
+                      title={name}
+                      line={p.identity_checked ? 'Identity checked' : `@${p.handle}`}
+                      label={[name, p.identity_checked ? 'Identity checked' : null].filter(Boolean).join(', ')}
+                      first={i === 0}
+                      onPress={() => go({ pathname: '/people/[id]', params: { id: p.id } })}
+                    />
+                  )
+                })
+              : scan(true)}
+          </PickCard>
+        </View>
+      ) : (
+        <PickCard testID="new-sheet-card">
+          <PickRow picture={mark('agents')} title="New agent" line="Its own account, card and limits" label="New agent" first onPress={() => go('/agents/new')} />
+          <PickRow picture={mark('chats')} title="New chat" line="With someone on Talyvor" label="New chat" first={false} onPress={() => setPicking(true)} />
+          {scan(false)}
+        </PickCard>
+      )}
+    </BottomSheet>
   )
 }

@@ -1,0 +1,345 @@
+[
+  {
+    "route": "/",
+    "screen": "b57-265",
+    "name": "list",
+    "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+    "words": "report",
+    "why": "the reference's rows are its own sample (Juno, Scout, a group); the app's are the shots BFF's agents and Rooms with the shots' two people, whose lines the phone reads from the chat it decrypted (the web export draws the stand-in's). Groups come with Phase 3, so the fourth filter is Rooms",
+    "dark": false,
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          },
+          {
+            "id": "cp_luca",
+            "name": "Luca Moretti",
+            "handle": "luca",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/money/accounts/acc_usd/statement": {
+        "account_id": "acc_usd",
+        "currency": "USD",
+        "from": "",
+        "to": "",
+        "lines": [
+          {
+            "entry_id": "ent_dana",
+            "line": 1,
+            "at": "2026-12-12T18:20:00.000Z",
+            "kind": "person_payment",
+            "amount_minor": -12000,
+            "counterparty": "Dana R.",
+            "memo": "Half of dinner",
+            "balance_after_minor": 308000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "/?filter=people",
+    "screen": "b57-265",
+    "name": "people",
+    "live": "P.S.phase = 'all'; await P.goTab('home'); P.top().st.f = 'People'; P.redrawTop()",
+    "words": "report",
+    "why": "the reference's rows are its own sample (Juno, Scout, a group); the app's are the shots BFF's agents and Rooms with the shots' two people, whose lines the phone reads from the chat it decrypted (the web export draws the stand-in's). Groups come with Phase 3, so the fourth filter is Rooms",
+    "dark": false,
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          },
+          {
+            "id": "cp_luca",
+            "name": "Luca Moretti",
+            "handle": "luca",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/money/accounts/acc_usd/statement": {
+        "account_id": "acc_usd",
+        "currency": "USD",
+        "from": "",
+        "to": "",
+        "lines": [
+          {
+            "entry_id": "ent_dana",
+            "line": 1,
+            "at": "2026-12-12T18:20:00.000Z",
+            "kind": "person_payment",
+            "amount_minor": -12000,
+            "counterparty": "Dana R.",
+            "memo": "Half of dinner",
+            "balance_after_minor": 308000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "/",
+    "screen": "b57-265",
+    "name": "new",
+    "live": "P.S.phase = 'all'; await P.goTab('home'); await P.openSheet('newChat')",
+    "words": "report",
+    "why": "New groups come with Phase 3, so New has New agent, New chat and Scan a code",
+    "dark": false,
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          },
+          {
+            "id": "cp_luca",
+            "name": "Luca Moretti",
+            "handle": "luca",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/money/accounts/acc_usd/statement": {
+        "account_id": "acc_usd",
+        "currency": "USD",
+        "from": "",
+        "to": "",
+        "lines": [
+          {
+            "entry_id": "ent_dana",
+            "line": 1,
+            "at": "2026-12-12T18:20:00.000Z",
+            "kind": "person_payment",
+            "amount_minor": -12000,
+            "counterparty": "Dana R.",
+            "memo": "Half of dinner",
+            "balance_after_minor": 308000
+          }
+        ]
+      }
+    },
+    "press": [
+      "New"
+    ]
+  },
+  {
+    "route": "/",
+    "screen": "b57-265",
+    "name": "newchat",
+    "live": "P.S.phase = 'all'; await P.goTab('home'); await P.openSheet('pickPerson')",
+    "words": "report",
+    "why": "New chat lists the person's contacts on Talyvor (the shots' two people); the reference's line says its phone book, which the phone doesn't read yet (B68.34's words to confirm)",
+    "dark": false,
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          },
+          {
+            "id": "cp_luca",
+            "name": "Luca Moretti",
+            "handle": "luca",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/money/accounts/acc_usd/statement": {
+        "account_id": "acc_usd",
+        "currency": "USD",
+        "from": "",
+        "to": "",
+        "lines": [
+          {
+            "entry_id": "ent_dana",
+            "line": 1,
+            "at": "2026-12-12T18:20:00.000Z",
+            "kind": "person_payment",
+            "amount_minor": -12000,
+            "counterparty": "Dana R.",
+            "memo": "Half of dinner",
+            "balance_after_minor": 308000
+          }
+        ]
+      }
+    },
+    "press": [
+      "New",
+      "New chat"
+    ]
+  },
+  {
+    "route": "/settings",
+    "screen": "b57-265",
+    "name": "you",
+    "live": "P.S.phase = 'all'; await P.goTab('you')",
+    "words": "report",
+    "why": "You is the app's Settings as it was (B68.14); the chat card is under the profile, and Link a computer comes with Phase 5",
+    "dark": false,
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          },
+          {
+            "id": "cp_luca",
+            "name": "Luca Moretti",
+            "handle": "luca",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/money/accounts/acc_usd/statement": {
+        "account_id": "acc_usd",
+        "currency": "USD",
+        "from": "",
+        "to": "",
+        "lines": [
+          {
+            "entry_id": "ent_dana",
+            "line": 1,
+            "at": "2026-12-12T18:20:00.000Z",
+            "kind": "person_payment",
+            "amount_minor": -12000,
+            "counterparty": "Dana R.",
+            "memo": "Half of dinner",
+            "balance_after_minor": 308000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "/settings/privacy",
+    "screen": "b57-265",
+    "name": "privacy",
+    "live": "P.S.phase = 'all'; await P.goTab('you'); await P.push('privacy')",
+    "words": "report",
+    "why": "words as texts-light.json's ph privacy",
+    "dark": false,
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          },
+          {
+            "id": "cp_luca",
+            "name": "Luca Moretti",
+            "handle": "luca",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/money/accounts/acc_usd/statement": {
+        "account_id": "acc_usd",
+        "currency": "USD",
+        "from": "",
+        "to": "",
+        "lines": [
+          {
+            "entry_id": "ent_dana",
+            "line": 1,
+            "at": "2026-12-12T18:20:00.000Z",
+            "kind": "person_payment",
+            "amount_minor": -12000,
+            "counterparty": "Dana R.",
+            "memo": "Half of dinner",
+            "balance_after_minor": 308000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "/settings/privacy",
+    "screen": "b57-265",
+    "name": "privacy",
+    "live": "P.S.phase = 'all'; await P.goTab('you'); await P.push('privacy')",
+    "words": "report",
+    "why": "words as texts-light.json's ph privacy",
+    "dark": true,
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          },
+          {
+            "id": "cp_luca",
+            "name": "Luca Moretti",
+            "handle": "luca",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/money/accounts/acc_usd/statement": {
+        "account_id": "acc_usd",
+        "currency": "USD",
+        "from": "",
+        "to": "",
+        "lines": [
+          {
+            "entry_id": "ent_dana",
+            "line": 1,
+            "at": "2026-12-12T18:20:00.000Z",
+            "kind": "person_payment",
+            "amount_minor": -12000,
+            "counterparty": "Dana R.",
+            "memo": "Half of dinner",
+            "balance_after_minor": 308000
+          }
+        ]
+      }
+    }
+  }
+]

@@ -12,20 +12,21 @@ import { fonts, useTheme } from '@/theme'
 // B68.34 — Who can read what (CHAT-DESIGN.md section 8, screen 11, `privacy`), opened from the chat card in You. Words
 // as texts-light.json's "ph privacy", the same as the web's panel (suite B68.33, WhoCanRead.tsx): what Talyvor can't
 // read, what it can, and the first line of an agent's chat as the chat shows it.
+// B57.265 — in Pocket: each row's mark is privacyBody's (a handset for a call, a note for a payment, Help's bubble for a report).
 
 type ReadRow = readonly [IconName, string, string]
 
 export const CANT_READ: readonly ReadRow[] = [
-  ['chat', 'A chat between people', 'Only you and the people in it'],
-  ['phone', 'A voice or video call', 'Only you and the people on it'],
+  ['chats', 'A chat between people', 'Only you and the people in it'],
+  ['call', 'A voice or video call', 'Only you and the people on it'],
   ['image', 'Photos, files and voice notes', 'Only you and who you send them to'],
   ['key', 'Your backup', 'Only you. Its key comes from your passkey'],
 ]
 
 export const CAN_READ: readonly ReadRow[] = [
   ['agents', 'A chat with an agent in it', 'The people in it, Talyvor’s agent service, and the company that runs the agent’s AI'],
-  ['coin', 'A payment', 'You, who you pay, and Talyvor. Payments are never hidden'],
-  ['chat', 'A report you send', 'Only the messages you choose to send'],
+  ['money', 'A payment', 'You, who you pay, and Talyvor. Payments are never hidden'],
+  ['help', 'A report you send', 'Only the messages you choose to send'],
 ]
 
 function SectionHead({ icon, children }: { icon?: IconName; children: string }) {

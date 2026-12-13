@@ -159,3 +159,37 @@ test('You has the chat card: My code opens Codes, and Who can read what opens sc
   await fireEvent.press(within(await screen.findByTestId('you-chat-card')).getByText('My code'))
   await waitFor(() => expect(screen).toHavePathname('/code'))
 })
+
+// B57.265 — the same screens in Pocket (texts-light.json "ph home", "ph sheet:newChat", "ph sheet:pickPerson", "ph you"
+// and "ph privacy"): Scan a code wears the reference's scan mark (corners round a code) on the money strip, New and You;
+// New's rows and New chat's people sit in one card, as SH.newChat and SH.pickPerson draw them; Who can read what marks a
+// call with a handset, a payment with a note and a report with Help's bubble, as privacyBody does.
+test('in Pocket: the scan mark, New and New chat as cards, and screen 11’s marks', async () => {
+  await renderRouter('./src/app', { initialUrl: '/' })
+  await screen.findByRole('link', { name: /^Dana Reyes/ })
+  // The reference's scan mark: four corners round the code's two squares, not a chart.
+  const mark = within(screen.getByRole('button', { name: 'Scan a code' })).getByTestId('icon-scan', { includeHiddenElements: true })
+  type Shape = { type: string; children?: readonly (Shape | string)[] | null }
+  const rects = (n: Shape | string): number => (typeof n === 'string' ? 0 : (n.type === 'RNSVGRect' ? 1 : 0) + (n.children ?? []).reduce((a, c) => a + rects(c), 0))
+  expect(rects(mark as unknown as Shape)).toBe(2)
+  await fireEvent.press(screen.getByRole('button', { name: 'New' }))
+  const card = within(await screen.findByTestId('new-sheet-card'))
+  for (const [name, icon] of [
+    ['New agent', 'agents'],
+    ['New chat', 'chats'],
+    ['Scan a code', 'scan'],
+  ])
+    expect(within(card.getByRole('link', { name })).getByTestId(`icon-${icon}`, { includeHiddenElements: true })).toBeTruthy()
+  await fireEvent.press(card.getByRole('link', { name: 'New chat' }))
+  const people = within(await screen.findByTestId('new-chat-card'))
+  expect(people.getAllByRole('link').map((r) => r.props.accessibilityLabel)).toEqual(['Dana Reyes, Identity checked', 'Luca Moretti, Identity checked'])
+
+  await renderRouter('./src/app', { initialUrl: '/settings' })
+  const you = within(await screen.findByTestId('you-chat-card'))
+  expect(you.getByTestId('icon-scan', { includeHiddenElements: true })).toBeTruthy()
+  await fireEvent.press(you.getByText('Who can read what'))
+  const cant = within(await screen.findByTestId('privacy-cant-read'))
+  const can = within(screen.getByTestId('privacy-can-read'))
+  for (const icon of ['chats', 'call', 'image', 'key']) expect(cant.getByTestId(`icon-${icon}`, { includeHiddenElements: true })).toBeTruthy()
+  for (const icon of ['agents', 'money', 'help']) expect(can.getByTestId(`icon-${icon}`, { includeHiddenElements: true })).toBeTruthy()
+})
