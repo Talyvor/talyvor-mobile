@@ -205,6 +205,15 @@ const ICONS = {
       <Path d="M11 18h2" />
     </>
   ),
+  // B68.52 — a call's marks, from the Talyvor Chat prototype (chat2.js IC.video, IC.speaker; ui.js IC.repeat).
+  video: (
+    <>
+      <Rect x="3" y="6.5" width="12.5" height="11" rx="2.5" />
+      <Path d="m15.5 10.5 5-3v9l-5-3z" />
+    </>
+  ),
+  speaker: <Path d="M4 10v4h3.5l4.5 4V6l-4.5 4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />,
+  repeat: <Path d="M4.5 11V9.5a3 3 0 0 1 3-3h10L15 4M19.5 13v1.5a3 3 0 0 1-3 3h-10L9 20" />,
   send: (
     <>
       <Path d="M5 12 19 5l-4 14-3.5-5.5z" />

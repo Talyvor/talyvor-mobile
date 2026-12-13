@@ -1,0 +1,69 @@
+// B68.52 — a call in pocket-shots' web export (metro.config.js swaps it in for src/call-encryption.ts, livekit-client and
+// @livekit/react-native): the call's media and its encryption run only in the phone's own modules, which the web has
+// not, so here a room reports the call encrypted with the chat's key and the other person joins, as LiveKit's does. Only
+// against the shots BFF.
+import { View } from 'react-native'
+
+if (process.env.EXPO_PUBLIC_BFF_URL !== 'https://bff.pocket-shots.invalid') throw new Error('the pocket-shots call loads only against the shots BFF')
+
+export const encryptCall = async () => ({ encryption: { e2eeManager: {} }, keys: {}, end: () => undefined })
+
+export const RoomEvent = {
+  ParticipantConnected: 'participantConnected',
+  ParticipantDisconnected: 'participantDisconnected',
+  TrackSubscribed: 'trackSubscribed',
+  TrackUnsubscribed: 'trackUnsubscribed',
+  TrackMuted: 'trackMuted',
+  TrackUnmuted: 'trackUnmuted',
+  LocalTrackPublished: 'localTrackPublished',
+  LocalTrackUnpublished: 'localTrackUnpublished',
+  Disconnected: 'disconnected',
+  EncryptionError: 'encryptionError',
+  ParticipantEncryptionStatusChanged: 'participantEncryptionStatusChanged',
+}
+export const Track = { Source: { Camera: 'camera' } }
+
+class Emitter {
+  handlers = new Map()
+  on(e, f) {
+    this.handlers.set(e, [...(this.handlers.get(e) ?? []), f])
+    return this
+  }
+  off(e, f) {
+    this.handlers.set(e, (this.handlers.get(e) ?? []).filter((g) => g !== f))
+    return this
+  }
+  emit(e, ...args) {
+    for (const f of this.handlers.get(e) ?? []) f(...args)
+  }
+}
+
+export class Room extends Emitter {
+  isE2EEEnabled = false
+  remoteParticipants = new Map()
+  localParticipant = {
+    pubs: new Map(),
+    setMicrophoneEnabled: async () => undefined,
+    setCameraEnabled: async function (on) {
+      if (on) this.pubs.set('camera', { isMuted: false, videoTrack: null })
+      else this.pubs.delete('camera')
+    },
+    getTrackPublication(source) {
+      return this.pubs.get(source)
+    },
+  }
+  async setE2EEEnabled() {}
+  async connect() {
+    this.isE2EEEnabled = true
+    this.emit(RoomEvent.ParticipantEncryptionStatusChanged, true, this.localParticipant)
+    setTimeout(() => {
+      this.remoteParticipants.set('them', { getTrackPublication: () => undefined })
+      this.emit(RoomEvent.ParticipantConnected)
+    }, 0)
+  }
+  async disconnect() {}
+}
+
+export const registerGlobals = () => undefined
+export const AudioSession = { startAudioSession: async () => undefined, stopAudioSession: async () => undefined, selectAudioOutput: async () => undefined }
+export const VideoView = () => <View />

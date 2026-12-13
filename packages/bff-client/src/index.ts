@@ -2392,6 +2392,9 @@ export function createBffClient(
     /** B68.51 — the chat's last 100 calls, newest first (Lens B68.49). */
     chatGroupCalls: async (deviceId: string, groupId: string) =>
       (await deviceCall<{ calls: ChatCall[] | null }>(deviceId, 'GET', `/api/chat/groups/${e(groupId)}/calls?device_id=${e(deviceId)}`)).calls ?? [],
+    /** B68.52 — starts a call in the chat groupId from this device and rings the chat's other devices (Lens B68.49):
+     * the call and this device's token for its one room. Calls off: 503 "Calls aren't on yet." */
+    startChatCall: (deviceId: string, groupId: string) => deviceCall<ChatCallJoin>(deviceId, 'POST', '/api/chat/calls', { device_id: deviceId, group_id: groupId }),
     /** B68.51 — answers a call that rings this device: Lens marks it answered and gives the device its token. Ended or
      * rung out: 410. */
     joinChatCall: (deviceId: string, callId: string) => deviceCall<ChatCallJoin>(deviceId, 'POST', `/api/chat/calls/${e(callId)}/join`, { device_id: deviceId }),

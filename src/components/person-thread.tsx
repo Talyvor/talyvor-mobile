@@ -1,4 +1,4 @@
-import type { BffClient } from '@talyvor/bff-client'
+import type { BffClient, ChatCall } from '@talyvor/bff-client'
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
@@ -6,6 +6,7 @@ import * as Sharing from 'expo-sharing'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { type GestureResponderEvent, Pressable, Text, TextInput, View } from 'react-native'
 
+import { callLineWords, endedCalls } from '../call'
 import type { PaidRecord } from '../chat-money'
 import { type Line, type MediaSaid, mediaFile } from '../person-chat'
 import { fonts, useTheme } from '../theme'
@@ -44,8 +45,20 @@ const minutes = (ms: number) => {
 
 const size = (bytes: number) => (bytes < 1024 ? `${bytes} B` : bytes < 1 << 20 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / (1 << 20)).toFixed(1)} MB`)
 
-/** The header: back, their initials, their name and "Identity checked", and the Sandbox label. */
-export function PersonHeader({ name, checked, keys }: { name: string; checked: boolean; /** B68.32: a scan of their code checked their keys */ keys?: boolean }) {
+/** The header: back, their initials, their name and "Identity checked", one Call button (B68.52), and the Sandbox label. */
+export function PersonHeader({
+  name,
+  checked,
+  keys,
+  onCall,
+}: {
+  name: string
+  checked: boolean
+  /** B68.32: a scan of their code checked their keys */
+  keys?: boolean
+  /** B68.52: Call, which opens Voice or Video; none while the chat isn't on this phone */
+  onCall?: () => void
+}) {
   const { c } = useTheme()
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 56 }}>
@@ -77,6 +90,11 @@ export function PersonHeader({ name, checked, keys }: { name: string; checked: b
           ) : null}
         </View>
       </View>
+      {onCall ? (
+        <Press kind="round" accessibilityRole="button" accessibilityLabel={`Call ${name}`} hitSlop={4} onPress={onCall} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
+          <Icon name="call" size={20} color={c.ink} />
+        </Press>
+      ) : null}
       <MoneyLabel capability={HOME_MONEY} />
     </View>
   )
@@ -95,12 +113,12 @@ function FirstLine({ name }: { name: string }) {
 }
 
 /** A line from Talyvor in the chat, drawn as the day pill with its icon (the pot line, chat2.css .day.pot). */
-function CentredLine({ words }: { words: string }) {
+function CentredLine({ words, icon = 'key', testID = 'pchat-device' }: { words: string; icon?: 'key' | 'call'; testID?: string }) {
   const { c } = useTheme()
   return (
-    <View testID="pchat-device-line" style={{ alignSelf: 'center', maxWidth: 320, marginVertical: 2 }}>
-      <View testID="pchat-device-pill" style={{ flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 14, paddingVertical: 5, paddingHorizontal: 11, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
-        <Icon name="key" size={14} color={c.ink} />
+    <View testID={`${testID}-line`} style={{ alignSelf: 'center', maxWidth: 320, marginVertical: 2 }}>
+      <View testID={`${testID}-pill`} style={{ flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 14, paddingVertical: 5, paddingHorizontal: 11, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
+        <Icon name={icon} size={14} color={c.ink} />
         <Text style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12, lineHeight: 16, color: c.ink }}>{words}</Text>
       </View>
     </View>
@@ -268,12 +286,15 @@ function Bubble({ client, line }: { client: BffClient; line: Line }) {
 /** The chat as drawn: the first line, then what was said oldest first with a day pill before each day. */
 /** B68.31 — a payment line is a card only once Lens's record of it is found (`records`, by line); until then, and for
  * a payment Lens has no record of, it is the message's own words. A request is its card; a decline is shown on it. */
+/** B68.52 — each call that ended is a centred line where it ended, from Lens's call record (`calls`): "Missed call" when
+ * nobody answered. */
 export function PersonThread({
   client,
   name,
   lines,
   records = {},
   asks = {},
+  calls = [],
   onPayAsk,
 }: {
   client: BffClient
@@ -281,15 +302,24 @@ export function PersonThread({
   lines: readonly Line[]
   records?: Record<string, PaidRecord>
   asks?: Record<string, 'wait' | 'paid' | 'declined'>
+  calls?: readonly ChatCall[]
   onPayAsk?: (ask: Extract<Line['said'], { t: 'ask' }>) => void
 }) {
+  const shown = withCalls(lines, calls)
   return (
     <View accessibilityLabel={`Your chat with ${name}`} style={{ gap: 7 }}>
       <FirstLine name={name} />
-      {lines.map((l, i) => {
-        if (l.said.t === 'decline') return null
-        const words = dayWords(l.at)
-        const pill = i === 0 || dayWords(lines[i - 1]!.at) !== words ? <DayPill words={words} /> : null
+      {shown.map((item, i) => {
+        const words = dayWords(item.at)
+        const pill = i === 0 || dayWords(shown[i - 1]!.at) !== words ? <DayPill words={words} /> : null
+        if (item.call)
+          return (
+            <Fragment key={`call-${item.call.call_id}`}>
+              {pill}
+              <CentredLine icon="call" testID="pchat-call" words={`${callLineWords(item.call)} · ${clock(item.at)}`} />
+            </Fragment>
+          )
+        const l = item.line
         return (
           <Fragment key={l.key}>
             {pill}
@@ -307,6 +337,22 @@ export function PersonThread({
       })}
     </View>
   )
+}
+
+type Shown = { at: string; line: Line; call?: undefined } | { at: string; call: ChatCall; line?: undefined }
+
+/** The chat's lines (a decline is shown on its request) with each ended call placed where it ended. */
+function withCalls(lines: readonly Line[], calls: readonly ChatCall[]): Shown[] {
+  const out: Shown[] = []
+  const ended = endedCalls(calls)
+  let i = 0
+  for (const line of lines) {
+    if (line.said.t === 'decline') continue
+    while (i < ended.length && Date.parse(ended[i]!.ended_at) < Date.parse(line.at)) out.push({ at: ended[i]!.ended_at, call: ended[i++]! })
+    out.push({ at: line.at, line })
+  }
+  for (; i < ended.length; i++) out.push({ at: ended[i]!.ended_at, call: ended[i]! })
+  return out
 }
 
 /** The composer: Add (a photo, the camera or a file), the message box, and Send, or the microphone to hold while the

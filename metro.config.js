@@ -14,6 +14,9 @@ if (process.env.POCKET_SHOTS === '1') {
   const personChat = path.join(__dirname, 'scripts/pocket/person-chat.js')
   // B68.32: and my code, which only the phone's own module signs, as a sample code.
   const chatCode = path.join(__dirname, 'scripts/pocket/chat-code.js')
+  // B68.52: and a call, whose media and encryption run only in the phone's own modules, and the chat device it rings from.
+  const call = path.join(__dirname, 'scripts/pocket/call.js')
+  const chatDevice = path.join(__dirname, 'scripts/pocket/chat-device.js')
   const next = config.resolver.resolveRequest
   config.resolver.resolveRequest = (context, name, platform) =>
     platform === 'web' && name === 'expo-secure-store'
@@ -24,7 +27,11 @@ if (process.env.POCKET_SHOTS === '1') {
           ? { type: 'sourceFile', filePath: personChat }
           : platform === 'web' && /(^@|\.)\/chat-code$/.test(name)
             ? { type: 'sourceFile', filePath: chatCode }
-            : (next ?? context.resolveRequest)(context, name, platform)
+            : platform === 'web' && (/(^@|\.)\/call-encryption$/.test(name) || name === 'livekit-client' || name === '@livekit/react-native')
+              ? { type: 'sourceFile', filePath: call }
+              : platform === 'web' && /(^@|\.)\/chat-device$/.test(name)
+                ? { type: 'sourceFile', filePath: chatDevice }
+                : (next ?? context.resolveRequest)(context, name, platform)
 }
 
 module.exports = config
