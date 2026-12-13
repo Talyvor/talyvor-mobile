@@ -11,13 +11,13 @@ enum class MlsOp(val code: Int) {
   CREATE(1), LOAD(2), SAVE(3), WHO(4), KEY_PACKAGES(5), LAST_RESORT_KEY_PACKAGE(6), TRUST(7), FORGET(8), CREATE_GROUP(9),
   ADD_MEMBERS(10), REMOVE_MEMBERS(11), MERGE_PENDING_COMMIT(12), DISCARD_PENDING_COMMIT(13), JOIN(14), ENCRYPT(15),
   RECEIVE(16), EXPORT_SECRET(17), MEMBERS(18), EPOCH(19), APPROVE_DEVICE(20), SET_BACKUP_SECRET(21), SEAL_BACKUP(22),
-  OPEN_BACKUP(23), SIGN_CODE(24), VERIFY_CODE(25);
+  OPEN_BACKUP(23), SIGN_CODE(24), VERIFY_CODE(25), SIGN_SESSION(26);
 
   /** Only the core loads and saves. */
   val fromApp get() = this != LOAD && this != SAVE
 
   /** Changes the device's keys or groups, so the vault is written after it. */
-  val changes get() = this !in setOf(SAVE, LOAD, WHO, EXPORT_SECRET, MEMBERS, EPOCH, APPROVE_DEVICE, SEAL_BACKUP, SIGN_CODE, VERIFY_CODE)
+  val changes get() = this !in setOf(SAVE, LOAD, WHO, EXPORT_SECRET, MEMBERS, EPOCH, APPROVE_DEVICE, SEAL_BACKUP, SIGN_CODE, VERIFY_CODE, SIGN_SESSION)
 
   companion object {
     fun of(code: Int) = entries.firstOrNull { it.code == code }

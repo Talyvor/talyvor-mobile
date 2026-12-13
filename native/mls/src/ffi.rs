@@ -64,6 +64,8 @@ pub mod op {
     pub const SIGN_CODE: u32 = 24;
     /// `[signature key, handle, fingerprint, signature]` → `[1 byte: 1 when it is that device's]`.
     pub const VERIFY_CODE: u32 = 25;
+    /// `[challenge, device id]` → `[signature]`: B50.74, this device opens a session with Lens (B50.73).
+    pub const SIGN_SESSION: u32 = 26;
 }
 
 /// One device, behind a lock: a native module may call from any thread.
@@ -212,6 +214,7 @@ fn run(slot: &mut Option<Device>, op: u32, args: &[&[u8]]) -> Result<Vec<Vec<u8>
         op::SEAL_BACKUP => vec![device.seal_backup(arg(0)?)?],
         op::OPEN_BACKUP => vec![device.open_backup(arg(0)?, arg(1)?)?],
         op::SIGN_CODE => vec![device.sign_code(arg(0)?, arg(1)?)?],
+        op::SIGN_SESSION => vec![device.sign_session(arg(0)?, arg(1)?)?],
         _ => return Err(Error::BadCall),
     })
 }
@@ -475,6 +478,41 @@ mod tests {
             call(&maya, op::SIGN_CODE, &[b"maya", &[4u8; 8]]),
             Err(Error::BadCall)
         );
+    }
+
+    /// B50.74 — the device signs exactly Lens's ChatDeviceSessionMessage, so Lens can check it by
+    /// the key the device registered with.
+    #[test]
+    fn one_session_signs_a_device_session_lens_checks_by_its_key() {
+        use openmls_rust_crypto::RustCrypto;
+        use openmls_traits::crypto::OpenMlsCrypto as _;
+        use openmls_traits::types::SignatureScheme;
+        let maya = Session::default();
+        call(&maya, op::CREATE, &[b"maya-phone"]).unwrap();
+        let key = call(&maya, op::WHO, &[]).unwrap().remove(1);
+        let signature = call(&maya, op::SIGN_SESSION, &[b"Ch4l-l_enge", b"cdev_7Kq"])
+            .unwrap()
+            .remove(0);
+        let lens_checks = |message: &[u8]| {
+            RustCrypto::default()
+                .verify_signature(SignatureScheme::ED25519, message, &key, &signature)
+                .is_ok()
+        };
+        assert!(lens_checks(
+            b"talyvor-chat-device-session-v1:Ch4l-l_enge:cdev_7Kq"
+        ));
+        assert!(!lens_checks(
+            b"talyvor-chat-device-session-v1:Ch4l-l_enge:cdev_other"
+        ));
+        // Only a challenge and a device id: no colon or empty part can make it sign anything else.
+        for args in [
+            [&b"a:b"[..], b"cdev_7Kq"],
+            [b"Ch4l", b"cdev:7Kq"],
+            [b"", b"cdev_7Kq"],
+            [b"Ch4l", b""],
+        ] {
+            assert_eq!(call(&maya, op::SIGN_SESSION, &args), Err(Error::BadCall));
+        }
     }
 
     #[test]

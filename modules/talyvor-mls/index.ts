@@ -70,6 +70,8 @@ export const Op = {
   signCode: 24,
   /** [signature key, handle, fingerprint, signature] → [1 byte, 1 when that device signed it] */
   verifyCode: 25,
+  /** [challenge, device id] → [signature]: B50.74, this device opens a session with Lens for its calls */
+  signSession: 26,
 } as const
 
 /** null where the app runs without it: the web and Expo Go. */

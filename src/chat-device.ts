@@ -31,6 +31,13 @@ function mls() {
   return TalyvorMls
 }
 
+/** B50.74 — this phone's chat device signs Lens's session challenge as deviceId (Lens B50.73) with its own key, which
+ * never leaves the native module: the BFF client opens each device session with it (createBffClient's signChatSession). */
+export async function signChatDeviceSession(challenge: string, deviceId: string): Promise<string> {
+  const [signature] = await mls().call(Op.signSession, [utf8(challenge), utf8(deviceId)])
+  return signature
+}
+
 /** The Lens id of this phone's chat device, or null while it has none. */
 export const thisChatDevice = () => SecureStore.getItemAsync(CHAT_DEVICE)
 
