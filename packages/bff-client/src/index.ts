@@ -1445,6 +1445,11 @@ export interface ChatPerson {
   identity_checked: boolean
 }
 
+/** B68.32 — the person's own handle, name and identity check (Lens B68.23), and when the handle may next change. */
+export interface ChatProfile extends ChatPerson {
+  handle_changeable_at: string
+}
+
 /** B68.30 — the person's contacts, the asks waiting for their answer, those they made, and whom they blocked. */
 export interface ChatContacts {
   contacts: ChatPerson[] | null
@@ -2157,6 +2162,14 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
       ),
     /** B68.30 — the person's contacts on Talyvor (Lens B68.23). */
     chatContacts: () => call<ChatContacts>('GET', '/api/chat/contacts'),
+    /** B68.32 — the person's own handle and name; 404 until they take a handle. */
+    chatMe: () => call<ChatProfile>('GET', '/api/chat/me'),
+    /** B68.32 — takes a handle (with a name, the first time) or changes them; a handle changes once a month (409). */
+    setChatMe: (change: { handle?: string; name?: string }) => call<ChatProfile>('PUT', '/api/chat/me', change),
+    /** B68.32 — the one person with exactly this handle; 404 when nobody has it. */
+    findChatPerson: async (handle: string) => (await call<{ people: ChatPerson[] | null }>('POST', '/api/chat/people/find', { handle })).people?.[0] ?? null,
+    /** B68.32 — asks them to be a contact, or accepts when they asked first. */
+    askChatContact: (personId: string) => call<{ status: string }>('POST', '/api/chat/contacts', { person: personId }),
     /** B68.19 — a Room, its members and who this workspace is in it. */
     room: (id: string) => call<RoomDetail>('GET', `/api/rooms/${e(id)}`),
     /** B68.19 — a Room's tasks board. */

@@ -2,7 +2,7 @@
 
 use openmls::prelude::tls_codec::Deserialize as _;
 use openmls::prelude::{MlsMessageBodyIn, MlsMessageIn, WireFormat};
-use talyvor_mls::{Device, Error, Received, CALL_KEY_LABEL};
+use talyvor_mls::{verify_code, Device, Error, Received, CALL_KEY_LABEL};
 
 fn device(name: &str) -> Device {
     Device::create(name.as_bytes()).unwrap()
@@ -460,4 +460,37 @@ fn a_backup_opens_with_the_recovery_code_and_a_wrong_code_restores_nothing() {
     assert!(reloaded.seal_backup(b"x").is_ok());
     let key = new.signature_public_key();
     assert!(!again.windows(key.len()).any(|w| w == key.as_slice()));
+}
+
+#[test]
+fn a_device_signs_its_persons_code_and_another_checks_it_by_their_key() {
+    let mine = device("maya-phone");
+    let theirs = device("dana-phone");
+    let fingerprint = [9u8; 32];
+    let signature = mine.sign_code(b"maya.lind", &fingerprint).expect("sign");
+    let key = mine.signature_public_key();
+    assert!(verify_code(&key, b"maya.lind", &fingerprint, &signature));
+    // Another handle, another fingerprint, or another device's key: not this code.
+    assert!(!verify_code(&key, b"maya_lind", &fingerprint, &signature));
+    assert!(!verify_code(&key, b"maya.lind", &[8u8; 32], &signature));
+    assert!(!verify_code(
+        &theirs.signature_public_key(),
+        b"maya.lind",
+        &fingerprint,
+        &signature
+    ));
+    assert!(!verify_code(
+        &key,
+        b"maya.lind",
+        &fingerprint,
+        &signature[..63]
+    ));
+    // Only a handle and a 32-byte fingerprint: the key can't be made to sign an approval or anything else.
+    assert_eq!(mine.sign_code(b"a:b", &fingerprint), Err(Error::BadCall));
+    assert_eq!(mine.sign_code(b"", &fingerprint), Err(Error::BadCall));
+    assert_eq!(
+        mine.sign_code(&[b'a'; 31], &fingerprint),
+        Err(Error::BadCall)
+    );
+    assert_eq!(mine.sign_code(b"maya", &[9u8; 31]), Err(Error::BadCall));
 }

@@ -60,6 +60,10 @@ pub mod op {
     pub const SEAL_BACKUP: u32 = 22;
     /// `[secret, sealed backup]` → `[history]`; a wrong secret opens nothing.
     pub const OPEN_BACKUP: u32 = 23;
+    /// `[handle, fingerprint]` → `[signature]`: B68.32, this device's signature over its person's code.
+    pub const SIGN_CODE: u32 = 24;
+    /// `[signature key, handle, fingerprint, signature]` → `[1 byte: 1 when it is that device's]`.
+    pub const VERIFY_CODE: u32 = 25;
 }
 
 /// One device, behind a lock: a native module may call from any thread.
@@ -121,6 +125,11 @@ fn run(slot: &mut Option<Device>, op: u32, args: &[&[u8]]) -> Result<Vec<Vec<u8>
         op::LOAD => {
             *slot = Some(Device::load(arg(0)?)?);
             return Ok(vec![]);
+        }
+        // Checking someone's code needs no device of this phone's.
+        op::VERIFY_CODE => {
+            let ok = crate::verify_code(arg(0)?, arg(1)?, arg(2)?, arg(3)?);
+            return Ok(vec![vec![ok as u8]]);
         }
         _ => {}
     }
@@ -202,6 +211,7 @@ fn run(slot: &mut Option<Device>, op: u32, args: &[&[u8]]) -> Result<Vec<Vec<u8>
         }
         op::SEAL_BACKUP => vec![device.seal_backup(arg(0)?)?],
         op::OPEN_BACKUP => vec![device.open_backup(arg(0)?, arg(1)?)?],
+        op::SIGN_CODE => vec![device.sign_code(arg(0)?, arg(1)?)?],
         _ => return Err(Error::BadCall),
     })
 }
@@ -432,6 +442,38 @@ mod tests {
         assert_eq!(
             call(&alice, op::RECEIVE, &[&reply]).map(|_| ()),
             Err(Error::Refused("could not verify or decrypt"))
+        );
+    }
+
+    #[test]
+    fn one_session_signs_a_code_and_another_checks_it() {
+        let (maya, dana) = (Session::default(), Session::default());
+        call(&maya, op::CREATE, &[b"maya-phone"]).unwrap();
+        call(&dana, op::CREATE, &[b"dana-phone"]).unwrap();
+        let key = call(&maya, op::WHO, &[]).unwrap().remove(1);
+        let fingerprint = [4u8; 32];
+        let signature = call(&maya, op::SIGN_CODE, &[b"maya", &fingerprint])
+            .unwrap()
+            .remove(0);
+        let check = |handle: &[u8], fp: &[u8]| {
+            call(&dana, op::VERIFY_CODE, &[&key, handle, fp, &signature]).unwrap()
+        };
+        let no_device = Session::default();
+        assert_eq!(
+            call(
+                &no_device,
+                op::VERIFY_CODE,
+                &[&key, b"maya", &fingerprint, &signature]
+            )
+            .unwrap(),
+            vec![vec![1]]
+        );
+        assert_eq!(check(b"maya", &fingerprint), vec![vec![1]]);
+        assert_eq!(check(b"dana", &fingerprint), vec![vec![0]]);
+        assert_eq!(check(b"maya", &[5u8; 32]), vec![vec![0]]);
+        assert_eq!(
+            call(&maya, op::SIGN_CODE, &[b"maya", &[4u8; 8]]),
+            Err(Error::BadCall)
         );
     }
 

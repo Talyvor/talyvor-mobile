@@ -52,7 +52,7 @@ export function RoundButton({ icon, label, onPress, ink }: { icon: IconName; lab
   )
 }
 
-/** The money strip: your total, which opens Money, and Pay. The phone has no scanner yet, so Scan is not drawn. */
+/** The money strip: your total, which opens Money, Scan a code (B68.32, Codes on its Scan tab), and Pay. */
 export function MoneyStrip({ shows, accounts }: { shows: Shows; accounts: readonly CurrencyAccount[] }) {
   const { c } = useTheme()
   const held = balancesByCurrency(accounts, shows)
@@ -65,6 +65,7 @@ export function MoneyStrip({ shows, accounts }: { shows: Shows; accounts: readon
           {held.length === 0 ? <Money minor={0} currency="USD" size={25} /> : held.map((h) => <Money key={h.currency} minor={h.minor} currency={h.currency} size={held.length > 1 ? 18 : 25} countUp />)}
         </View>
       </Pressable>
+      <RoundButton icon="scan" label="Scan a code" onPress={() => router.push('/code?tab=scan')} />
       <RoundButton ink icon="send" label="Pay" onPress={() => router.push('/pay')} />
     </View>
   )

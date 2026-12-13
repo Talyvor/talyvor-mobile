@@ -66,6 +66,10 @@ export const Op = {
   sealBackup: 22,
   /** [recovery code, sealed backup] → [history]; a wrong code opens nothing */
   openBackup: 23,
+  /** [handle, fingerprint 32 bytes] → [signature]: B68.32, this device signs its person's code */
+  signCode: 24,
+  /** [signature key, handle, fingerprint, signature] → [1 byte, 1 when that device signed it] */
+  verifyCode: 25,
 } as const
 
 /** null where the app runs without it: the web and Expo Go. */
