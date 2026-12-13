@@ -1483,6 +1483,50 @@ export interface PublicPlan {
   updated_at: string
 }
 
+/** B69.31 — one service on Lens's list (Lens economy.ServiceProvider, B69.1), and whether this workspace asked to be told
+ * when it opens. */
+export interface ServiceProvider {
+  id: string
+  name: string
+  kind: 'stays' | 'flights' | 'events' | 'tables' | 'other' | string
+  door: 'talyvor' | 'own_account' | 'business' | string
+  /** what it offers, of search, book, change and cancel */
+  abilities: string[]
+  mode: 'test' | 'live' | string
+  /** live, or not_yet: no door for agents yet */
+  status: 'live' | 'not_yet' | string
+  tell_me_when: boolean
+}
+
+/** B69.31 — the abilities an agent is given at a service, and the most for one booking (Lens economy.ServiceGrant). */
+export interface ServiceGrant {
+  abilities: string[]
+  limit_minor: number
+  currency: string
+}
+
+/** B69.31 — a connection in force (Lens economy.AgentService). */
+export interface AgentService extends ServiceGrant {
+  service: ServiceProvider
+  connected_at: string
+}
+
+/** B69.31 — a service the agent showed its owner to connect, drawn from Lens's list (Lens economy.ServiceSuggestion). */
+export interface ServiceSuggestion {
+  id: string
+  service: ServiceProvider
+  /** in force when it is read; null: not connected */
+  connection: AgentService | null
+  created_at: string
+}
+
+/** B69.31 — whether giving the agent exactly a grant widens what it holds there, and the challenge that is signed over. */
+export interface ServiceChallenge {
+  widens: boolean
+  challenge: string
+  allow_credentials: string[] | null
+}
+
 /** B68.16 — an approval the agent asked for, as a request while it waits and as a decision once decided or run out. */
 export interface ThreadRequest {
   approval_id: string
@@ -1514,7 +1558,7 @@ export interface ThreadReceipt {
 /** B68.16 — one item of an agent's thread (Lens economy.ThreadItem, B68.4): a message, a request, a decision or a receipt,
  * read from Lens's own records. */
 export interface ThreadItem {
-  /** B69.30: a plan and an option (Lens B69.3), drawn from Lens's records; a service (B69.1) waits for B69.31 */
+  /** B69.30: a plan and an option (Lens B69.3), drawn from Lens's records; B69.31: a service (B69.1) */
   kind: 'message' | 'request' | 'decision' | 'receipt' | 'plan' | 'option' | 'service'
   at: string
   /** on an agent's message that is the task of the card after it */
@@ -1525,6 +1569,8 @@ export interface ThreadItem {
   /** B69.30 — the plan as it is now */
   plan?: Plan
   option?: ThreadPlanOption
+  /** B69.31 — a service the agent showed its owner to connect, with its connection as it is now */
+  service?: ServiceSuggestion
 }
 
 /** B68.16 — one page of an agent's thread, oldest first; next_cursor reads the page before it. */
@@ -2563,6 +2609,19 @@ export function createBffClient(
     sharePlan: (plan: string, shows: PlanShareShows) => call<PlanShare>('POST', `/api/plans/${e(plan)}/shares`, shows),
     /** B69.30 — switches the link off: its page is gone. */
     unsharePlan: async (plan: string) => void (await send('DELETE', `/api/plans/${e(plan)}/shares`, undefined, { Accept: 'application/json' })),
+    /** B69.31 — Lens's list of services (B69.1). */
+    services: async () => (await call<{ services: ServiceProvider[] | null }>('GET', '/api/services')).services ?? [],
+    /** B69.31 — an agent's connections in force. */
+    agentServices: async (id: string) => (await call<{ agent_id: string; services: AgentService[] | null }>('GET', `/api/agents/${e(id)}/services`)).services ?? [],
+    /** B69.31 — whether giving the agent exactly this widens what it holds there, and the challenge it is signed over. */
+    serviceChallenge: (id: string, service: string, grant: ServiceGrant) => call<ServiceChallenge>('POST', `/api/agents/${e(id)}/services/${e(service)}/challenge`, grant),
+    /** B69.31 — connect, widen or narrow; a widening carries this phone's signature over serviceChallenge's challenge. */
+    connectService: (id: string, service: string, grant: ServiceGrant, assertion?: DeviceAssertion) =>
+      call<AgentService>('PUT', `/api/agents/${e(id)}/services/${e(service)}/connection`, assertion ? { ...grant, assertion } : grant),
+    /** B69.31 — disconnect, at once. */
+    disconnectService: async (id: string, service: string) => void (await send('DELETE', `/api/agents/${e(id)}/services/${e(service)}/connection`, undefined, { Accept: 'application/json' })),
+    /** B69.31 — "Tell me when" a service with no door yet opens. */
+    tellMeWhen: (service: string) => call<ServiceProvider>('POST', `/api/services/${e(service)}/tell-me-when`),
     /** B69.38 — a shared plan as its link's page shows it, read with no session as anyone holding the link reads it;
      * null once the link is off, or was never a link. */
     publicPlan: async (token: string): Promise<PublicPlan | null> => {
