@@ -52,7 +52,7 @@ jest.mock('../../modules/talyvor-mls', () => {
 const mockLog: string[] = []
 type MockPub = { kind: string; isSubscribed: boolean; isMuted: boolean; videoTrack: object; setSubscribed(on: boolean): void }
 type MockRemote = { identity: string; trackPublications: Map<string, MockPub>; getTrackPublication(source: string): MockPub | undefined }
-type MockRoom = { connectedWith: unknown; remoteParticipants: Map<string, MockRemote>; join(identity: string, sources?: string[]): MockRemote; leave(identity: string): void }
+type MockRoom = { connectedWith: unknown; localParticipant: { allowed: string[] | 'all' }; remoteParticipants: Map<string, MockRemote>; join(identity: string, sources?: string[]): MockRemote; leave(identity: string): void }
 const mockLiveKit = { rooms: [] as MockRoom[], keys: [] as string[], already: [] as string[] }
 jest.mock('livekit-client', () => {
   const actual = jest.requireActual('livekit-client')
@@ -82,6 +82,11 @@ jest.mock('livekit-client', () => {
     })
     getTrackPublication(source: string) {
       return this.pubs.get(source)
+    }
+    /** Who LiveKit lets subscribe to this phone's tracks. */
+    allowed: string[] | 'all' = 'all'
+    setTrackSubscriptionPermissions(all: boolean, who: { participantIdentity: string; allowAll: boolean }[] = []) {
+      this.allowed = all ? 'all' : who.filter((w) => w.allowAll).map((w) => w.participantIdentity)
     }
   }
   class Room extends MockEmitter {
@@ -231,8 +236,9 @@ test('a group call’s key is the group’s MLS exporter’s for the call, and m
 
 test('an agent never joins a call: its device is not heard, shown or counted, nor is anyone outside the group', async () => {
   const { s, client } = await place()
-  // Nothing in the room is heard until the phone knows whose it is.
+  // Nothing in the room is heard until the phone knows whose it is, and only the group's people may hear this phone.
   expect(room().connectedWith).toEqual({ autoSubscribe: false })
+  expect(room().localParticipant.allowed).toEqual(['dev_me', 'dev_dana', 'dev_sam', ...people(40)])
 
   const juno = room().join('dev_juno')
   const sly = room().join('dev_sly')

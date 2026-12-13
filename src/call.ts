@@ -20,7 +20,7 @@ import { personChatGroups } from './person-chat'
 // B68.83 — a call in a group, through the same call routes (Lens B68.49 takes any chat group) and keyed from the group's
 // MLS exporter, switching at each epoch (call-keys.ts). Only the group's people's devices are heard and shown: an agent's
 // device (Lens names it, and its own credential says "AI agent", B68.39) is never subscribed to, drawn or counted, and
-// nobody else in the room is either. Up to 32 people in a call, and video while it has up to 8. A call that has had more
+// nobody else in the room is either; nor may it subscribe to this phone's tracks. Up to 32 people in a call, and video while it has up to 8. A call that has had more
 // than two people in it ends for this phone on End, and goes on for the others: Lens ends it only when the last one leaves.
 
 export type CallKind = 'voice' | 'video'
@@ -232,6 +232,7 @@ export class ChatCallSession {
     if (!(await encrypted(room, ENCRYPTED_WITHIN_MS))) throw new Error(notEncryptedText)
     if (this.view.ended) return
     if (this.group && this.inCall(room).length + 1 > GROUP_CALL_MAX) throw new Error(callFullText)
+    this.permit(room)
     // Only now, encrypted with the chat's key, does anything leave the phone.
     this.set({ encrypted: true })
     this.refresh()
@@ -246,7 +247,17 @@ export class ChatCallSession {
     const [client, me] = await Promise.all([this.client(), thisChatDevice()]).catch(() => [null, null] as const)
     if (!client || !me || !this.group) return
     this.devices = await callableDevices(client, me, this.group).catch(() => this.devices)
+    if (this.room) this.permit(this.room)
     this.refresh()
+  }
+
+  /** A group call publishes to the group's people alone: LiveKit lets nobody else subscribe to this phone's tracks. */
+  private permit(room: Room) {
+    if (!this.group) return
+    room.localParticipant.setTrackSubscriptionPermissions(
+      false,
+      [...(this.devices?.people.keys() ?? [])].map((id) => ({ participantIdentity: id, allowAll: true })),
+    )
   }
 
   /** The group's people in the call besides this phone; anyone else in the room is not in the call for this phone. */
