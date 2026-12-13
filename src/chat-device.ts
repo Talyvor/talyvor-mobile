@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto'
 import * as SecureStore from 'expo-secure-store'
 
 import TalyvorMls, { Op } from '../modules/talyvor-mls'
+import { chatEpochMoved } from './call-keys'
 import { eraseChatStore } from './chat-store'
 import { biometricName, checkItsYou, fromBase64url, keyGoneText, phoneName, signWithThisPhone, toBase64url } from './keys'
 
@@ -303,6 +304,7 @@ export async function readChat(client: BffClient, group: string, after: number):
     const kind = text(out[0])
     if (kind === 'application') lines.push({ seq: m.seq, kind: 'text', sender: out[1], words: text(out[2]) })
     if (kind === 'commit') lines.push({ seq: m.seq, kind: 'members', epoch: epochOf(out[1]), removedMe: fromBase64url(out[2])[0] === 1 })
+    if (kind === 'commit' || kind === 'own_commit') chatEpochMoved(group)
   }
   return { lines, last, more: page.more }
 }

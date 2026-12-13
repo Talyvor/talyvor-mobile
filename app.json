@@ -103,6 +103,7 @@
     },
     "plugins": [
       "expo-router",
+      "@livekit/react-native-expo-plugin",
       [
         "expo-secure-store",
         {
