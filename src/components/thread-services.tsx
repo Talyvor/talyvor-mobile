@@ -566,7 +566,7 @@ function ShareSection({ title, children }: { title: string; children: ReactNode 
 /** At most this many of the person's contacts in "In Talyvor". */
 const SHARE_PEOPLE_MAX = 5
 
-/** A contact's initials in a row's tile, as the reference's share rows draw them. */
+/** A contact's initials in a row's tile, as the reference's share rows draw them (.av: cloud-2, 15 bold in ink-2; B57.268). */
 function InitialsTile({ name }: { name: string }) {
   const { c } = useTheme()
   const letters = name
@@ -576,8 +576,8 @@ function InitialsTile({ name }: { name: string }) {
     .map((w) => w[0]!.toUpperCase())
     .join('')
   return (
-    <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
-      <Text style={{ fontFamily: fonts.display, fontSize: 15, color: c.ink2 }}>{letters}</Text>
+    <View testID="plan-share-person-tile" style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
+      <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink2 }}>{letters}</Text>
     </View>
   )
 }
