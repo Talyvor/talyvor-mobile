@@ -494,3 +494,45 @@ fn a_device_signs_its_persons_code_and_another_checks_it_by_their_key() {
     );
     assert_eq!(mine.sign_code(b"maya", &[9u8; 31]), Err(Error::BadCall));
 }
+
+#[test]
+fn a_call_key_is_the_chats_and_a_new_member_moves_it() {
+    // B68.50: members derive one call key; a device outside the chat derives none, even knowing the group id.
+    let mut alice = device("alice-phone");
+    let mut bob = device("bob-phone");
+    let mut carol = device("carol-phone");
+    introduce(&mut [&mut alice, &mut bob, &mut carol]);
+    let group_id = group(&mut alice, &mut [&mut bob]);
+    let key = alice
+        .export_secret(&group_id, CALL_KEY_LABEL, b"call", 32)
+        .unwrap();
+    assert_eq!(
+        bob.export_secret(&group_id, CALL_KEY_LABEL, b"call", 32)
+            .unwrap(),
+        key
+    );
+    assert_eq!(
+        carol.export_secret(&group_id, CALL_KEY_LABEL, b"call", 32),
+        Err(Error::UnknownGroup)
+    );
+
+    // Carol joins during the call: a new epoch, so a new key, the same for all three and unlike the one before.
+    let out = alice
+        .add_members(&group_id, &carol.key_packages(1).unwrap())
+        .unwrap();
+    alice.merge_pending_commit(&group_id).unwrap();
+    bob.receive(&out.commit).unwrap();
+    carol.join(out.welcome.as_ref().unwrap()).unwrap();
+    let next = alice
+        .export_secret(&group_id, CALL_KEY_LABEL, b"call", 32)
+        .unwrap();
+    assert_ne!(next, key);
+    for member in [&bob, &carol] {
+        assert_eq!(
+            member
+                .export_secret(&group_id, CALL_KEY_LABEL, b"call", 32)
+                .unwrap(),
+            next
+        );
+    }
+}

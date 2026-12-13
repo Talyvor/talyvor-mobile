@@ -3,6 +3,7 @@ import { aesDecryptAsync, aesEncryptAsync, AESEncryptionKey, AESSealedData, Cryp
 import { File, Paths } from 'expo-file-system'
 
 import TalyvorMls, { Op } from '../modules/talyvor-mls'
+import { chatEpochMoved } from './call-keys'
 import { joinChats, readChat, startChat, thisChatDevice } from './chat-device'
 import { loadChatStore, MEDIA_FILE, saveChatStore } from './chat-store'
 import { fromBase64url, toBase64url } from './keys'
@@ -160,6 +161,7 @@ async function addTheirNewDevices(client: BffClient, personId: string, chat: Per
     throw err
   }
   await native.call(Op.mergePendingCommit, [chat.group])
+  chatEpochMoved(chat.group)
   return packages.length
 }
 
