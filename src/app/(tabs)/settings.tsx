@@ -40,7 +40,7 @@ import { fonts, useTheme } from '@/theme'
 // B68.74 — Talyvor in other chats, under Limits, as the web's Settings draws it (suite B68.66): Claude through the
 // connector, then Slack, Teams and Discord (components/other-chats.tsx).
 // B68.34 — the chat card of CHAT-DESIGN.md section 8 under the profile: My code (Codes, B68.32) and Who can read what
-// (settings/privacy.tsx). Link a computer comes with Phase 5.
+// (settings/privacy.tsx). B68.59 — its third row, Link a computer, opens the scanner for the computer's code (screen 9).
 
 type HelpRow = { to: '/help' | '/chat' | '/settings/help' | '/settings/data' | '/settings/close'; icon: IconName; title: string; line?: string }
 
@@ -136,6 +136,17 @@ export default function SettingsScreen() {
               sub="Chats, calls, payments, agents"
               right={<Icon name="chev" size={16} color={c.ink3} />}
               onPress={() => router.push('/settings/privacy')}
+            />
+            <Row
+              left={
+                <View style={tile}>
+                  <Icon name="screen" size={18} color={c.ink} />
+                </View>
+              }
+              title="Link a computer"
+              sub="Scan the code on its screen"
+              right={<Icon name="chev" size={16} color={c.ink3} />}
+              onPress={() => router.push('/code?tab=scan')}
             />
           </Card>
           <FindMeSettings />
