@@ -7,6 +7,7 @@ import { Platform } from 'react-native'
 import TalyvorCalls, { type CallEvent, type TalyvorCallsNative } from '../modules/talyvor-calls'
 import { answerCall, currentCall } from './call'
 import { thisChatDevice } from './chat-device'
+import { groupSummaries } from './group-chat'
 import { personChatGroups } from './person-chat'
 import { storedSessionClient } from './session'
 
@@ -15,14 +16,20 @@ import { storedSessionClient } from './session'
 // reports it at once as "Talyvor"; here the app finds whose chat the call is in from the chats this phone holds, and names
 // it from the person's contacts. Never from the push. Declining ends the call at Lens; a call nobody answers in 45
 // seconds ends as missed; answering joins it and opens the call (B68.52).
+// B68.83 — a call in a group rings named by the group's name as this phone holds it. Declining it, or letting it ring
+// out, ends it for this phone alone: the group's other people may be in it.
 
 /** How long an incoming call rings before it ends as missed. */
 export const RING_MS = 45_000
 
-/** A call answered on the phone's call screen: whose chat it is in, and Lens's answer to the join. */
-export type AnsweredCall = { call: string; person: string | null; join: ChatCallJoin }
+/** A call answered on the phone's call screen: whose chat it is in (a person's, or a group's), and Lens's answer to the
+ * join. */
+export type AnsweredCall = { call: string; person: string | null; group: string | null; join: ChatCallJoin }
 
-type Ring = { timer: ReturnType<typeof setTimeout>; person: Promise<string | null> }
+/** The chat a call is in: a person's, or a group's. */
+type Whose = { person: string | null; group: string | null }
+
+type Ring = { timer: ReturnType<typeof setTimeout>; person: Promise<Whose> }
 
 export class CallRinger {
   private readonly ringing = new Map<string, Ring>()
@@ -113,8 +120,8 @@ export class CallRinger {
     const on = currentCall()
     if (on?.call === e.call) void on.end()
     // Declined, or hung up on the call screen: the call ends for the caller too. A phone that couldn't ring it (in
-    // another call) leaves it to ring on the person's other phones.
-    if (e.reason !== 'failed') void this.end(e.call)
+    // another call) leaves it to ring on the person's other phones. A group's call goes on for the others.
+    if (e.reason !== 'failed') void this.endPersonCall(e.call, ring?.person ?? this.whose(e.call))
   }
 
   private stop(call: string): Ring | undefined {
@@ -130,26 +137,37 @@ export class CallRinger {
   }
 
   private ringOut(call: string) {
-    if (!this.stop(call)) return
+    const ring = this.stop(call)
+    if (!ring) return
     void this.native.endCall(call, 'missed').catch(() => undefined)
-    void this.end(call)
+    void this.endPersonCall(call, ring.person)
   }
 
-  /** The person whose chat the call is in: the one chat on this phone whose calls at Lens include it. */
-  private async whose(call: string): Promise<string | null> {
+  /** The chat the call is in: the one chat on this phone, a person's or a group's, whose calls at Lens include it. */
+  private async whose(call: string): Promise<Whose> {
+    const none = { person: null, group: null }
     const [client, device] = await Promise.all([this.client(), thisChatDevice()]).catch(() => [null, null] as const)
-    if (!client || !device) return null
-    const chats = await personChatGroups().catch(() => [])
-    const found = await Promise.all(
-      chats.map(async (c) => ((await client.chatGroupCalls(device, c.group).catch(() => [])).some((x) => x.call_id === call) ? c.person : null)),
-    )
-    return found.find((p) => p != null) ?? null
+    if (!client || !device) return none
+    const people = await personChatGroups().catch(() => [])
+    const groups = await groupSummaries().catch(() => [])
+    const chats: { chat: string; whose: Whose }[] = [
+      ...people.map((c) => ({ chat: c.group, whose: { person: c.person, group: null } })),
+      ...groups.map((g) => ({ chat: g.group, whose: { person: null, group: g.group } })),
+    ]
+    const found = await Promise.all(chats.map(async (c) => ((await client.chatGroupCalls(device, c.chat).catch(() => [])).some((x) => x.call_id === call) ? c.whose : null)))
+    return found.find((c) => c != null) ?? none
   }
 
-  /** Names the ringing call from the person's contacts. A call whose chat this phone doesn't hold rings as "Talyvor". */
-  private async name(call: string, person: Promise<string | null>) {
+  /** Names the ringing call from the person's contacts, or by the group's name. A call whose chat this phone doesn't
+   * hold rings as "Talyvor". */
+  private async name(call: string, whose: Promise<Whose>) {
     try {
-      const id = await person
+      const { person: id, group } = await whose
+      if (group) {
+        const name = (await groupSummaries()).find((g) => g.group === group)?.name
+        if (name && this.ringing.has(call)) await this.native.nameCall(call, name)
+        return
+      }
       const client = id ? await this.client() : null
       if (!id || !client) return
       const p = ((await client.chatContacts()).contacts ?? []).find((c) => c.id === id)
@@ -160,17 +178,23 @@ export class CallRinger {
     }
   }
 
-  private async join(call: string, person: Promise<string | null>) {
+  private async join(call: string, whose: Promise<Whose>) {
     try {
       const [client, device] = await Promise.all([this.client(), thisChatDevice()])
       if (!client || !device) throw new Error('signed out')
-      const answered = { call, person: await person, join: await client.joinChatCall(device, call) }
+      const answered = { call, ...(await whose), join: await client.joinChatCall(device, call) }
       if (!this.onAnswer.size) this.answered = answered
       for (const open of this.onAnswer) open(answered)
     } catch {
       // Ended, rung out, or calls are off: the call screen closes.
       await this.native.endCall(call, 'ended').catch(() => undefined)
     }
+  }
+
+  /** Ends a person's call at Lens; a group's goes on for the others. */
+  private async endPersonCall(call: string, whose: Promise<Whose>) {
+    if ((await whose.catch(() => null))?.group) return
+    await this.end(call)
   }
 
   private async end(call: string) {
@@ -209,8 +233,8 @@ export function useCallRinging(signedIn: boolean, open: boolean) {
   useEffect(() => {
     if (!open) return
     return callRinger()?.answers((a) => {
-      if (!a.person) return
-      answerCall(storedSessionClient, a.person, a.join)
+      if (!a.person && !a.group) return
+      answerCall(storedSessionClient, a.person, a.join, a.group)
       router.push('/call')
     })
   }, [open])
