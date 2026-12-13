@@ -33,6 +33,8 @@ export const personChatSummaries = async () => ({
   cp_dana: { last: { key: 's5', at: at(1, 18, 20), from: 'me', said: { t: 'paid', entry: 'ent_dana', words: '' } }, unread: 0 },
 })
 export const catchUpPersonChats = async () => undefined
+// B68.52 — Dana's chat, by its group, for a call in it.
+export const personChatGroups = async () => [{ person: 'cp_dana', group: 'g_dana' }]
 export const sendWords = async (_client, _person, words) => ({ key: `s${Date.now()}`, at: new Date().toISOString(), from: 'me', said: { t: 'text', words } })
 const mine = (said) => ({ key: `s${Date.now()}`, at: new Date().toISOString(), from: 'me', said })
 export const ASK_MAX_MINOR = 999_999_999

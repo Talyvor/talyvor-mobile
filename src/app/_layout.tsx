@@ -69,6 +69,7 @@ function Navigator() {
           <Stack.Screen name="plans/[id]/compare" />
           <Stack.Screen name="people/[id]" />
           <Stack.Screen name="code" />
+          <Stack.Screen name="call" options={{ gestureEnabled: false }} />
           <Stack.Screen name="agent-card/[id]" />
           <Stack.Screen name="rooms/[id]" />
           <Stack.Screen name="agent-wallet/[id]" />
