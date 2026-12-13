@@ -40,6 +40,9 @@ const APPROVAL_PREFIX: &[u8] = b"talyvor-chat-device-v1:";
 /// B68.32 — what a device signs for its person's code (screen 7), before the handle, a colon and the
 /// fingerprint of the person's device keys in base64url.
 const CODE_PREFIX: &[u8] = b"talyvor-chat-code-v1:";
+/// B50.74 — what a device signs to open a session with Lens (Lens B50.73's ChatDeviceSessionMessage),
+/// before the challenge, a colon and the device's own id.
+const SESSION_PREFIX: &[u8] = b"talyvor-chat-device-session-v1:";
 const BACKUP_MAGIC: &[u8; 6] = b"TLVBAK";
 const BACKUP_VERSION: u8 = 1;
 const BACKUP_INFO: &[u8] = b"talyvor-chat-backup-v1";
@@ -489,6 +492,24 @@ impl Device {
     pub fn sign_code(&self, handle: &[u8], fingerprint: &[u8]) -> Result<Vec<u8>> {
         self.signer
             .sign(&code_message(handle, fingerprint)?)
+            .map_err(|_| Error::Mls("signature"))
+    }
+
+    /// B50.74 — this device's signature opening a session with Lens as device_id over Lens's
+    /// challenge (Lens B50.73); every call naming the device carries the session's token. Both are
+    /// base64url letters, at most 256, so the message is only ever a session.
+    pub fn sign_session(&self, challenge: &[u8], device_id: &[u8]) -> Result<Vec<u8>> {
+        let base64url = |c: &u8| c.is_ascii_alphanumeric() || *c == b'-' || *c == b'_';
+        let fits = |b: &[u8]| !b.is_empty() && b.len() <= 256 && b.iter().all(base64url);
+        if !fits(challenge) || !fits(device_id) {
+            return Err(Error::BadCall);
+        }
+        let mut message = SESSION_PREFIX.to_vec();
+        message.extend_from_slice(challenge);
+        message.push(b':');
+        message.extend_from_slice(device_id);
+        self.signer
+            .sign(&message)
             .map_err(|_| Error::Mls("signature"))
     }
 

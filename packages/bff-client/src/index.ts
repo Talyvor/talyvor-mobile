@@ -1643,8 +1643,25 @@ export interface SecondApproverLine {
 
 const e = encodeURIComponent
 
-/** B61.27 — `onLocked` hears every 423: the BFF has locked the phone's session (suite B61.25), and only unlocking opens it. */
-export function createBffClient(baseUrl: string, token: () => string | null, fetchImpl: typeof fetch = fetch, onLocked?: () => void) {
+/** B50.74 — signs Lens's chat device session challenge as deviceId with that device's own key (Lens B50.73) and answers
+ * the signature, base64url. The key never leaves the signer. */
+export type ChatDeviceSigner = (challenge: string, deviceId: string) => Promise<string>
+
+/** Lens B50.73's header: every chat call naming a device carries the device's session token in it, or is refused 403. */
+export const CHAT_DEVICE_TOKEN_HEADER = 'Chat-Device-Token'
+
+/** A chat device's session is renewed this long before Lens's expires_at, so no call goes up on a token about to end. */
+const CHAT_DEVICE_SESSION_RENEW_MS = 60_000
+
+/** B61.27 — `onLocked` hears every 423: the BFF has locked the phone's session (suite B61.25), and only unlocking opens it.
+ * B50.74 — `signChatSession` opens each chat device's session with Lens: without it no call carries a device token. */
+export function createBffClient(
+  baseUrl: string,
+  token: () => string | null,
+  fetchImpl: typeof fetch = fetch,
+  onLocked?: () => void,
+  signChatSession?: ChatDeviceSigner,
+) {
   async function send(method: string, path: string, body: string | FormData | Uint8Array<ArrayBuffer> | undefined, headers: Record<string, string>): Promise<Response> {
     const t = token()
     if (t) headers.Authorization = `Bearer ${t}`
@@ -1669,6 +1686,51 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     const headers: Record<string, string> = { Accept: 'application/json', ...extra }
     if (body) headers['Content-Type'] = 'application/json'
     return (await (await send(method, path, body ? JSON.stringify(body) : undefined, headers)).json()) as T
+  }
+
+  // B50.74 — each chat device's session with Lens (B50.73, through the BFF's suite B50.75 routes): its token lives here
+  // only, never in storage or a log, and one open serves every call that asks while it runs.
+  const deviceSessions = new Map<string, { token: string; ends: number }>()
+  const deviceOpening = new Map<string, Promise<string>>()
+
+  async function deviceToken(deviceId: string): Promise<string | null> {
+    if (!signChatSession) return null
+    const held = deviceSessions.get(deviceId)
+    if (held && held.ends - CHAT_DEVICE_SESSION_RENEW_MS > Date.now()) return held.token
+    let opening = deviceOpening.get(deviceId)
+    if (!opening) {
+      opening = (async () => {
+        const { challenge } = await call<{ challenge: string }>('POST', `/api/chat/devices/${e(deviceId)}/session/challenge`)
+        const signature = await signChatSession(challenge, deviceId)
+        const opened = await call<{ token: string; expires_at: string }>('POST', `/api/chat/devices/${e(deviceId)}/session`, { challenge, signature })
+        deviceSessions.set(deviceId, { token: opened.token, ends: Date.parse(opened.expires_at) })
+        return opened.token
+      })().finally(() => deviceOpening.delete(deviceId))
+      deviceOpening.set(deviceId, opening)
+    }
+    return opening
+  }
+
+  /** send for a call naming deviceId, with its session token; Lens's 403 naming the device's session
+   * (economy.ErrChatDeviceUnproven) opens a new one and sends the call once more. */
+  async function deviceSend(deviceId: string, method: string, path: string, body: string | Uint8Array<ArrayBuffer> | undefined, headers: Record<string, string>) {
+    const attempt = async () => {
+      const t = await deviceToken(deviceId)
+      return send(method, path, body, t ? { ...headers, [CHAT_DEVICE_TOKEN_HEADER]: t } : { ...headers })
+    }
+    try {
+      return await attempt()
+    } catch (err) {
+      if (!signChatSession || !(err instanceof BffError) || err.status !== 403 || !err.sentence.includes("device's session")) throw err
+      deviceSessions.delete(deviceId)
+      return attempt()
+    }
+  }
+
+  async function deviceCall<T>(deviceId: string, method: string, path: string, body?: object): Promise<T> {
+    const headers: Record<string, string> = { Accept: 'application/json' }
+    if (body) headers['Content-Type'] = 'application/json'
+    return (await (await deviceSend(deviceId, method, path, body ? JSON.stringify(body) : undefined, headers)).json()) as T
   }
 
   let usdPerLXC: number | null = null
@@ -2152,11 +2214,11 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     claimChatKeyPackages: (userId: string) => call<ChatPeople>('POST', `/api/chat/people/${e(userId)}/key-packages/claim`, {}),
     /** Someone's live devices, without a key package. */
     chatPeopleDevices: (userId: string) => call<ChatPeople>('GET', `/api/chat/people/${e(userId)}/devices`),
-    createChatGroup: (deviceId: string, groupId: string) => call<{ epoch: number }>('POST', '/api/chat/groups', { device_id: deviceId, group_id: groupId }),
+    createChatGroup: (deviceId: string, groupId: string) => deviceCall<{ epoch: number }>(deviceId, 'POST', '/api/chat/groups', { device_id: deviceId, group_id: groupId }),
     /** A message for the group; a Commit carries its Welcome. A Commit for an epoch the group has left is a 409. B68.30:
      * media names the encrypted media the message carries the keys of, so the chat's devices may fetch them. */
     postChatMessage: (deviceId: string, groupId: string, message: string, welcome?: string, media?: string[]) =>
-      call<{ seq: number; epoch: number }>('POST', `/api/chat/groups/${e(groupId)}/messages`, {
+      deviceCall<{ seq: number; epoch: number }>(deviceId, 'POST', `/api/chat/groups/${e(groupId)}/messages`, {
         device_id: deviceId,
         message,
         ...(welcome ? { welcome } : {}),
@@ -2164,37 +2226,38 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
       }),
     /** The group's messages after the sequence number after; asking says the device has those up to it. */
     chatMessages: (deviceId: string, groupId: string, after: number) =>
-      call<{ epoch: number; messages: ChatGroupMessage[] | null; more: boolean }>(
+      deviceCall<{ epoch: number; messages: ChatGroupMessage[] | null; more: boolean }>(
+        deviceId,
         'GET',
         `/api/chat/groups/${e(groupId)}/messages?device_id=${e(deviceId)}&after=${after}`,
       ),
     /** The Welcomes waiting for the device after the id after. */
     chatWelcomes: async (deviceId: string, after: number) =>
-      (await call<{ welcomes: { id: number; welcome: string; sent_at: string }[] | null }>('GET', `/api/chat/devices/${e(deviceId)}/welcomes?after=${after}`)).welcomes ?? [],
+      (await deviceCall<{ welcomes: { id: number; welcome: string; sent_at: string }[] | null }>(deviceId, 'GET', `/api/chat/devices/${e(deviceId)}/welcomes?after=${after}`)).welcomes ?? [],
     /** B68.29 — the person's sealed chat backup (Lens B68.25), written from one of their chat devices over the version it
      * last saw (0: none yet). Lens can't open it. 409 when another of their devices wrote first. */
     putChatBackup: async (deviceId: string, baseVersion: number, sealed: Uint8Array<ArrayBuffer>) =>
       (await (
-        await send('PUT', `/api/chat/backup?device_id=${e(deviceId)}&base_version=${baseVersion}`, sealed, {
+        await deviceSend(deviceId, 'PUT', `/api/chat/backup?device_id=${e(deviceId)}&base_version=${baseVersion}`, sealed, {
           Accept: 'application/json',
           'Content-Type': 'application/octet-stream',
         })
       ).json()) as { version: number },
     /** B68.29 — the sealed backup and its version; 404 when there is none. */
     chatBackup: async (deviceId: string) => {
-      const res = await send('GET', `/api/chat/backup?device_id=${e(deviceId)}`, undefined, { Accept: 'application/octet-stream' })
+      const res = await deviceSend(deviceId, 'GET', `/api/chat/backup?device_id=${e(deviceId)}`, undefined, { Accept: 'application/octet-stream' })
       return { version: Number(res.headers.get('Chat-Backup-Version') ?? 0), sealed: new Uint8Array(await res.arrayBuffer()) }
     },
     /** B68.30 — a photo, file or voice note's ciphertext for the encrypted media store (Lens B68.24), sealed on the phone
      * with a key only the chat's message carries. Lens keeps it 30 days and answers an id and the token that fetches it. */
     uploadChatMedia: async (deviceId: string, sealed: Uint8Array<ArrayBuffer>) =>
       (await (
-        await send('POST', `/api/chat/media?device_id=${e(deviceId)}`, sealed, { Accept: 'application/json', 'Content-Type': 'application/octet-stream' })
+        await deviceSend(deviceId, 'POST', `/api/chat/media?device_id=${e(deviceId)}`, sealed, { Accept: 'application/json', 'Content-Type': 'application/octet-stream' })
       ).json()) as { id: string; token: string; bytes: number },
     /** B68.30 — the ciphertext of media a message in one of this device's chats named. */
     chatMedia: async (deviceId: string, mediaId: string, token: string) =>
       new Uint8Array(
-        await (await send('GET', `/api/chat/media/${e(mediaId)}?device_id=${e(deviceId)}`, undefined, { Accept: 'application/octet-stream', 'Chat-Media-Token': token })).arrayBuffer(),
+        await (await deviceSend(deviceId, 'GET', `/api/chat/media/${e(mediaId)}?device_id=${e(deviceId)}`, undefined, { Accept: 'application/octet-stream', 'Chat-Media-Token': token })).arrayBuffer(),
       ),
     /** B68.30 — the person's contacts on Talyvor (Lens B68.23). */
     chatContacts: () => call<ChatContacts>('GET', '/api/chat/contacts'),
