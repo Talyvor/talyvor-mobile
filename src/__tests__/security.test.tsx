@@ -162,7 +162,8 @@ describe('links', () => {
     // B61.39 — Help's "Send to our team" opens the phone's mail app, always to COMPANY_CONTACT. B65.3 — the identity step
     // opens our privacy notice on our own address, and the identity check's link only when it is Persona's own page.
     // B48.20 — an agent's wallet opens a transaction only on one of its two explorers, built from a checked hash.
-    expect(opens.map((f) => f.replace(root, ''))).toEqual(['/src/components/agent-wallet.tsx', '/src/components/identity-checks.tsx', '/src/help-words.ts'])
+    // B68.74 — Talyvor in other chats opens Connect your AI on our own address, and nothing else.
+    expect(opens.map((f) => f.replace(root, ''))).toEqual(['/src/components/agent-wallet.tsx', '/src/components/identity-checks.tsx', '/src/components/other-chats.tsx', '/src/help-words.ts'])
     const wallet = readFileSync(join(root, 'src/components/agent-wallet.tsx'), 'utf8')
     expect(wallet.match(/(Linking\.openURL|openBrowserAsync|openAuthSessionAsync)\([^)]*\)/g)).toEqual(['Linking.openURL(url)'])
     expect(wallet).toContain("const EXPLORERS: Record<string, string> = { base: 'https://basescan.org', 'base-sepolia': 'https://sepolia.basescan.org' }")
@@ -176,6 +177,8 @@ describe('links', () => {
     ])
     expect(identity).toContain('const PARTNER_PAGE = /^https:\\/\\/([a-z0-9-]+\\.)*withpersona\\.com(\\/|\\?|$)/i')
     expect(identity).toMatch(/next\.link && PARTNER_PAGE\.test\(next\.link\) \? next\.link : undefined/)
+    const chats = readFileSync(join(root, 'src/components/other-chats.tsx'), 'utf8')
+    expect(chats.match(/(Linking\.openURL|openBrowserAsync|openAuthSessionAsync)\([^)]*\)/g)).toEqual(['openBrowserAsync(`${config.bffUrl}/settings/connect`)'])
     const help = readFileSync(join(root, 'src/help-words.ts'), 'utf8')
     expect(help.match(/Linking\.openURL\([^)]*\)/g)).toEqual(['Linking.openURL(helpMailto(question)'])
     expect(help).toMatch(/helpMailto = \(question: string\) =>\s+`mailto:\$\{COMPANY_CONTACT\}\?subject=\$\{encodeURIComponent\('Help with Talyvor'\)\}&body=\$\{encodeURIComponent\(question\)\}`/)

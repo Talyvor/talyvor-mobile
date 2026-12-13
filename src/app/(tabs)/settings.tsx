@@ -11,6 +11,7 @@ import { FindMeSettings } from '@/components/find-me'
 import { LookAndSound } from '@/components/look-and-sound'
 import { Icon, type IconName } from '@/components/icon'
 import { NoticeSettingsCard } from '@/components/notice-settings'
+import { OtherChats } from '@/components/other-chats'
 import { SignOutEverywhere } from '@/components/sign-out-everywhere'
 import { UnlockSettings } from '@/components/unlock-settings'
 import { Limits, SecurityKeys, SharedWithYou, TeamAndRoles } from '@/components/settings-access'
@@ -36,6 +37,8 @@ import { fonts, useTheme } from '@/theme'
 // B68.14 — You, the fourth tab (design/talyvor-chat CHAT-DESIGN.md section 1): Settings as it was, with no Back. The AI
 // chat, no longer a tab, opens from Help's card for a workspace that has it (B59.3).
 // B68.29 — Your devices, under Security keys: the phones the person chats on, adding one, and the chats' backup.
+// B68.74 — Talyvor in other chats, under Limits, as the web's Settings draws it (suite B68.66): Claude through the
+// connector, then Slack, Teams and Discord (components/other-chats.tsx).
 
 type HelpRow = { to: '/help' | '/chat' | '/settings/help' | '/settings/data' | '/settings/close'; icon: IconName; title: string; line?: string }
 
@@ -139,6 +142,7 @@ export default function SettingsScreen() {
             </>
           ) : null}
           <Limits />
+          <OtherChats />
 
           <Eyebrow>Notifications</Eyebrow>
           <NoticeSettingsCard initial={data.settings} />
