@@ -17,6 +17,7 @@ import { EveryAgentPausedStrip, StartEveryAgentSheet, useSigns } from '@/compone
 import { LoadState, Screen, useLoad } from '@/components/ui'
 import { catchUpPersonChats, type PersonChatSummary, personChatSummaries } from '@/person-chat'
 import { personRows, withPeople, type PersonChatRow } from '@/person-rows'
+import { withPlans } from '@/plan-services'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
 import { setWaiting } from '@/waiting'
@@ -46,7 +47,7 @@ export default function ChatsScreen() {
   const [search, setSearch] = useState<string | null>(null)
   const [making, setMaking] = useState(false)
   const load = useCallback(async () => {
-    const [chats, accounts, prepared, book, approvals, preparedDecided] = await Promise.all([
+    const [lensChats, accounts, prepared, book, approvals, preparedDecided, plans] = await Promise.all([
       client.chats(),
       // The list never waits on the balances: a failed read draws the total as nothing held.
       client.moneyAccounts().catch(() => ({ accounts: [] })),
@@ -55,8 +56,11 @@ export default function ChatsScreen() {
       client.book().catch(() => null),
       client.approvals().catch(() => null),
       decidedPrepared(client).catch(() => []),
+      // B69.30 — nor on the plans: without them no row says "Plan ready".
+      client.plans().catch(() => []),
     ])
     const decided = (approvals?.approvals ?? []).filter((a) => a.status !== 'pending')
+    const chats = withPlans(lensChats, plans)
     return { chats, accounts: accounts.accounts ?? [], prepared, agents: book?.agents ?? [], allPaused: !!book?.all_paused_at, decided, preparedDecided }
   }, [client])
   const { data, error, loading, reload } = useLoad(load)

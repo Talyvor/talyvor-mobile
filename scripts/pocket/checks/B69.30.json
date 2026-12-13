@@ -1,0 +1,6817 @@
+[
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-30",
+  "name": "options",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  },
+  "scroll": "Cheapest first after your photo. No service pays to be shown first."
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-30",
+  "name": "plan",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  },
+  "scroll": "Total, taxes and fees in"
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-30",
+  "name": "add",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  },
+  "press": [
+   "Add to this chat"
+  ]
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-30",
+  "name": "share",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  },
+  "scroll": "Share this plan",
+  "press": [
+   "Share this plan"
+  ]
+ },
+ {
+  "route": "/plans/pl_paris/it_canal",
+  "screen": "b69-30",
+  "name": "option",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  }
+ },
+ {
+  "route": "/plans/pl_paris/compare?a=it_verre",
+  "screen": "b69-30",
+  "name": "compare",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  }
+ },
+ {
+  "route": "/",
+  "screen": "b69-30",
+  "name": "list",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  }
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-30",
+  "name": "options",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  },
+  "dark": true,
+  "scroll": "Cheapest first after your photo. No service pays to be shown first."
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-30",
+  "name": "plan",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  },
+  "dark": true,
+  "scroll": "Total, taxes and fees in"
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-30",
+  "name": "add",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  },
+  "dark": true,
+  "press": [
+   "Add to this chat"
+  ]
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-30",
+  "name": "share",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  },
+  "dark": true,
+  "scroll": "Share this plan",
+  "press": [
+   "Share this plan"
+  ]
+ },
+ {
+  "route": "/plans/pl_paris/it_canal",
+  "screen": "b69-30",
+  "name": "option",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  },
+  "dark": true
+ },
+ {
+  "route": "/plans/pl_paris/compare?a=it_verre",
+  "screen": "b69-30",
+  "name": "compare",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  },
+  "dark": true
+ },
+ {
+  "route": "/",
+  "screen": "b69-30",
+  "name": "list",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the Services and Plans screens (12 up to the plan card, 15 and 16) are drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat, shots/talyvor-chat-screen-12-*, -15-*, -16-*), which this tool cannot drive, so Pocket Live's chat list stands beside it (its pushed chat views fail to open in today's copy) and the approved drawings are on the PR; the app's sample is Research's plan from /api/plans and its thread",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:36:00Z",
+      "message": {
+       "id": "51",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Find this hotel for 30 October to 1 November. Add flights from London, a concert on Saturday and a table on Sunday.",
+       "created_at": "2026-10-22T08:36:00Z",
+       "attachments": [
+        {
+         "id": "att_link",
+         "kind": "link",
+         "type": "text/uri-list",
+         "bytes": 38,
+         "url": "https://harbour.example/maison-verre"
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:38:00Z",
+      "message": {
+       "id": "52",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Three stays for those dates. The first is the one you sent.",
+       "created_at": "2026-10-22T08:38:00Z"
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "option",
+      "at": "2026-10-22T08:38:00Z",
+      "option": {
+       "plan_id": "pl_paris",
+       "plan_title": "Paris for two",
+       "item": {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:40:00Z",
+      "message": {
+       "id": "53",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Here is the whole plan.",
+       "created_at": "2026-10-22T08:40:00Z"
+      }
+     },
+     {
+      "kind": "plan",
+      "at": "2026-10-22T08:40:00Z",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T08:40:00Z",
+       "updated_at": "2026-10-22T08:40:00Z",
+       "days": [
+        "2026-10-30",
+        "2026-11-01"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "svc_ht",
+         "ref": "ref_it_fly",
+         "kind": "flights",
+         "day": "2026-10-30",
+         "title": "London to Paris, 07:40",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_verre",
+         "service": "svc_ht",
+         "ref": "ref_it_verre",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Maison Verre",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-28T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z",
+         "holds_until": "2026-10-22T10:01:00Z"
+        },
+        {
+         "id": "it_canal",
+         "service": "svc_ht",
+         "ref": "ref_it_canal",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Hôtel du Canal",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 24400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_nord",
+         "service": "svc_ht",
+         "ref": "ref_it_nord",
+         "kind": "stays",
+         "day": "2026-10-30",
+         "title": "Atelier Nord",
+         "where": "Marais, Paris",
+         "from": "2026-10-30T15:00:00Z",
+         "to": "2026-11-01T11:00:00Z",
+         "price": {
+          "amount_minor": 31200,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-10-27T12:00:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "option",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_gig",
+         "service": "svc_ht",
+         "ref": "ref_it_gig",
+         "kind": "events",
+         "day": "2026-10-31",
+         "title": "Nova Quartet, 20:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "svc_ht",
+         "ref": "ref_it_table",
+         "kind": "tables",
+         "day": "2026-11-01",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Marais, Paris",
+         "from": null,
+         "to": null,
+         "price": null,
+         "cancellable_until": null,
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T08:38:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T08:40:00Z",
+      "updated_at": "2026-10-22T08:40:00Z",
+      "days": [
+       "2026-10-30",
+       "2026-11-01"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "svc_ht",
+        "ref": "ref_it_fly",
+        "kind": "flights",
+        "day": "2026-10-30",
+        "title": "London to Paris, 07:40",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_verre",
+        "service": "svc_ht",
+        "ref": "ref_it_verre",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Maison Verre",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-28T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z",
+        "holds_until": "2026-10-22T10:01:00Z"
+       },
+       {
+        "id": "it_canal",
+        "service": "svc_ht",
+        "ref": "ref_it_canal",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Hôtel du Canal",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 24400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_nord",
+        "service": "svc_ht",
+        "ref": "ref_it_nord",
+        "kind": "stays",
+        "day": "2026-10-30",
+        "title": "Atelier Nord",
+        "where": "Marais, Paris",
+        "from": "2026-10-30T15:00:00Z",
+        "to": "2026-11-01T11:00:00Z",
+        "price": {
+         "amount_minor": 31200,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-10-27T12:00:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "option",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "svc_ht",
+        "ref": "ref_it_gig",
+        "kind": "events",
+        "day": "2026-10-31",
+        "title": "Nova Quartet, 20:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "svc_ht",
+        "ref": "ref_it_table",
+        "kind": "tables",
+        "day": "2026-11-01",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Marais, Paris",
+        "from": null,
+        "to": null,
+        "price": null,
+        "cancellable_until": null,
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T08:38:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/compare": {
+    "plan_id": "pl_paris",
+    "a": {
+     "id": "it_verre",
+     "service": "svc_ht",
+     "ref": "ref_it_verre",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Maison Verre",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 29800,
+      "currency": "USD"
+     },
+     "cancellable_until": "2026-10-28T12:00:00Z",
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "chosen",
+     "added_at": "2026-10-22T08:38:00Z",
+     "holds_until": "2026-10-22T10:01:00Z"
+    },
+    "b": {
+     "id": "it_canal",
+     "service": "svc_ht",
+     "ref": "ref_it_canal",
+     "kind": "stays",
+     "day": "2026-10-30",
+     "title": "Hôtel du Canal",
+     "where": "Marais, Paris",
+     "from": "2026-10-30T15:00:00Z",
+     "to": "2026-11-01T11:00:00Z",
+     "price": {
+      "amount_minor": 24400,
+      "currency": "USD"
+     },
+     "cancellable_until": null,
+     "source": "Harbour Trips",
+     "test": true,
+     "state": "option",
+     "added_at": "2026-10-22T08:38:00Z"
+    },
+    "cheaper": "b",
+    "difference_minor": 5400
+   },
+   "/api/plans/pl_paris/shares": {
+    "share": null
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   }
+  },
+  "dark": true
+ }
+]
