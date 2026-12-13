@@ -58,11 +58,13 @@ export class Room extends Emitter {
     },
   }
   async setE2EEEnabled() {}
-  async connect() {
+  // B57.269 — a call whose address ends /their-screen is one where the other person shares their screen.
+  async connect(url) {
     this.isE2EEEnabled = true
     this.emit(RoomEvent.ParticipantEncryptionStatusChanged, true, this.localParticipant)
+    const screen = String(url).endsWith('/their-screen') ? { isSubscribed: true, isMuted: false, videoTrack: {} } : undefined
     setTimeout(() => {
-      this.remoteParticipants.set('them', { getTrackPublication: () => undefined })
+      this.remoteParticipants.set('them', { getTrackPublication: (source) => (source === Track.Source.ScreenShare ? screen : undefined) })
       this.emit(RoomEvent.ParticipantConnected)
     }, 0)
   }
