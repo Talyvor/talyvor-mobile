@@ -1,4 +1,5 @@
 import { renderRouter, screen, waitFor, within } from 'expo-router/testing-library'
+import { StyleSheet } from 'react-native'
 
 import { type Line, readSaid } from '../person-chat'
 
@@ -146,4 +147,17 @@ test('a forged card is text; a link switched off after it was read live says "No
   expect(screen.getByText(link(NEVER))).toBeTruthy()
   expect(screen.queryByTestId('live-plan-card')).toBeNull()
   expect(screen.getAllByTestId('live-plan-off')).toHaveLength(1)
+})
+
+test('B57.268 — in Pocket: the picture 104 high, the title 19, "Open the plan" a filled 44-high button, and my card’s time with its ticks', async () => {
+  mockLines = [{ key: 's1', at, from: 'me', said: said({ t: 'plan', link: link(LIVE) }) }]
+  await open()
+  const card = await screen.findByTestId('live-plan-card')
+  // The reference's .mcard: 318 wide on the page plane with its hairline ring, and .pic.wide is 104 high.
+  expect(StyleSheet.flatten(card.props.style)).toMatchObject({ width: 318, borderRadius: 22, backgroundColor: '#FFFFFF' })
+  expect(StyleSheet.flatten(within(card).getByTestId('live-plan-picture-place').props.style).height).toBe(104)
+  expect(StyleSheet.flatten(within(card).getByTestId('live-plan-title').props.style).fontSize).toBe(19)
+  // .btn.sec on a card: cloud-2, 44 high.
+  expect(StyleSheet.flatten(within(card).getByTestId('live-plan-open').props.style)).toMatchObject({ height: 44, backgroundColor: '#ECEEF2' })
+  expect(within(card).getByLabelText('Sent')).toBeTruthy()
 })
