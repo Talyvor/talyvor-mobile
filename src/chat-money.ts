@@ -23,18 +23,18 @@ export async function paymentRecords(client: BffClient, lines: readonly Line[]):
   const accounts = ((await client.moneyAccounts()).accounts ?? []).filter((a) => a.purpose === 'company')
   // A payment is on the statement of the day it was made: the message's day, one either side.
   const days = [...new Set(paid.map((l) => ymd(Date.parse(l.at))))]
-  const found: Record<string, PaidRecord> = {}
+  const found = new Map<string, PaidRecord>()
   for (const a of accounts)
     for (const day of days) {
       const t = Date.parse(day)
       const st = await client.accountStatement(a.id, ymd(t - DAY), ymd(t + 2 * DAY))
-      for (const line of st.lines ?? []) if (line.kind === 'person_payment') found[`${line.entry_id}:${line.amount_minor < 0 ? 'out' : 'in'}`] = { line, account: a.id, currency: st.currency || a.currency }
+      for (const line of st.lines ?? []) if (line.kind === 'person_payment') found.set(`${line.entry_id}:${line.amount_minor < 0 ? 'out' : 'in'}`, { line, account: a.id, currency: st.currency || a.currency })
     }
   // A payment is drawn once: the first line naming it. Another line naming it again is shown as its words.
   const out: Record<string, PaidRecord> = {}
   const drawn = new Set<string>()
   for (const l of paid) {
-    const r = found[`${l.said.entry}:${l.from === 'me' ? 'out' : 'in'}`]
+    const r = found.get(`${l.said.entry}:${l.from === 'me' ? 'out' : 'in'}`)
     if (r && !drawn.has(l.said.entry)) {
       drawn.add(l.said.entry)
       out[l.key] = r
@@ -55,20 +55,22 @@ export async function payPersonSigned(client: BffClient, payment: PersonPaymentR
  * currency, made after it was asked; Declined once the one asked says no; else Waiting. Only the one asked can pay or
  * decline a request, and one payment settles one request. */
 export function askStates(lines: readonly Line[], records: Record<string, PaidRecord>): Record<string, 'wait' | 'paid' | 'declined'> {
-  const asked: Record<string, { by: Line['from']; at: string; said: Extract<Said, { t: 'ask' }> }> = {}
-  const out: Record<string, 'wait' | 'paid' | 'declined'> = {}
+  // Maps, never objects: an id comes from the other person's message and may be any name.
+  const asked = new Map<string, { by: Line['from']; at: string; said: Extract<Said, { t: 'ask' }> }>()
+  const out = new Map<string, 'wait' | 'paid' | 'declined'>()
+  const drawn = new Map(Object.entries(records))
   for (const l of lines) {
     const s = l.said
-    if (s.t === 'ask' && l.from !== 'talyvor' && !(s.id in asked)) {
-      asked[s.id] = { by: l.from, at: l.at, said: s }
-      out[s.id] = 'wait'
+    if (s.t === 'ask' && l.from !== 'talyvor' && !asked.has(s.id)) {
+      asked.set(s.id, { by: l.from, at: l.at, said: s })
+      out.set(s.id, 'wait')
       continue
     }
-    const a = (s.t === 'paid' || s.t === 'decline') && s.ask ? asked[s.ask] : undefined
-    if (!a || a.by === l.from || out[a.said.id] !== 'wait') continue
-    if (s.t === 'decline') out[a.said.id] = 'declined'
-    const r = records[l.key]
-    if (s.t === 'paid' && r && Math.abs(r.line.amount_minor) === a.said.amount_minor && r.currency === a.said.currency && Date.parse(r.line.at) >= Date.parse(a.at)) out[a.said.id] = 'paid'
+    const a = (s.t === 'paid' || s.t === 'decline') && s.ask ? asked.get(s.ask) : undefined
+    if (!a || a.by === l.from || out.get(a.said.id) !== 'wait') continue
+    if (s.t === 'decline') out.set(a.said.id, 'declined')
+    const r = drawn.get(l.key)
+    if (s.t === 'paid' && r && Math.abs(r.line.amount_minor) === a.said.amount_minor && r.currency === a.said.currency && Date.parse(r.line.at) >= Date.parse(a.at)) out.set(a.said.id, 'paid')
   }
-  return out
+  return Object.fromEntries(out)
 }

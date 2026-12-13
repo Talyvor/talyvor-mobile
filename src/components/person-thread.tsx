@@ -289,7 +289,7 @@ export function PersonThread({
             ) : l.said.t === 'paid' && records[l.key] ? (
               <PaidCard record={records[l.key]!} mine={l.from === 'me'} />
             ) : l.said.t === 'ask' ? (
-              <AskCard said={l.said} mine={l.from === 'me'} name={name} state={asks[l.said.id] ?? 'wait'} onPay={onPayAsk ? () => onPayAsk(l.said as Extract<Line['said'], { t: 'ask' }>) : undefined} />
+              <AskCard said={l.said} mine={l.from === 'me'} name={name} state={Object.hasOwn(asks, l.said.id) ? asks[l.said.id]! : 'wait'} onPay={onPayAsk ? () => onPayAsk(l.said as Extract<Line['said'], { t: 'ask' }>) : undefined} />
             ) : (
               <Bubble client={client} line={l} />
             )}

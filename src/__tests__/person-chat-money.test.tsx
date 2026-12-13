@@ -179,9 +179,12 @@ test('a request is Paid only by a payment Lens has for its amount, made after it
     { key: 'p1', at, from: 'them', said: { t: 'paid', entry: 'e1', ask: 'r1', words: '' } },
     { key: 'p2', at, from: 'them', said: { t: 'paid', entry: 'e2', ask: 'r2', words: '' } },
     { key: 'p3', at, from: 'them', said: { t: 'paid', entry: 'e3', ask: 'r3', words: '' } },
+    // An id is any name the other phone chose, a built-in property's included.
+    { key: 'p4', at, from: 'them', said: { t: 'decline', ask: 'constructor' } },
+    { key: 'd', at, from: 'them', said: { t: 'ask', id: 'toString', amount_minor: 1, currency: 'USD', note: '' } },
   ]
   const states = askStates(lines, { p1: record(4000), p2: record(100), p3: record(4000, new Date(Date.parse(asked) - 60_000).toISOString()) })
-  expect(states).toEqual({ r1: 'paid', r2: 'wait', r3: 'wait' })
+  expect(states).toEqual({ r1: 'paid', r2: 'wait', r3: 'wait', toString: 'wait' })
 })
 
 test('Request and Split ask in the chat and move nothing: no money route, no signature', async () => {
