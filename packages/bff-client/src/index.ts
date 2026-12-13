@@ -1206,6 +1206,31 @@ export interface SmartAccountOwner {
   device_id?: string
 }
 
+/** B68.74 — a chat Lens tells of approvals, receipts or both, one way (talyvor-lens internal/approvalchat.Hook, through
+ * the BFF's /api/approval-chat, suite B68.66). Its webhook's address goes in once and never comes back: Lens answers
+ * with the kind and the host. */
+export type ChatKind = 'slack' | 'teams' | 'discord'
+
+export interface ChatHook {
+  kind: ChatKind
+  host: string
+  approvals: boolean
+  receipts: boolean
+  updated_at: string
+}
+
+export interface ApprovalChat {
+  /** the workspace's plan has Slack, Teams and Discord approvals */
+  on: boolean
+  hook: ChatHook | null
+}
+
+/** B68.74 — an assistant signed in to Talyvor through the connector (the BFF's /api/connect/assistants, suite B40.8). */
+export interface ConnectedAssistant {
+  id: string
+  name: string
+}
+
 export class BffError extends Error {
   constructor(
     readonly status: number,
@@ -1923,6 +1948,17 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     // B61.94 — how the signed-in person is found (BFF B61.93, Lens B61.32): their Talyvor name and the three switches, each
     // off until they press it; a refused name comes back in Lens's words.
     personFinding: () => call<PersonFinding>('GET', '/api/people/finding').then(asFinding),
+    // B68.74 — "Talyvor in other chats" (BFF B68.66, Lens B56.16 and B68.65): the saved webhook and whether the plan has
+    // them, or null where this deployment holds none; one per workspace, so saving replaces it.
+    approvalChat: async () => {
+      const r = await call<{ enabled: boolean; data?: ApprovalChat }>('GET', '/api/approval-chat')
+      return r.enabled && r.data ? { on: !!r.data.on, hook: r.data.hook ?? null } : null
+    },
+    saveApprovalChat: (kind: ChatKind, url: string, approvals: boolean, receipts: boolean) =>
+      call<ChatHook>('PUT', '/api/approval-chat', { kind, url, approvals, receipts }),
+    removeApprovalChat: async () => void (await send('DELETE', '/api/approval-chat', undefined, { Accept: 'application/json' })),
+    /** The assistants signed in through the connector, Claude among them once it is connected. */
+    connectedAssistants: async () => (await call<{ assistants: ConnectedAssistant[] | null }>('GET', '/api/connect/assistants')).assistants ?? [],
     changePersonFinding: (change: PersonFindingChange) => call<PersonFinding>('POST', '/api/people/finding', change).then(asFinding),
     personPaymentChallenge: (body: PersonPaymentRequest) =>
       call<{ challenge: string; allow_credentials: string[] | null }>('POST', '/api/money/people/pay/challenge', body),

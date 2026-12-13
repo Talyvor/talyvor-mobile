@@ -104,7 +104,8 @@ function hidden(type: Type, kind: Kind): RegExp[] {
   // Convert between the two sides, and Instant transfer ("Instant" under Home's round action, B61.80).
   if (kind !== 'hybrid') out.push(/Convert/i, /\bInstant\b/)
   // Team, roles, second approver and payout batches; company words.
-  if (type === 'personal') out.push(/team/i, /company/i, /Members/, /second approver/i, /payout/i, /Business/)
+  // B68.74: Teams the chat app ("Slack, Teams and Discord", on every type) is not a team.
+  if (type === 'personal') out.push(/team(?!s\b)/i, /company/i, /Members/, /second approver/i, /payout/i, /Business/)
   // B28.463: "Your accounts" is the switcher's name, on every type (the shared accounts open from it); "Your account" is Personal's.
   else out.push(/^Your agents$/m, /Your account(?!s)/, /Personal/)
   return out

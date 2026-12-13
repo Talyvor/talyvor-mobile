@@ -1,0 +1,30 @@
+[
+ {
+  "route": "/settings",
+  "screen": "b68-74",
+  "name": "other-chats",
+  "live": "P.S.phase = 'p1'; await P.goTab('you')",
+  "scroll": "Talyvor in other chats",
+  "words": "report",
+  "why": "Pocket Live's You draws no card for other chats yet; the card's words are the web's Settings card (suite B68.66, OtherChats.tsx), listed under Words to confirm",
+  "dark": false,
+  "answers": {
+   "/api/connect/assistants": { "assistants": [{ "id": "g1", "name": "Claude" }] },
+   "/api/approval-chat": { "capability": "approval_chat", "enabled": true, "data": { "on": true, "hook": { "kind": "slack", "host": "hooks.slack.com", "approvals": true, "receipts": true, "updated_at": "2026-12-12T09:00:00Z" } } }
+  }
+ },
+ {
+  "route": "/settings",
+  "screen": "b68-74",
+  "name": "other-chats-dark",
+  "live": "P.S.phase = 'p1'; await P.goTab('you')",
+  "scroll": "Talyvor in other chats",
+  "words": "report",
+  "why": "Pocket Live's You draws no card for other chats yet; the card's words are the web's Settings card (suite B68.66, OtherChats.tsx), listed under Words to confirm",
+  "dark": true,
+  "answers": {
+   "/api/connect/assistants": { "assistants": [] },
+   "/api/approval-chat": { "capability": "approval_chat", "enabled": true, "data": { "on": false, "hook": null } }
+  }
+ }
+]
