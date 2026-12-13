@@ -163,7 +163,11 @@ describe('links', () => {
     // opens our privacy notice on our own address, and the identity check's link only when it is Persona's own page.
     // B48.20 — an agent's wallet opens a transaction only on one of its two explorers, built from a checked hash.
     // B68.74 — Talyvor in other chats opens Connect your AI on our own address, and nothing else.
-    expect(opens.map((f) => f.replace(root, ''))).toEqual(['/src/components/agent-wallet.tsx', '/src/components/identity-checks.tsx', '/src/components/other-chats.tsx', '/src/help-words.ts'])
+    // B69.30 — a shared plan's "See the page" opens the plan's page on our own address, its token encoded, and nothing else.
+    expect(opens.map((f) => f.replace(root, ''))).toEqual(['/src/components/agent-wallet.tsx', '/src/components/identity-checks.tsx', '/src/components/other-chats.tsx', '/src/components/thread-services.tsx', '/src/help-words.ts'])
+    const shared = readFileSync(join(root, 'src/components/thread-services.tsx'), 'utf8')
+    expect(shared.match(/(Linking\.openURL|openBrowserAsync|openAuthSessionAsync)\([^)]*\)/g)).toEqual(['openBrowserAsync(planLink(live.token)'])
+    expect(readFileSync(join(root, 'src/plan-services.ts'), 'utf8')).toContain('export const planLink = (token: string) => `${config.bffUrl}/plan/${encodeURIComponent(token)}`')
     const wallet = readFileSync(join(root, 'src/components/agent-wallet.tsx'), 'utf8')
     expect(wallet.match(/(Linking\.openURL|openBrowserAsync|openAuthSessionAsync)\([^)]*\)/g)).toEqual(['Linking.openURL(url)'])
     expect(wallet).toContain("const EXPLORERS: Record<string, string> = { base: 'https://basescan.org', 'base-sepolia': 'https://sepolia.basescan.org' }")

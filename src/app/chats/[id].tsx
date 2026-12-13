@@ -1,4 +1,4 @@
-import { type AgentApproval, agentCurrency, BffError, formatMinor, heldIn, heldMinor, refusalText, type ThreadItem, type ThreadMessage, type ThreadRequest } from '@talyvor/bff-client'
+import { type AgentApproval, agentCurrency, BffError, formatMinor, heldIn, heldMinor, type Plan, refusalText, type ThreadItem, type ThreadMessage, type ThreadRequest } from '@talyvor/bff-client'
 import { useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -7,7 +7,9 @@ import { balancesByCurrency } from '@/balances'
 import type { DecideResult } from '@/components/approval-card'
 import { Composer, currencySign, type Decided, MoneySheet, REPLY_POLL_MS, REPLY_POLLS, Thread, ThreadHeader } from '@/components/agent-thread'
 import { faceOf } from '@/components/face'
+import { type Added, AddSheet, PlanShareSheet } from '@/components/thread-services'
 import { Body, LoadState, Screen, useLoad } from '@/components/ui'
+import { ADDED_MAX } from '@/plan-services'
 import { useSession } from '@/session'
 import { play } from '@/sound'
 import { agentColours, useTheme } from '@/theme'
@@ -18,9 +20,12 @@ import { syncWidget } from '@/widget-sync'
 // is kept by Lens, and the agent's answer is read again until it lands (B68.3 answers in the background). B68.17: a request
 // that waits is decided on its card, through the approval sheet's own code; the card turns into the decision at once, and
 // the chat is read again until the agent's answer or the receipt lands.
+// B69.30: the + adds a photo, a PDF or a link to the next message; an option chosen reads the thread again, so the plan
+// and its total change at once; "Share this plan" opens the share sheet; "Ask [Name] for" on an option in full comes back
+// here with its words in the message box (`ask`).
 
 export default function AgentChatScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const { id, ask } = useLocalSearchParams<{ id: string; ask?: string }>()
   const { client, peg } = useSession()
   const { c } = useTheme()
   const { shows, held: accountHeld } = useAccount(client)
@@ -53,6 +58,15 @@ export default function AgentChatScreen() {
   // Requests decided here, as Lens answered, until its thread says so; and when, for reading it again until the answer lands.
   const [decided, setDecided] = useState<Decided>({})
   const [after, setAfter] = useState<{ at: number; left: number } | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [added, setAdded] = useState<Added[]>([])
+  const [sharing, setSharing] = useState<Plan | null>(null)
+  // Words an option's "Ask [Name] for" brought, once for each time it brings them.
+  const [asked, setAsked] = useState<string | undefined>(undefined)
+  if (ask !== asked) {
+    setAsked(ask)
+    if (ask) setText(ask)
+  }
 
   const loaded = data && data !== 'gone' ? data : null
   useEffect(() => {
@@ -104,13 +118,17 @@ export default function AgentChatScreen() {
 
   const send = async () => {
     const body = text.trim()
-    if (!body || sending) return
+    if ((!body && !added.length) || sending) return
     setSending(true)
     setSaid('')
     try {
-      const mine = await client.sendAgentMessage(id, body)
+      const mine = await client.sendAgentMessage(id, body, {
+        attachments: added.flatMap((a) => (a.kind === 'file' ? [a.attachment.id] : [])),
+        links: added.flatMap((a) => (a.kind === 'link' ? [a.url] : [])),
+      })
       setSent((s) => [...s, mine])
       setText('')
+      setAdded([])
       if (polls.current) clearTimeout(polls.current)
       awaitReply(mine, REPLY_POLLS)
     } catch (err) {
@@ -168,13 +186,18 @@ export default function AgentChatScreen() {
             sending={sending}
             onSend={() => void send()}
             onMoney={() => setMoney(true)}
+            onAdd={() => setAdding(true)}
+            added={added}
+            onRemove={(i) => setAdded((now) => now.filter((_, k) => k !== i))}
           />
         ) : undefined
       }>
       <LoadState loading={loading && !data} error={error} />
       {data === 'gone' ? <Body muted>This agent is not in your workspace.</Body> : null}
-      {agent ? <Thread agent={agent} items={all} peg={peg} approvals={loaded?.approvals} decided={decided} onDecided={onDecided} /> : null}
+      {agent ? <Thread agent={agent} items={all} peg={peg} approvals={loaded?.approvals} decided={decided} onDecided={onDecided} onChanged={reload} onShare={setSharing} /> : null}
       {said ? <Body style={{ color: c.danger }}>{said}</Body> : null}
+      {agent ? <AddSheet open={adding} onClose={() => setAdding(false)} agentId={agent.id} agentName={agent.name} room={ADDED_MAX - added.length} onAdded={(a) => setAdded((now) => [...now, a])} /> : null}
+      <PlanShareSheet plan={sharing} onClose={() => setSharing(null)} />
       {agent ? <MoneySheet open={money} onClose={() => setMoney(false)} agent={agent} paused={paused} held={accountHeld} line={moneyLine} busy={busy} onPause={() => void pause()} /> : null}
     </Screen>
   )

@@ -1,4 +1,4 @@
-import { type Agent, type AgentApproval, type ChatMoney, formatLXC, formatMinor, type ThreadBy, type ThreadItem, type ThreadMessage, type ThreadReceipt, type ThreadRequest } from '@talyvor/bff-client'
+import { type Agent, type AgentApproval, type ChatMoney, formatLXC, formatMinor, type Plan, type ThreadBy, type ThreadItem, type ThreadMessage, type ThreadPlanOption, type ThreadReceipt, type ThreadRequest } from '@talyvor/bff-client'
 import { router } from 'expo-router'
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react'
 import { Text, TextInput, View } from 'react-native'
@@ -6,6 +6,7 @@ import { Text, TextInput, View } from 'react-native'
 import { useAccount } from '../account'
 import { chatWhen, onDay } from '../activity'
 import { biometricName } from '../keys'
+import { STRIP_MAX } from '../plan-services'
 import { useSession } from '../session'
 import { fonts, useTheme } from '../theme'
 import { HeldReason } from './account-held'
@@ -17,6 +18,7 @@ import { Money } from './money'
 import { MoneyLabel } from './money-label'
 import { BottomSheet } from './pay-sheet'
 import { Press } from './press'
+import { type Added, AddedRow, Attachments, OptionStrip, PlanCard } from './thread-services'
 import { Body, Button } from './ui'
 
 // B68.16 — a chat with an agent, screen 2 of Talyvor Chat on the phone (CHAT-DESIGN.md section 3, as the web's B68.9): the
@@ -24,6 +26,8 @@ import { Body, Button } from './ui'
 // What the owner and the agent write are bubbles; a request, a decision and a receipt are solid cards Talyvor draws, so
 // money is never a bubble. B68.17: a request that waits is the request card, decided through today's approval sheet's own
 // code (decideApproval); one whose approval this phone could not read is one "Needs your yes" row that opens that sheet.
+// B69.30: the options an agent found (a strip of at most three, cheapest first) and the plan it made are solid cards from
+// Lens's records (thread-services.tsx); a message carries its photos, PDFs and links; the + adds them.
 
 /** How often, and how many times, the thread is read again after a message, for the agent's answer. */
 export const REPLY_POLL_MS = 3000
@@ -71,10 +75,12 @@ function decidedBy(by: ThreadBy | null | undefined): string {
   return 'you'
 }
 
-/** One thing the thread draws: the first line, a day pill, or one of Lens's items. */
-export type ThreadPiece = { kind: 'first' } | { kind: 'day'; words: string } | { kind: 'item'; item: ThreadItem }
+/** One thing the thread draws: the first line, a day pill, one of Lens's items, or (B69.30) options the agent added one
+ * after another to the same plan, as one strip. */
+export type ThreadPiece = { kind: 'first' } | { kind: 'day'; words: string } | { kind: 'item'; item: ThreadItem } | { kind: 'strip'; strip: ThreadPlanOption[] }
 
-/** The thread as it is drawn: the first line always first, then the items oldest first with a day pill before each day. */
+/** The thread as it is drawn: the first line always first, then the items oldest first with a day pill before each day.
+ * Options one after another to the same plan make one strip of at most STRIP_MAX, where the first was added. */
 export function threadPieces(items: readonly ThreadItem[], now = new Date()): ThreadPiece[] {
   const out: ThreadPiece[] = [{ kind: 'first' }]
   let day = ''
@@ -82,7 +88,11 @@ export function threadPieces(items: readonly ThreadItem[], now = new Date()): Th
     const words = dayWords(item.at, now)
     if (words !== day) out.push({ kind: 'day', words })
     day = words
-    out.push({ kind: 'item', item })
+    const o = item.kind === 'option' ? item.option : undefined
+    const last = out.at(-1)
+    if (!o) out.push({ kind: 'item', item })
+    else if (last?.kind === 'strip' && last.strip.length < STRIP_MAX && last.strip[0].plan_id === o.plan_id) last.strip.push(o)
+    else out.push({ kind: 'strip', strip: [o] })
   }
   return out
 }
@@ -148,7 +158,7 @@ export function DayPill({ words }: { words: string }) {
 }
 
 /** What the owner wrote (ink, right) or the agent wrote (glass, left): a bubble, never money. */
-function Bubble({ m }: { m: ThreadMessage }) {
+function Bubble({ m, agentId }: { m: ThreadMessage; agentId: string }) {
   const { c } = useTheme()
   const mine = m.author === 'owner'
   return (
@@ -164,7 +174,8 @@ function Bubble({ m }: { m: ThreadMessage }) {
           paddingBottom: 8,
           gap: 2,
         }}>
-        <Text style={{ fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 21, color: mine ? c.page : c.ink }}>{m.body}</Text>
+        {m.attachments?.length ? <Attachments agentId={agentId} list={m.attachments} mine={mine} /> : null}
+        {m.body ? <Text style={{ fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 21, color: mine ? c.page : c.ink }}>{m.body}</Text> : null}
         <View style={{ flexDirection: 'row', alignSelf: 'flex-end', alignItems: 'center', gap: 3 }}>
           <Text style={{ fontFamily: fonts.ui, fontSize: 11.5, color: mine ? c.page : c.ink3, opacity: mine ? 0.7 : 1, fontVariant: ['tabular-nums'] }}>{clock(m.created_at)}</Text>
           {mine ? (
@@ -393,6 +404,8 @@ export function Thread({
   approvals,
   decided = {},
   onDecided = () => undefined,
+  onChanged = () => undefined,
+  onShare,
 }: {
   agent: Agent
   items: readonly ThreadItem[]
@@ -401,17 +414,23 @@ export function Thread({
   approvals?: ReadonlyMap<string, AgentApproval>
   decided?: Decided
   onDecided?: (q: ThreadRequest, got: Exclude<DecideResult, { refusal: string }>) => void
+  /** B69.30 — a plan changed here (an option chosen): read the thread again */
+  onChanged?: () => void
+  /** B69.30 — "Share this plan" on a plan card */
+  onShare?: (plan: Plan) => void
 }) {
   return (
     <View accessibilityLabel={`Your chat with ${agent.name}`} style={{ gap: 7 }}>
       {threadPieces(items).map((p, i) => {
         if (p.kind === 'first') return <FirstLine key="first" name={agent.name} />
         if (p.kind === 'day') return <DayPill key={`day-${i}`} words={p.words} />
+        if (p.kind === 'strip') return <OptionStrip key={`strip-${p.strip[0].item.id}-${i}`} strip={p.strip} onChanged={onChanged} />
         const it = p.item
-        const key = `${it.kind}-${it.message?.id ?? it.request?.approval_id ?? it.receipt?.id ?? i}`
+        const key = `${it.kind}-${it.message?.id ?? it.request?.approval_id ?? it.receipt?.id ?? it.plan?.id ?? i}-${i}`
         return (
           <Fragment key={key}>
-            {it.kind === 'message' && it.message ? <Bubble m={it.message} /> : null}
+            {it.kind === 'message' && it.message ? <Bubble m={it.message} agentId={agent.id} /> : null}
+            {it.kind === 'plan' && it.plan ? <PlanCard plan={it.plan} onShare={onShare} /> : null}
             {it.kind === 'receipt' && it.receipt ? <Receipt r={it.receipt} at={it.at} agent={agent} peg={peg} /> : null}
             {it.kind === 'request' && it.request ? <Request q={it.request} a={approvals?.get(it.request.approval_id)} decided={decided[it.request.approval_id]} agent={agent} peg={peg} onDecided={onDecided} /> : null}
             {it.kind === 'decision' && it.request ? <Decision q={it.request} peg={peg} /> : null}
@@ -422,18 +441,49 @@ export function Thread({
   )
 }
 
-/** The composer: the money button in the agent's currency sign, the message box and Send. */
-export function Composer({ name, sign, text, onText, sending, onSend, onMoney }: { name: string; sign: string; text: string; onText: (t: string) => void; sending: boolean; onSend: () => void; onMoney: () => void }) {
+/** The composer: the money button in the agent's currency sign, the message box with (B69.30) its + at the left, and Send;
+ * what the + added waits above it. */
+export function Composer({
+  name,
+  sign,
+  text,
+  onText,
+  sending,
+  onSend,
+  onMoney,
+  onAdd,
+  added = [],
+  onRemove = () => undefined,
+}: {
+  name: string
+  sign: string
+  text: string
+  onText: (t: string) => void
+  sending: boolean
+  onSend: () => void
+  onMoney: () => void
+  /** B69.30 — opens "Add to this chat" */
+  onAdd?: () => void
+  added?: readonly Added[]
+  onRemove?: (i: number) => void
+}) {
   const { c } = useTheme()
-  const empty = text.trim() === ''
+  const empty = text.trim() === '' && !added.length
   return (
+    <View>
+      <AddedRow added={added} onRemove={onRemove} />
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <Press kind="round" accessibilityRole="button" accessibilityLabel={`${name}’s money`} onPress={onMoney} radius={26}>
         <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: c.page, borderWidth: 1.5, borderColor: c.control }}>
           <Text style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>{sign}</Text>
         </View>
       </Press>
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: c.control, backgroundColor: c.page, paddingLeft: 16, paddingRight: 3 }}>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: c.control, backgroundColor: c.page, paddingLeft: onAdd ? 3 : 16, paddingRight: 3 }}>
+        {onAdd ? (
+          <Press kind="round" accessibilityRole="button" accessibilityLabel="Add to this chat" onPress={onAdd} radius={22} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginRight: 6, boxShadow: `inset 0 0 0 1px ${c.hairline === 'transparent' ? c.line : c.hairline}` }}>
+            <Icon name="plus" size={18} color={c.ink} />
+          </Press>
+        ) : null}
         <TextInput
           accessibilityLabel={`Message ${name}`}
           placeholder={`Message ${name}`}
@@ -457,6 +507,7 @@ export function Composer({ name, sign, text, onText, sending, onSend, onMoney }:
           <Icon name="arrowUp" size={16} color={c.page} />
         </Press>
       </View>
+    </View>
     </View>
   )
 }

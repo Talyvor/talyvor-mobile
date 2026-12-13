@@ -96,6 +96,8 @@ function lineIcon(r: ListRow): IconName | null {
       return 'rooms'
     case 'decision':
       return 'check'
+    case 'plan':
+      return 'doc'
     case 'message':
       return r.author === 'owner' ? 'check' : null
   }

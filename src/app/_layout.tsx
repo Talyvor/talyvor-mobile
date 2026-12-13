@@ -62,6 +62,8 @@ function Navigator() {
           <Stack.Screen name="agents/[id]" />
           <Stack.Screen name="agents/new" />
           <Stack.Screen name="chats/[id]" />
+          <Stack.Screen name="plans/[id]/[item]" />
+          <Stack.Screen name="plans/[id]/compare" />
           <Stack.Screen name="people/[id]" />
           <Stack.Screen name="code" />
           <Stack.Screen name="agent-card/[id]" />

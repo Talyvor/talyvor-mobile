@@ -1293,8 +1293,8 @@ export interface ChatRow {
   picture?: string
   /** an agent's */
   state?: 'active' | 'paused' | 'new'
-  /** what the second line is about */
-  line: 'request' | 'receipt' | 'decision' | 'paused' | 'new' | 'message' | 'room' | 'help'
+  /** what the second line is about; 'plan' is the phone's own, "Plan ready: [title]" from Lens's plans (B69.30) */
+  line: 'request' | 'receipt' | 'decision' | 'paused' | 'new' | 'message' | 'room' | 'help' | 'plan'
   preview: string
   /** on a message line: whose it is */
   author?: 'owner' | 'agent'
@@ -1369,6 +1369,105 @@ export interface ThreadMessage {
   created_at: string
   /** on an owner's message: why the agent wrote no reply to it (B68.3) */
   stopped?: string
+  /** B69.30 — the photos, PDFs and links sent with it (Lens B69.5) */
+  attachments?: ThreadAttachment[] | null
+}
+
+/** B69.30 — a photo or PDF Lens kept without its metadata, or a link kept as text, never fetched (Lens
+ * economy.ThreadAttachment, B69.5). */
+export interface ThreadAttachment {
+  id: string
+  kind: 'photo' | 'pdf' | 'link'
+  /** the type Lens read from its bytes */
+  type: string
+  bytes: number
+  url?: string
+}
+
+/** B69.30 — an amount as a service quoted it, in minor units (Lens partners.Money). */
+export interface ServiceMoney {
+  amount_minor: number
+  currency: string
+}
+
+/** B69.30 — an option of a plan, copied from Lens's record of the agent's search (Lens economy.PlanItem, B69.3). */
+export interface PlanItem {
+  id: string
+  service: string
+  ref: string
+  kind: string
+  /** YYYY-MM-DD, the day it starts */
+  day?: string
+  title: string
+  where: string
+  from?: string | null
+  to?: string | null
+  /** the full price, taxes and fees in; null when the service gave none ("Pay there") */
+  price: ServiceMoney | null
+  /** free to cancel until then; absent when it can't be cancelled for a refund */
+  cancellable_until?: string | null
+  /** the service holds this price until then */
+  holds_until?: string | null
+  picture_url?: string
+  /** the service's own name */
+  source: string
+  test: boolean
+  state: 'option' | 'shortlisted' | 'chosen'
+  added_at: string
+}
+
+/** B69.30 — a plan's chosen items in one currency, and what each person would pay (Lens economy.PlanTotal). */
+export interface PlanTotal {
+  currency: string
+  total_minor: number
+  each_person_minor: number
+  items: number
+}
+
+/** B69.30 — a plan the agent made (Lens economy.Plan, B69.3). */
+export interface Plan {
+  id: string
+  agent_id: string
+  title: string
+  people: number
+  status: 'draft' | 'shared' | 'booked' | 'cancelled'
+  created_at: string
+  updated_at: string
+  days: string[] | null
+  items: PlanItem[] | null
+  totals: PlanTotal[] | null
+}
+
+/** B69.30 — an option the agent added to a plan (Lens economy.ThreadPlanOption). */
+export interface ThreadPlanOption {
+  plan_id: string
+  plan_title: string
+  item: PlanItem
+}
+
+/** B69.30 — two items of a plan side by side; cheaper is "a", "b" or "" (Lens economy.PlanComparison). */
+export interface PlanComparison {
+  plan_id: string
+  a: PlanItem
+  b: PlanItem
+  cheaper: 'a' | 'b' | ''
+  difference_minor: number | null
+}
+
+/** B69.30 — what the page outside Talyvor shows: prices and totals, and the sharer's name (Lens B69.4). */
+export interface PlanShareShows {
+  prices: boolean
+  who: boolean
+}
+
+/** B69.30 — a plan's live link; the token is the whole link (Lens economy.PlanShare, B69.4). */
+export interface PlanShare {
+  id: string
+  plan_id: string
+  token: string
+  shows: PlanShareShows
+  created_at: string
+  updated_at: string
 }
 
 /** B68.16 — an approval the agent asked for, as a request while it waits and as a decision once decided or run out. */
@@ -1402,13 +1501,17 @@ export interface ThreadReceipt {
 /** B68.16 — one item of an agent's thread (Lens economy.ThreadItem, B68.4): a message, a request, a decision or a receipt,
  * read from Lens's own records. */
 export interface ThreadItem {
-  kind: 'message' | 'request' | 'decision' | 'receipt'
+  /** B69.30: a plan and an option (Lens B69.3), drawn from Lens's records; a service (B69.1) waits for B69.31 */
+  kind: 'message' | 'request' | 'decision' | 'receipt' | 'plan' | 'option' | 'service'
   at: string
   /** on an agent's message that is the task of the card after it */
   about?: string
   message?: ThreadMessage
   request?: ThreadRequest
   receipt?: ThreadReceipt
+  /** B69.30 — the plan as it is now */
+  plan?: Plan
+  option?: ThreadPlanOption
 }
 
 /** B68.16 — one page of an agent's thread, oldest first; next_cursor reads the page before it. */
@@ -2278,7 +2381,28 @@ export function createBffClient(
     /** B68.16 — the newest page of an agent's thread, oldest first: its messages, requests, decisions and receipts (B68.4). */
     agentThread: (id: string) => call<ThreadTimeline>('GET', `/api/agents/${e(id)}/thread`),
     /** B68.16 — the owner writes to the agent; its reply lands in the thread later (B68.3). A message moves no money. */
-    sendAgentMessage: (id: string, body: string) => call<ThreadMessage>('POST', `/api/agents/${e(id)}/messages`, { body }),
+    sendAgentMessage: (id: string, body: string, added?: { attachments: string[]; links: string[] }) =>
+      call<ThreadMessage>('POST', `/api/agents/${e(id)}/messages`, added && added.attachments.length + added.links.length > 0 ? { body, ...added } : { body }),
+    /** B69.30 — one photo or PDF for the agent's chat, as its bytes (Lens B69.5); its id goes with the message that sends it. */
+    attachToAgent: async (id: string, bytes: Uint8Array<ArrayBuffer>) =>
+      (await (await send('POST', `/api/agents/${e(id)}/attachments`, bytes, { Accept: 'application/json', 'Content-Type': 'application/octet-stream' })).json()) as ThreadAttachment,
+    /** B69.30 — where a sent photo is read from, with this session's header, for an image to load. */
+    attachmentSource: (id: string, attachment: string) => {
+      const t = token()
+      return { uri: `${baseUrl}/api/agents/${e(id)}/attachments/${e(attachment)}/file`, headers: t ? { Authorization: `Bearer ${t}` } : undefined }
+    },
+    /** B69.30 — every agent's plans (Lens B69.3). */
+    plans: async () => (await call<{ plans: Plan[] | null }>('GET', '/api/plans')).plans ?? [],
+    /** B69.30 — choose, shortlist or un-choose an item of a plan; Lens answers the plan as it is now. */
+    setPlanItem: (plan: string, item: string, state: PlanItem['state']) => call<Plan>('PATCH', `/api/plans/${e(plan)}/items/${e(item)}`, { state }),
+    /** B69.30 — two items of a plan side by side. */
+    comparePlanItems: (plan: string, a: string, b: string) => call<PlanComparison>('GET', `/api/plans/${e(plan)}/compare?a=${e(a)}&b=${e(b)}`),
+    /** B69.30 — a plan's live link, or null while it has none (Lens B69.4). */
+    planShare: async (plan: string) => (await call<{ share: PlanShare | null }>('GET', `/api/plans/${e(plan)}/shares`)).share ?? null,
+    /** B69.30 — switches the link on, or changes what its page shows; the token stays. */
+    sharePlan: (plan: string, shows: PlanShareShows) => call<PlanShare>('POST', `/api/plans/${e(plan)}/shares`, shows),
+    /** B69.30 — switches the link off: its page is gone. */
+    unsharePlan: async (plan: string) => void (await send('DELETE', `/api/plans/${e(plan)}/shares`, undefined, { Accept: 'application/json' })),
     /** B68.16 — marks the agent's thread read for this person. */
     markAgentThreadRead: (id: string) => call<{ agent_id: string; read_at: string }>('POST', `/api/agents/${e(id)}/read`),
     helpChat: async () => (await call<{ messages: HelpMessage[] | null }>('GET', '/api/help/chat')).messages ?? [],
