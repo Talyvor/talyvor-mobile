@@ -183,7 +183,7 @@ function Bubble({ m }: { m: ThreadMessage }) {
 }
 
 /** A solid card Talyvor draws from its own records. */
-function Solid({ children, width, testID }: { children: ReactNode; width: number; testID: string }) {
+export function Solid({ children, width, testID }: { children: ReactNode; width: number; testID: string }) {
   const { c } = useTheme()
   return (
     <View testID={testID} style={{ alignSelf: 'flex-start', width, maxWidth: '100%', borderRadius: 22, padding: 16, gap: 4, backgroundColor: c.page, boxShadow: '0 1px 2px rgba(17,18,22,0.06), 0 10px 28px rgba(17,18,22,0.07)' }}>
@@ -192,7 +192,7 @@ function Solid({ children, width, testID }: { children: ReactNode; width: number
   )
 }
 
-function CardTop({ icon, words, chip, tone }: { icon: IconName; words: string; chip: string; tone: 'good' | 'bad' | 'plain' }) {
+export function CardTop({ icon, words, chip, tone }: { icon: IconName; words: string; chip: string; tone: 'good' | 'bad' | 'plain' }) {
   const { c } = useTheme()
   const [bg, fg] = { good: [c.success50, c.success], bad: [c.danger50, c.danger], plain: [c.cloud2, c.ink2] }[tone]
   return (

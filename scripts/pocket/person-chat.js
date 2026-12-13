@@ -17,6 +17,9 @@ const lines = [
   { key: 's3', at: at(1, 18, 13), from: 'me', said: { t: 'file', media, name: 'Dinner receipt.pdf', type: 'application/pdf' } },
   { key: 'd1', at: at(0, 8, 2), from: 'talyvor', said: { t: 'device', added: 1 } },
   { key: 's4', at: at(0, 8, 12), from: 'them', said: { t: 'voice', media, ms: 14_000 } },
+  // B68.31 — a payment, drawn from the shots BFF's statement line for ent_dana, and a request.
+  { key: 's5', at: at(0, 8, 20), from: 'me', said: { t: 'paid', entry: 'ent_dana', words: '' } },
+  { key: 's6', at: at(0, 8, 24), from: 'me', said: { t: 'ask', id: 'a_taxi', amount_minor: 1_800, currency: 'USD', note: 'Half of $36.00' } },
 ]
 
 export const MEDIA_MAX_BYTES = 100 << 20
@@ -25,6 +28,11 @@ export const chatDeviceOn = async () => true
 export const openPersonChat = async () => ({ lines, unread: 0 })
 export const markPersonChatRead = async () => undefined
 export const sendWords = async (_client, _person, words) => ({ key: `s${Date.now()}`, at: new Date().toISOString(), from: 'me', said: { t: 'text', words } })
+const mine = (said) => ({ key: `s${Date.now()}`, at: new Date().toISOString(), from: 'me', said })
+export const ASK_MAX_MINOR = 999_999_999
+export const sendPaid = async (_client, _person, entry, ask) => mine({ t: 'paid', entry, ...(ask ? { ask } : {}), words: '' })
+export const sendAsk = async (_client, _person, amount_minor, currency, note) => mine({ t: 'ask', id: `a${Date.now()}`, amount_minor, currency, note })
+export const sendDecline = async (_client, _person, ask) => mine({ t: 'decline', ask })
 export const sendMedia = async () => {
   throw new Error('Not sent. Check your connection and try again.')
 }

@@ -27,6 +27,12 @@ export type Said =
   | { t: 'file'; media: Media; name: string; type: string }
   | { t: 'device'; added: number }
   | { t: 'unknown' }
+  // B68.31 — money in the chat. A payment is only a reference to Lens's record of it (`entry`, its money entry): the card
+  // is drawn from that record, never from the message, and `words` is the message as it came, shown as text when Lens has
+  // no such payment. A request and a decline move no money and are what the person said.
+  | { t: 'paid'; entry: string; ask?: string; words: string }
+  | { t: 'ask'; id: string; amount_minor: number; currency: string; note: string }
+  | { t: 'decline'; ask: string }
 
 export type MediaSaid = Extract<Said, { media: Media }>
 
@@ -82,6 +88,9 @@ function readMedia(o: unknown): Media | null {
   return { id: m.id, token: m.token, key: m.key, bytes: m.bytes }
 }
 
+/** The most a request may ask for, in minor units: seven digits and two places, as the amount pad types. */
+export const ASK_MAX_MINOR = 999_999_999
+
 const num = (v: unknown, max: number) => (typeof v === 'number' && v >= 0 && v <= max ? v : 0)
 
 /** An opened message's words as a line: an envelope this app sends, or plain words from an older one. */
@@ -100,6 +109,21 @@ export function readSaid(words: string): { said: Said; at: string | null } {
   if (o.t === 'voice' && media) return { said: { t: 'voice', media, ms: num(o.ms, 3_600_000) }, at }
   if (o.t === 'file' && media && typeof o.name === 'string' && typeof o.type === 'string')
     return { said: { t: 'file', media, name: o.name.slice(0, 200), type: o.type.slice(0, 100) }, at }
+  if (o.t === 'paid' && typeof o.entry === 'string' && ID.test(o.entry))
+    return { said: { t: 'paid', entry: o.entry, ...(typeof o.ask === 'string' && ID.test(o.ask) ? { ask: o.ask } : {}), words }, at }
+  if (o.t === 'paid') return { said: { t: 'text', words }, at }
+  if (
+    o.t === 'ask' &&
+    typeof o.id === 'string' &&
+    ID.test(o.id) &&
+    Number.isSafeInteger(o.amount_minor) &&
+    (o.amount_minor as number) > 0 &&
+    (o.amount_minor as number) <= ASK_MAX_MINOR &&
+    typeof o.currency === 'string' &&
+    /^[A-Z]{3,5}$/.test(o.currency)
+  )
+    return { said: { t: 'ask', id: o.id, amount_minor: o.amount_minor as number, currency: o.currency, note: typeof o.note === 'string' ? o.note.slice(0, 140) : '' }, at }
+  if (o.t === 'decline' && typeof o.ask === 'string' && ID.test(o.ask)) return { said: { t: 'decline', ask: o.ask }, at }
   return { said: { t: 'unknown' }, at }
 }
 
@@ -215,13 +239,13 @@ export function markPersonChatRead(personId: string): Promise<void> {
 }
 
 /** Encrypts what is said on the phone and gives Lens the ciphertext, naming the media it carries the key of. */
-function post(client: BffClient, personId: string, said: Exclude<Said, { t: 'device' | 'unknown' }>): Promise<Line> {
+function post(client: BffClient, personId: string, said: Exclude<Said, { t: 'device' | 'unknown' }>, body: object = said): Promise<Line> {
   return locked(async () => {
     const store = await load()
     const chat = store.people[personId]
     if (!chat) throw new Error('Open the chat first.')
     const at = new Date().toISOString()
-    const [message] = await mls().call(Op.encrypt, [chat.group, utf8(JSON.stringify({ v: 1, at, ...said }))])
+    const [message] = await mls().call(Op.encrypt, [chat.group, utf8(JSON.stringify({ v: 1, at, ...body }))])
     const { seq } = await client.postChatMessage(await device(), chat.group, message, undefined, 'media' in said ? [said.media.id] : undefined)
     const line: Line = { key: `s${seq}`, at, from: 'me', said }
     chat.lines.push(line)
@@ -232,6 +256,21 @@ function post(client: BffClient, personId: string, said: Exclude<Said, { t: 'dev
 
 /** Sends words to the person, encrypted on the phone. */
 export const sendWords = (client: BffClient, personId: string, words: string) => post(client, personId, { t: 'text', words })
+
+/** B68.31 — tells the person about a payment Lens has made to them: the message carries only the payment's money entry
+ * (and the request it pays), so their phone draws the card from Lens's own record of it. */
+export function sendPaid(client: BffClient, personId: string, entry: string, ask?: string): Promise<Line> {
+  const body = { t: 'paid' as const, entry, ...(ask ? { ask } : {}) }
+  return post(client, personId, { ...body, words: JSON.stringify(body) }, body)
+}
+
+/** B68.31 — asks the person for an amount (Request, or half a bill for Split). It moves no money and nothing is signed. */
+export function sendAsk(client: BffClient, personId: string, amountMinor: number, currency: string, note: string): Promise<Line> {
+  return post(client, personId, { t: 'ask', id: `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, amount_minor: amountMinor, currency, note: note.slice(0, 140) })
+}
+
+/** B68.31 — says no to the person's request. Nothing moves. */
+export const sendDecline = (client: BffClient, personId: string, ask: string) => post(client, personId, { t: 'decline', ask })
 
 /** Seals bytes on the phone with a fresh AES-256-GCM key. Answers the ciphertext (nonce, ciphertext and tag) and the key. */
 export async function sealMedia(bytes: Uint8Array): Promise<{ sealed: Uint8Array; key: string }> {

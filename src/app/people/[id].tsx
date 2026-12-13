@@ -1,4 +1,5 @@
-import { BffError, refusalText } from '@talyvor/bff-client'
+import { BffError, type CurrencyAccount, formatMinor, type PersonPaymentRequest, refusalText } from '@talyvor/bff-client'
+import * as Crypto from 'expo-crypto'
 import * as DocumentPicker from 'expo-document-picker'
 import { File } from 'expo-file-system'
 import * as ImagePicker from 'expo-image-picker'
@@ -7,12 +8,18 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 
+import { useAccount } from '@/account'
+import { askStates, type PaidRecord, paymentRecords, payPersonSigned } from '@/chat-money'
 import { REPLY_POLL_MS } from '@/components/agent-thread'
+import { ChatMoneySheet, type MoneyStart } from '@/components/chat-money'
 import { BottomSheet } from '@/components/pay-sheet'
 import { checkKeptCode, keysChecked, mismatchText } from '@/chat-code'
 import { PersonComposer, PersonHeader, PersonThread } from '@/components/person-thread'
 import { Body, Button, LoadState, Note, Screen } from '@/components/ui'
-import { chatDeviceOn, chatsOnThisPhone, type Line, markPersonChatRead, openPersonChat, sendMedia, sendWords } from '@/person-chat'
+import { moneyMoved } from '@/effects'
+import { forgetThisPhone, keyGone, keyGoneText, keysAvailable, phoneKey } from '@/keys'
+import { chatDeviceOn, chatsOnThisPhone, type Line, markPersonChatRead, openPersonChat, sendAsk, sendDecline, sendMedia, sendPaid, sendWords } from '@/person-chat'
+import { outcome } from '@/sound'
 import { useSession } from '@/session'
 import { useTheme } from '@/theme'
 
@@ -42,6 +49,14 @@ export default function PersonChatScreen() {
   const [recording, setRecording] = useState(false)
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY)
   const started = useRef(0)
+  // B68.31 — money in the chat: the account a payment leaves (the first open company account, as pay-a-person offers
+  // first), whether this phone signs, Lens's records of the payments the chat names, and the sheet.
+  const { held } = useAccount(client)
+  const [account, setAccount] = useState<CurrencyAccount | undefined>()
+  const [canSign, setCanSign] = useState(false)
+  const [records, setRecords] = useState<Record<string, PaidRecord>>({})
+  const [money, setMoney] = useState<MoneyStart | 'choose'>(null)
+  const payKey = useRef<{ for: string; key: string } | null>(null)
 
   useEffect(() => {
     // Their name and identity check as Lens holds them for this person's contacts.
@@ -60,6 +75,20 @@ export default function PersonChatScreen() {
       .catch(() => setWho({ name: '', checked: false }))
     if (chatsOnThisPhone()) void chatDeviceOn().then((on) => setState(on ? 'on' : 'off'))
   }, [client, id])
+
+  const readMoney = useCallback(() => {
+    void client.moneyAccounts().then((a) => setAccount((a.accounts ?? []).find((x) => x.status === 'open' && x.purpose === 'company')), () => undefined)
+    void phoneKey(client).then((k) => setCanSign(!!k?.here && keysAvailable()), () => setCanSign(false))
+  }, [client])
+  useEffect(() => readMoney(), [readMoney])
+
+  // A payment line becomes a card once Lens's record of it is read; a line Lens has no record of stays text.
+  const paidKeys = (lines ?? []).filter((l) => l.said.t === 'paid').map((l) => l.key).join(' ')
+  useEffect(() => {
+    if (!paidKeys || !lines) return
+    void paymentRecords(client, lines).then(setRecords, () => undefined)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read again only when the chat names another payment
+  }, [client, paidKeys])
 
   const read = useCallback(async () => {
     try {
@@ -141,6 +170,47 @@ export default function PersonChatScreen() {
     await run(async () => sendMedia(client, id, await new File(uri).bytes(), { t: 'voice', ms }))
   }
 
+  /** Send: today's pay-a-person, signed on this phone after Face ID, then the chat is told the payment's money entry.
+   * One key per payment, kept for a retry of the same one so it is paid once. */
+  const sendMoney = async (minor: number, currency: string, ask?: string): Promise<string | void> => {
+    if (!account) return 'You have no open account to pay from.'
+    const target = `${account.id} ${minor} ${ask ?? ''}`
+    if (payKey.current?.for !== target) payKey.current = { for: target, key: Crypto.randomUUID() }
+    const payment: PersonPaymentRequest = { to: id, amount_minor: minor, currency, account_id: account.id, note: '', idempotency_key: payKey.current.key }
+    let paid
+    try {
+      paid = await payPersonSigned(client, payment, `Pay ${name} ${formatMinor(minor, currency)}`)
+    } catch (err) {
+      if (keyGone(err)) {
+        await forgetThisPhone().catch(() => undefined)
+        return keyGoneText
+      }
+      if (err instanceof BffError) outcome('refused')
+      return err instanceof BffError ? refusalText(err) : 'Nothing was paid.'
+    }
+    if (!paid) {
+      readMoney()
+      return `Turn on Approve with Face ID on this phone first.`
+    }
+    payKey.current = null
+    outcome('sent')
+    moneyMoved('sent')
+    setMoney(null)
+    readMoney()
+    if (!(await run(() => sendPaid(client, id, paid.id, ask)))) return
+    setTimeout(() => void read(), 0)
+  }
+
+  const askMoney = async (minor: number, currency: string, note: string): Promise<string | void> => {
+    if (await run(() => sendAsk(client, id, minor, currency, note))) setMoney(null)
+    else return 'Not sent. Check your connection and try again.'
+  }
+
+  const decline = async (ask: string): Promise<string | void> => {
+    if (await run(() => sendDecline(client, id, ask))) setMoney(null)
+    else return 'Not sent. Check your connection and try again.'
+  }
+
   const name = who?.name || 'Chat'
   return (
     <Screen
@@ -159,6 +229,8 @@ export default function PersonChatScreen() {
             onAdd={() => setAdding(true)}
             onHoldStart={() => void holdStart()}
             onHoldEnd={() => void holdEnd()}
+            currency={account?.currency}
+            onMoney={() => setMoney('choose')}
           />
         ) : undefined
       }>
@@ -177,8 +249,18 @@ export default function PersonChatScreen() {
         </View>
       ) : null}
       <LoadState loading={state === 'on' && !lines && !error} error={null} />
-      {lines ? <PersonThread client={client} name={name} lines={lines} /> : null}
+      {lines ? (
+        <PersonThread
+          client={client}
+          name={name}
+          lines={lines}
+          records={records}
+          asks={askStates(lines, records)}
+          onPayAsk={(a) => setMoney({ kind: 'send', typed: account && a.currency === account.currency ? formatMinor(a.amount_minor, a.currency).replace(/[^0-9.]/g, '') : '', ask: a.id })}
+        />
+      ) : null}
       {error ? <Body style={{ color: c.danger }}>{error}</Body> : null}
+      <ChatMoneySheet start={money} onClose={() => setMoney(null)} name={name} account={account} canSign={canSign} held={held} onSend={sendMoney} onAsk={askMoney} onDecline={decline} />
       <BottomSheet visible={adding} onClose={() => setAdding(false)} edge={false} testID="pchat-add">
         <View style={{ gap: 10 }}>
           <Button label="Choose a photo" onPress={() => void sendPhoto(false)} />

@@ -6,9 +6,11 @@ import * as Sharing from 'expo-sharing'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { type GestureResponderEvent, Pressable, Text, TextInput, View } from 'react-native'
 
+import type { PaidRecord } from '../chat-money'
 import { type Line, type MediaSaid, mediaFile } from '../person-chat'
 import { fonts, useTheme } from '../theme'
-import { clock, DayPill, dayWords } from './agent-thread'
+import { clock, currencySign, DayPill, dayWords } from './agent-thread'
+import { AskCard, PaidCard } from './chat-money'
 import { HOME_MONEY } from './home'
 import { Icon } from './icon'
 import { MoneyLabel } from './money-label'
@@ -248,7 +250,7 @@ function Bubble({ client, line }: { client: BffClient; line: Line }) {
           paddingBottom: s.t === 'voice' ? 10 : 8,
           gap: 2,
         }}>
-        {s.t === 'text' ? <Text style={{ fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: mine ? c.page : c.ink }}>{s.words}</Text> : null}
+        {s.t === 'text' || s.t === 'paid' ? <Text style={{ fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: mine ? c.page : c.ink }}>{s.words}</Text> : null}
         {s.t === 'photo' ? <Photo client={client} said={s} mine={mine} /> : null}
         {s.t === 'voice' ? <Voice client={client} said={s} mine={mine} at={line.at} /> : null}
         {s.t === 'file' ? <FileLine client={client} said={s} mine={mine} /> : null}
@@ -264,17 +266,42 @@ function Bubble({ client, line }: { client: BffClient; line: Line }) {
 }
 
 /** The chat as drawn: the first line, then what was said oldest first with a day pill before each day. */
-export function PersonThread({ client, name, lines }: { client: BffClient; name: string; lines: readonly Line[] }) {
+/** B68.31 — a payment line is a card only once Lens's record of it is found (`records`, by line); until then, and for
+ * a payment Lens has no record of, it is the message's own words. A request is its card; a decline is shown on it. */
+export function PersonThread({
+  client,
+  name,
+  lines,
+  records = {},
+  asks = {},
+  onPayAsk,
+}: {
+  client: BffClient
+  name: string
+  lines: readonly Line[]
+  records?: Record<string, PaidRecord>
+  asks?: Record<string, 'wait' | 'paid' | 'declined'>
+  onPayAsk?: (ask: Extract<Line['said'], { t: 'ask' }>) => void
+}) {
   return (
     <View accessibilityLabel={`Your chat with ${name}`} style={{ gap: 7 }}>
       <FirstLine name={name} />
       {lines.map((l, i) => {
+        if (l.said.t === 'decline') return null
         const words = dayWords(l.at)
         const pill = i === 0 || dayWords(lines[i - 1]!.at) !== words ? <DayPill words={words} /> : null
         return (
           <Fragment key={l.key}>
             {pill}
-            {l.said.t === 'device' ? <CentredLine words={deviceLine(name, l.said.added)} /> : <Bubble client={client} line={l} />}
+            {l.said.t === 'device' ? (
+              <CentredLine words={deviceLine(name, l.said.added)} />
+            ) : l.said.t === 'paid' && records[l.key] ? (
+              <PaidCard record={records[l.key]!} mine={l.from === 'me'} />
+            ) : l.said.t === 'ask' ? (
+              <AskCard said={l.said} mine={l.from === 'me'} name={name} state={Object.hasOwn(asks, l.said.id) ? asks[l.said.id]! : 'wait'} onPay={onPayAsk ? () => onPayAsk(l.said as Extract<Line['said'], { t: 'ask' }>) : undefined} />
+            ) : (
+              <Bubble client={client} line={l} />
+            )}
           </Fragment>
         )
       })}
@@ -294,6 +321,8 @@ export function PersonComposer({
   onAdd,
   onHoldStart,
   onHoldEnd,
+  currency,
+  onMoney,
 }: {
   name: string
   text: string
@@ -304,11 +333,21 @@ export function PersonComposer({
   onAdd: () => void
   onHoldStart: () => void
   onHoldEnd: () => void
+  /** B68.31 — the currency of the account a payment leaves: the money button shows its sign */
+  currency?: string
+  onMoney?: () => void
 }) {
   const { c } = useTheme()
   const empty = text.trim() === ''
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {onMoney ? (
+        <Press kind="round" accessibilityRole="button" accessibilityLabel="Money: send, request or split" onPress={onMoney} disabled={sending || recording} radius={26}>
+          <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: c.page, borderWidth: 1.5, borderColor: c.control }}>
+            <Text style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>{currencySign(currency ?? null)}</Text>
+          </View>
+        </Press>
+      ) : null}
       <Press kind="round" accessibilityRole="button" accessibilityLabel="Add a photo, a file or the camera" onPress={onAdd} disabled={sending || recording} radius={26}>
         <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: c.page, borderWidth: 1.5, borderColor: c.control }}>
           <Icon name="plus" size={20} color={c.ink} />

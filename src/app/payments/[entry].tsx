@@ -1,7 +1,8 @@
-import { type SpendPayment } from '@talyvor/bff-client'
+import { type MoneyStatementLine, type SpendPayment } from '@talyvor/bff-client'
 import { useLocalSearchParams } from 'expo-router'
 import { useCallback } from 'react'
 
+import { PersonPaymentReceipt } from '@/components/chat-money'
 import { PaymentReceipt } from '@/components/payment-proof'
 import { whoseOf } from '@/components/spending'
 import { Back, Body, Headline, LoadState, Screen, useLoad } from '@/components/ui'
@@ -13,7 +14,12 @@ const DAY = 24 * 60 * 60 * 1000
  * the web's B62.3 in the phone's layout. `at` is when it was made, so its month's payments are the ones read.
  * B57.191 — drawn as the P10 receipt, under Payment as Instant transfer's draws its Receipt. */
 export default function PaymentScreen() {
-  const { entry, at } = useLocalSearchParams<{ entry: string; at?: string }>()
+  const { entry, at, account } = useLocalSearchParams<{ entry: string; at?: string; account?: string }>()
+  // B68.31 — a payment to or from a person, opened from its card in a chat: its line on the account's own statement.
+  return account ? <PersonPaymentScreen entry={entry} at={at} account={account} /> : <SpendPaymentScreen entry={entry} at={at} />
+}
+
+function SpendPaymentScreen({ entry, at }: { entry: string; at?: string }) {
   const { client } = useSession()
   const load = useCallback(async (): Promise<{ payment: SpendPayment | null; agents: { id: string; name: string }[] }> => {
     const t = at ? new Date(at).getTime() : Date.now()
@@ -30,6 +36,27 @@ export default function PaymentScreen() {
       <LoadState loading={loading && !data} error={error} />
       {data && !p ? <Body muted>There is no payment at this address. It may belong to another workspace.</Body> : null}
       {data && p ? <PaymentReceipt payment={p} whose={whoseOf(data.agents)(p.agent_id)} /> : null}
+    </Screen>
+  )
+}
+
+const ymd = (t: number) => new Date(t).toISOString().slice(0, 10)
+
+function PersonPaymentScreen({ entry, at, account }: { entry: string; at?: string; account: string }) {
+  const { client } = useSession()
+  const load = useCallback(async (): Promise<{ line: MoneyStatementLine | null; currency: string }> => {
+    const t = at ? new Date(at).getTime() : Date.now()
+    const st = await client.accountStatement(account, ymd(t - DAY), ymd(t + 2 * DAY))
+    return { line: (st.lines ?? []).find((l) => l.entry_id === entry && l.kind === 'person_payment') ?? null, currency: st.currency }
+  }, [client, entry, at, account])
+  const { data, error, loading, reload } = useLoad(load)
+  return (
+    <Screen onRefresh={reload} refreshing={loading && !!data}>
+      <Back home="/chats" to="Chat" />
+      <Headline>Payment</Headline>
+      <LoadState loading={loading && !data} error={error} />
+      {data && !data.line ? <Body muted>There is no payment at this address. It may belong to another workspace.</Body> : null}
+      {data?.line ? <PersonPaymentReceipt line={data.line} currency={data.currency} /> : null}
     </Screen>
   )
 }
