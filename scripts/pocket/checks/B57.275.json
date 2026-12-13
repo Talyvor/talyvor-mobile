@@ -1,0 +1,465 @@
+[
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-275",
+  "name": "grid",
+  "live": "P.S.phase = 'all'",
+  "words": "report",
+  "why": "the reference draws no group call, and Pocket Live no longer has its call screen, so its Home stands beside the app's call: the grid's tiles are the call's own tile (.vid, .cap, the initials on glass) at half the width, You first; the call is pushed over the group at the moment Dana and Luca join (00:00)",
+  "dark": false,
+  "chatDevice": true,
+  "press": [
+   "Call Lisbon trip",
+   "Voice call End-to-end encrypted"
+  ],
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     },
+     {
+      "id": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-12T18:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   },
+   "/api/chat/devices/dev_pocket_shots/session/challenge": {
+    "challenge": "pocket-shots"
+   },
+   "/api/chat/devices/dev_pocket_shots/session": {
+    "token": "pocket-shots",
+    "expires_at": "2099-01-01T00:00:00Z"
+   },
+   "/api/chat/groups/g_lisbon/calls": {
+    "calls": []
+   },
+   "/api/chat/calls": {
+    "call": {
+     "call_id": "gcall_shots",
+     "started_at": "2026-10-22T09:29:00Z",
+     "ended_at": null,
+     "answered": false
+    },
+    "url": "wss://calls.pocket-shots.invalid/group",
+    "token": "pocket-shots",
+    "expires_at": "2026-10-22T09:31:00Z"
+   },
+   "/api/chat/groups/g_lisbon/devices": {
+    "devices": [
+     {
+      "device_id": "dev_pocket_shots",
+      "person": "cp_me",
+      "credential": "bWU",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_dana",
+      "person": "cp_dana",
+      "credential": "ZGV2X2RhbmE",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_luca",
+      "person": "cp_luca",
+      "credential": "ZGV2X2x1Y2E",
+      "signature_key": "k"
+     }
+    ]
+   },
+   "/api/chat/groups/g_lisbon": {
+    "epoch": 3,
+    "name": null,
+    "picture": null,
+    "people": [
+     {
+      "person": "cp_me",
+      "name": "Nick",
+      "handle": "nick",
+      "role": "admin",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-275",
+  "name": "grid",
+  "live": "P.S.phase = 'all'",
+  "words": "report",
+  "why": "the reference draws no group call, and Pocket Live no longer has its call screen, so its Home stands beside the app's call: the grid's tiles are the call's own tile (.vid, .cap, the initials on glass) at half the width, You first; the call is pushed over the group at the moment Dana and Luca join (00:00)",
+  "dark": true,
+  "chatDevice": true,
+  "press": [
+   "Call Lisbon trip",
+   "Voice call End-to-end encrypted"
+  ],
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     },
+     {
+      "id": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-12T18:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   },
+   "/api/chat/devices/dev_pocket_shots/session/challenge": {
+    "challenge": "pocket-shots"
+   },
+   "/api/chat/devices/dev_pocket_shots/session": {
+    "token": "pocket-shots",
+    "expires_at": "2099-01-01T00:00:00Z"
+   },
+   "/api/chat/groups/g_lisbon/calls": {
+    "calls": []
+   },
+   "/api/chat/calls": {
+    "call": {
+     "call_id": "gcall_shots",
+     "started_at": "2026-10-22T09:29:00Z",
+     "ended_at": null,
+     "answered": false
+    },
+    "url": "wss://calls.pocket-shots.invalid/group",
+    "token": "pocket-shots",
+    "expires_at": "2026-10-22T09:31:00Z"
+   },
+   "/api/chat/groups/g_lisbon/devices": {
+    "devices": [
+     {
+      "device_id": "dev_pocket_shots",
+      "person": "cp_me",
+      "credential": "bWU",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_dana",
+      "person": "cp_dana",
+      "credential": "ZGV2X2RhbmE",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_luca",
+      "person": "cp_luca",
+      "credential": "ZGV2X2x1Y2E",
+      "signature_key": "k"
+     }
+    ]
+   },
+   "/api/chat/groups/g_lisbon": {
+    "epoch": 3,
+    "name": null,
+    "picture": null,
+    "people": [
+     {
+      "person": "cp_me",
+      "name": "Nick",
+      "handle": "nick",
+      "role": "admin",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-275",
+  "name": "past-8",
+  "live": "P.S.phase = 'all'",
+  "words": "report",
+  "why": "the reference draws no group call: past 8 people the call is voice alone, so Video and Share screen go and the line \"Video is for calls of up to 8 people.\" says why; the line is the item's words, listed to confirm",
+  "dark": false,
+  "chatDevice": true,
+  "press": [
+   "Call Lisbon trip",
+   "Voice call End-to-end encrypted"
+  ],
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     },
+     {
+      "id": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-12T18:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   },
+   "/api/chat/devices/dev_pocket_shots/session/challenge": {
+    "challenge": "pocket-shots"
+   },
+   "/api/chat/devices/dev_pocket_shots/session": {
+    "token": "pocket-shots",
+    "expires_at": "2099-01-01T00:00:00Z"
+   },
+   "/api/chat/groups/g_lisbon/calls": {
+    "calls": []
+   },
+   "/api/chat/calls": {
+    "call": {
+     "call_id": "gcall_shots",
+     "started_at": "2026-10-22T09:29:00Z",
+     "ended_at": null,
+     "answered": false
+    },
+    "url": "wss://calls.pocket-shots.invalid/big-group",
+    "token": "pocket-shots",
+    "expires_at": "2026-10-22T09:31:00Z"
+   },
+   "/api/chat/groups/g_lisbon/devices": {
+    "devices": [
+     {
+      "device_id": "dev_pocket_shots",
+      "person": "cp_me",
+      "credential": "bWU",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_p1",
+      "person": "cp_p1",
+      "credential": "ZGV2X3Ax",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_p2",
+      "person": "cp_p2",
+      "credential": "ZGV2X3Ay",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_p3",
+      "person": "cp_p3",
+      "credential": "ZGV2X3Az",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_p4",
+      "person": "cp_p4",
+      "credential": "ZGV2X3A0",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_p5",
+      "person": "cp_p5",
+      "credential": "ZGV2X3A1",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_p6",
+      "person": "cp_p6",
+      "credential": "ZGV2X3A2",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_p7",
+      "person": "cp_p7",
+      "credential": "ZGV2X3A3",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_p8",
+      "person": "cp_p8",
+      "credential": "ZGV2X3A4",
+      "signature_key": "k"
+     },
+     {
+      "device_id": "dev_p9",
+      "person": "cp_p9",
+      "credential": "ZGV2X3A5",
+      "signature_key": "k"
+     }
+    ]
+   },
+   "/api/chat/groups/g_lisbon": {
+    "epoch": 3,
+    "name": null,
+    "picture": null,
+    "people": [
+     {
+      "person": "cp_me",
+      "name": "Nick",
+      "handle": "nick",
+      "role": "admin",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_p1",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_p2",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_p3",
+      "name": "Ana Silva",
+      "handle": "ana",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_p4",
+      "name": "Ben Ortiz",
+      "handle": "ben",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_p5",
+      "name": "Chloe Martin",
+      "handle": "chloe",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_p6",
+      "name": "Diego Ruiz",
+      "handle": "diego",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_p7",
+      "name": "Eva Novak",
+      "handle": "eva",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_p8",
+      "name": "Femi Adeyemi",
+      "handle": "femi",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     },
+     {
+      "person": "cp_p9",
+      "name": "Grace Lin",
+      "handle": "grace",
+      "role": "member",
+      "since": "2026-10-19T10:00:00Z"
+     }
+    ]
+   }
+  }
+ }
+]
