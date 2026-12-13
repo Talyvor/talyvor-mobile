@@ -210,3 +210,31 @@ test('Request and Split ask in the chat and move nothing: no money route, no sig
   expect(within(asks[0]!).getByText('YOU ASKED DANA')).toBeTruthy()
   expect(within(asks[0]!).getByText('Waiting')).toBeTruthy()
 })
+
+test('in Pocket: the choices in one card, a waiting request in tangerine, and the receipt as Payment draws it', async () => {
+  // B57.264 — the reference's SH.chatMoney (its rows in a .card), reqCard's chip.wait and PS.payment.
+  const { StyleSheet } = jest.requireActual('react-native')
+  const light = jest.requireActual('../theme').palettes.light
+  mockLines = [{ key: 's1', at, from: 'me', said: { t: 'ask', id: 'a1', amount_minor: 4_200, currency: 'USD', note: 'Half of $84.00' } }]
+  await open()
+  const chip = await screen.findByTestId('pchat-ask-chip')
+  expect(within(chip).getByText('Waiting')).toBeTruthy()
+  expect(StyleSheet.flatten(chip.props.style).backgroundColor).toBe(light.tangerine50)
+  await fireEvent.press(await screen.findByLabelText('Money: send, request or split'))
+  const choices = await screen.findByTestId('pchat-money-choices')
+  for (const c of ['Send', 'Request', 'Split']) expect(within(choices).getByRole('button', { name: c })).toBeTruthy()
+  screen.unmount()
+
+  await renderRouter('./src/app', { initialUrl: `/payments/me_real?account=acc_usd&at=${encodeURIComponent(at)}` })
+  const bar = await screen.findByTestId('payment-bar', {}, { timeout: 5000 })
+  expect(within(bar).getByText('Payment')).toBeTruthy()
+  const hero = await screen.findByTestId('person-payment-receipt')
+  expect(within(hero).getByText('DR', { includeHiddenElements: true })).toBeTruthy()
+  expect(within(hero).getByLabelText('+$120.00')).toBeTruthy()
+  expect(within(hero).getByText('Dana R.')).toBeTruthy()
+  expect(within(hero).getByText('Completed')).toBeTruthy()
+  const facts = screen.getByTestId('person-payment-facts')
+  for (const f of ['How: Received', 'Paid by: Dana R.', 'Note: Half of dinner', 'Category: People']) expect(within(facts).getByLabelText(f)).toBeTruthy()
+  expect(within(facts).getByLabelText(/^When: .+ at \d\d:\d\d$/)).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Something wrong?' })).toBeTruthy()
+})

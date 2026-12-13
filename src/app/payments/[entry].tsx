@@ -1,12 +1,18 @@
 import { type MoneyStatementLine, type SpendPayment } from '@talyvor/bff-client'
-import { useLocalSearchParams } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useCallback } from 'react'
+import { Text, View } from 'react-native'
 
 import { PersonPaymentReceipt } from '@/components/chat-money'
+import { HOME_MONEY } from '@/components/home'
+import { Icon } from '@/components/icon'
+import { MoneyLabel } from '@/components/money-label'
 import { PaymentReceipt } from '@/components/payment-proof'
+import { Press } from '@/components/press'
 import { whoseOf } from '@/components/spending'
 import { Back, Body, Headline, LoadState, Screen, useLoad } from '@/components/ui'
 import { useSession } from '@/session'
+import { fonts, useTheme } from '@/theme'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -52,11 +58,30 @@ function PersonPaymentScreen({ entry, at, account }: { entry: string; at?: strin
   const { data, error, loading, reload } = useLoad(load)
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
-      <Back home="/chats" to="Chat" />
-      <Headline>Payment</Headline>
+      <PaymentBar />
       <LoadState loading={loading && !data} error={error} />
       {data && !data.line ? <Body muted>There is no payment at this address. It may belong to another workspace.</Body> : null}
       {data?.line ? <PersonPaymentReceipt line={data.line} currency={data.currency} /> : null}
     </Screen>
+  )
+}
+
+/** B57.264 — a person payment's bar, as the reference's Payment draws it (navBack): back, Payment in the middle, Sandbox. */
+function PaymentBar() {
+  const { c } = useTheme()
+  return (
+    <View testID="payment-bar" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 56, right: 56, alignItems: 'center' }}>
+        <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 19, letterSpacing: -0.4, color: c.ink }}>
+          Payment
+        </Text>
+      </View>
+      <Press kind="round" accessibilityRole="button" accessibilityLabel="Back" hitSlop={6} onPress={() => (router.canGoBack() ? router.back() : router.replace('/chats'))} style={{ width: 36, height: 44, marginLeft: -10, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="back" size={22} color={c.ink} />
+      </Press>
+      <View style={{ justifyContent: 'center' }}>
+        <MoneyLabel capability={HOME_MONEY} />
+      </View>
+    </View>
   )
 }

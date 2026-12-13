@@ -1,0 +1,222 @@
+[
+ {
+  "route": "/people/cp_dana",
+  "screen": "b57-264",
+  "live": "P.S.phase = 'p1'; await P.push('pchat', ['dana'])",
+  "words": "report",
+  "why": "the reference chat is its own sample (its Call button waits for Phase 4); the app draws the shots sample lines, and the payment card from the shots BFF statement line",
+  "dark": false,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-13T06:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  },
+  "scroll": "YOU ASKED DANA"
+ },
+ {
+  "route": "/people/cp_dana",
+  "screen": "b57-264",
+  "live": "P.S.phase = 'p1'; await P.push('pchat', ['dana'])",
+  "words": "report",
+  "why": "the reference chat is its own sample (its Call button waits for Phase 4); the app draws the shots sample lines, and the payment card from the shots BFF statement line",
+  "dark": true,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-13T06:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  },
+  "scroll": "YOU ASKED DANA"
+ },
+ {
+  "route": "/people/cp_dana",
+  "screen": "b57-264",
+  "name": "money",
+  "live": "P.S.phase = 'p1'; await P.push('pchat', ['dana']); await P.openSheet('chatMoney', ['dana'])",
+  "words": "report",
+  "why": "the sheet over the chat",
+  "dark": false,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-13T06:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  },
+  "press": [
+   "Money: send, request or split"
+  ]
+ },
+ {
+  "route": "/people/cp_dana",
+  "screen": "b57-264",
+  "name": "send",
+  "live": "P.S.phase = 'p1'; await P.push('pchat', ['dana']); await P.openSheet('chatAmt', ['dana', 'send'])",
+  "words": "report",
+  "why": "the reference offers three sample amounts; the app asks one amount on its keypad, as pay-a-person does",
+  "dark": false,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-13T06:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  },
+  "phoneKey": true,
+  "press": [
+   "Money: send, request or split",
+   "Send",
+   "5",
+   "0"
+  ]
+ },
+ {
+  "route": "/payments/ent_dana?account=acc_usd&at=2026-12-13T06%3A20%3A00.000Z",
+  "screen": "b57-264",
+  "live": "P.S.phase = 'p1'; await P.push('pchat', ['dana']); await P.push('payment', ['t2'])",
+  "words": "report",
+  "why": "the receipt is drawn from the shots BFF statement line (Dana R., Half of dinner); the reference's Get the receipt only says a line, so the app leaves it out",
+  "dark": false,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-13T06:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  },
+  "name": "receipt"
+ }
+]
