@@ -58,7 +58,8 @@ export function TitleBar({ title }: { title: string }) {
   )
 }
 
-export function GroupHeader({ name, who, agent, onPeople }: { name: string; who: string; agent?: { id: string; name: string } | null; onPeople?: () => void }) {
+/** B68.83 — onCall: the group's one Call button, as a person's chat has it; none while a call is in progress there. */
+export function GroupHeader({ name, who, agent, onPeople, onCall }: { name: string; who: string; agent?: { id: string; name: string } | null; onPeople?: () => void; onCall?: () => void }) {
   const { c } = useTheme()
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 56 }}>
@@ -72,14 +73,34 @@ export function GroupHeader({ name, who, agent, onPeople }: { name: string; who:
             <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 18, color: c.ink }}>
               {name}
             </Text>
-            <Text testID="gchat-who" numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>
+            <Text testID="gchat-who" numberOfLines={2} style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>
               {who}
             </Text>
           </View>
         </View>
       </Press>
       <View style={{ flex: 1 }} />
+      {onCall ? (
+        <Press kind="round" accessibilityRole="button" accessibilityLabel={`Call ${name}`} hitSlop={4} onPress={onCall} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
+          <Icon name="call" size={20} color={c.ink} />
+        </Press>
+      ) : null}
       <MoneyLabel capability={HOME_MONEY} />
+    </View>
+  )
+}
+
+/** B68.83 — a call in the group that rings or is on, drawn from Lens's call record: a centred line "Call in progress"
+ * with Join, as the membership lines draw theirs. */
+export function CallInProgress({ onJoin }: { onJoin: () => void }) {
+  const { c } = useTheme()
+  return (
+    <View testID="gchat-call-line" style={{ alignSelf: 'center', maxWidth: 320, marginVertical: 2, flexDirection: 'row', gap: 8, alignItems: 'center', borderRadius: 18, paddingVertical: 4, paddingLeft: 11, paddingRight: 4, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
+      <Icon name="call" size={14} color={c.ink} />
+      <Text style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12, lineHeight: 16, color: c.ink }}>Call in progress</Text>
+      <Press accessibilityRole="button" accessibilityLabel="Join" onPress={onJoin} style={{ height: 28, paddingHorizontal: 14, borderRadius: 14, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: c.onPrimary }}>Join</Text>
+      </Press>
     </View>
   )
 }

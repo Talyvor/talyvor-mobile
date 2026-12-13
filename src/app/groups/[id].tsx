@@ -1,16 +1,17 @@
-import { type Agent, BffError, type ChatGroupInvite, type ChatGroupPerson, type ChatJoinRequest, type ChatPerson, refusalText } from '@talyvor/bff-client'
-import { useLocalSearchParams } from 'expo-router'
+import { type Agent, BffError, type ChatCall, type ChatGroupInvite, type ChatGroupPerson, type ChatJoinRequest, type ChatPerson, refusalText } from '@talyvor/bff-client'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { Share, Text, View } from 'react-native'
 
 import { REPLY_POLL_MS } from '@/components/agent-thread'
 import { KindLabel, PickCard, PickRow } from '@/components/chat-list'
 import { Face } from '@/components/face'
-import { agentsIn, GroupComposer, GroupHeader, GroupThread, groupWho } from '@/components/group-thread'
+import { type CallKind, callInProgress, GROUP_CALL_VIDEO_MAX, joinGroupCall, placeGroupCall } from '@/call'
+import { agentsIn, CallInProgress, GroupComposer, GroupHeader, GroupThread, groupWho } from '@/components/group-thread'
 import { Icon } from '@/components/icon'
 import { BottomSheet } from '@/components/pay-sheet'
 import { initials } from '@/components/person-thread'
-import { Body, Button, Eyebrow, LoadState, Screen } from '@/components/ui'
+import { Body, Button, Eyebrow, LoadState, Row, Screen } from '@/components/ui'
 import { addAsker, addMyAgent, addToGroup, type GroupView, inviteLink, leaveGroup, markGroupRead, openGroupChat, removeFromGroup, sendGroupWords, setGroupRole } from '@/group-chat'
 import { thisChatDevice } from '@/chat-device'
 import { chatsOnThisPhone } from '@/person-chat'
@@ -24,6 +25,8 @@ import { fonts, useTheme } from '@/theme'
 // B57.272 — in Pocket: the header's picture wears the group's agent's face, and the People sheet is drawn in the
 // person picker's rows.
 // B68.86 — anyone in the group, admin or member, leaves it from the People sheet; the phone then keeps only "You left".
+// B68.83 — Call in the header opens Voice or Video (Video while the group has up to 8 people) and rings everyone in the
+// group; a call that rings or is on there is a centred line "Call in progress" with Join, from Lens's call record.
 
 const said = (err: unknown) => (err instanceof BffError ? refusalText(err) : err instanceof Error ? err.message : 'Nothing changed. Check your connection and try again.')
 
@@ -36,12 +39,17 @@ export default function GroupChatScreen() {
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const [people, setPeople] = useState(false)
+  const [calls, setCalls] = useState<ChatCall[]>([])
+  const [calling, setCalling] = useState(false)
 
   const read = useCallback(async () => {
     try {
       const got = await openGroupChat(client, id)
       setG(got)
       setError('')
+      void thisChatDevice()
+        .then((me) => (me && got.you ? client.chatGroupCalls(me, id) : []))
+        .then(setCalls, () => undefined)
       if (got.unread) await markGroupRead(id)
     } catch (err) {
       setError(said(err))
@@ -75,19 +83,62 @@ export default function GroupChatScreen() {
   }
 
   const name = g?.name || 'Group'
+  const live = callInProgress(calls)
+  // The group's people, agents aside: video is for a call of up to GROUP_CALL_VIDEO_MAX.
+  const callers = g ? g.people.filter((p) => p.person && !p.agent).length : 0
+  const call = (kind: CallKind) => {
+    setCalling(false)
+    placeGroupCall(async () => client, id, kind)
+    router.push('/call')
+  }
+  const join = (callId: string) => {
+    joinGroupCall(async () => client, id, callId)
+    router.push('/call')
+  }
   return (
     <Screen
       backdrop="calm"
       toEnd
-      header={<GroupHeader name={name} who={g ? groupWho(g) : ''} agent={g ? (agentsIn(g)[0] ?? null) : null} onPeople={g ? () => setPeople(true) : undefined} />}
+      header={
+        <GroupHeader
+          name={name}
+          who={g ? groupWho(g) : ''}
+          agent={g ? (agentsIn(g)[0] ?? null) : null}
+          onPeople={g ? () => setPeople(true) : undefined}
+          onCall={g?.you && !live ? () => setCalling(true) : undefined}
+        />
+      }
       footer={g && g.you ? <GroupComposer name={name} text={text} onText={setText} sending={sending} onSend={() => void send()} /> : undefined}>
       {chatsOnThisPhone() ? null : <Body muted>Encrypted chats need the Talyvor app on a phone.</Body>}
       <LoadState loading={chatsOnThisPhone() && !g && !error} error={null} />
       {g ? <GroupThread g={g} /> : null}
+      {g?.you && live ? <CallInProgress onJoin={() => join(live.call_id)} /> : null}
       {g && !g.you ? <Body muted>You are not in this group any more.</Body> : null}
       {error ? <Body style={{ color: c.danger }}>{error}</Body> : null}
       {g ? <PeopleSheet open={people} onClose={() => setPeople(false)} g={g} onChanged={() => void read()} /> : null}
+      <BottomSheet visible={calling} onClose={() => setCalling(false)} edge={false} testID="gchat-call">
+        <View style={{ gap: 12 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>
+            Call {name}
+          </Text>
+          <View style={{ borderRadius: 18, paddingHorizontal: 16, paddingVertical: 2, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
+            <Row first left={<CallMark kind="voice" />} title="Voice call" sub="End-to-end encrypted" right={<Icon name="chev" color={c.ink3} />} onPress={() => call('voice')} />
+            {callers <= GROUP_CALL_VIDEO_MAX ? <Row left={<CallMark kind="video" />} title="Video call" sub="End-to-end encrypted" right={<Icon name="chev" color={c.ink3} />} onPress={() => call('video')} /> : null}
+          </View>
+          <Body muted>{callers <= GROUP_CALL_VIDEO_MAX ? 'A call rings on everyone’s phone in the group.' : `A call rings on everyone’s phone in the group. Video is for calls of up to ${GROUP_CALL_VIDEO_MAX} people.`}</Body>
+        </View>
+      </BottomSheet>
     </Screen>
+  )
+}
+
+/** A Call sheet row's mark in its round 42 tile, as a person's chat draws it. */
+function CallMark({ kind }: { kind: CallKind }) {
+  const { c } = useTheme()
+  return (
+    <View testID={`call-pick-${kind}`} style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
+      <Icon name={kind === 'voice' ? 'call' : 'video'} color={c.ink} />
+    </View>
   )
 }
 

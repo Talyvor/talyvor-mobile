@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from 'react'
 import { findNodeHandle, NativeModules, Platform, StyleSheet, Text, View } from 'react-native'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 
-import { type CallView, callStatus, currentCall } from '@/call'
+import { type CallTile, type CallView, callStatus, currentCall, videoCappedText } from '@/call'
+import { thisChatDevice } from '@/chat-device'
+import { groupSummaries } from '@/group-chat'
 import { useHues } from '@/components/backdrop'
 import { HOME_MONEY } from '@/components/home'
 import { Icon, type IconName } from '@/components/icon'
@@ -27,6 +29,9 @@ import { alpha, fonts, over, useTheme } from '@/theme'
 // top says "You’re sharing your screen" with Stop. Their shared screen takes the large tile in place of their camera.
 // B57.269 — in Pocket: Share screen is the call's chip, as the thread's quick chips draw one you press (.chip, 40 high,
 // the word in ink); the bar is End's danger fill; their screen sits whole on their tile under its caption (.vid .cap).
+// B68.83 — a group call: the group's name, and a grid of tiles in place of the two-person view, one for this phone and
+// one for each of the group's people in the call, each their camera or shared screen, or their initials. Past 8 people
+// the call is voice alone: Video and Share screen go, and a line says why.
 
 const DARK_TILE = '#17181C'
 
@@ -122,18 +127,46 @@ function VideoWash() {
   )
 }
 
+/** One tile of a group call: their camera or shared screen, or their initials, under their name. */
+function Tile({ name, track, screen, mine, front }: { name: string; track: CallTile['track']; screen?: boolean; mine?: boolean; front?: boolean }) {
+  const { c } = useTheme()
+  return (
+    <View
+      testID="call-tile"
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={mine ? 'You' : `${firstName(name)}’s ${screen ? 'screen' : track ? 'camera' : 'tile'}`}
+      style={{ width: '48.5%', aspectRatio: 0.8, borderRadius: 22, overflow: 'hidden', backgroundColor: DARK_TILE, alignItems: 'center', justifyContent: 'center' }}>
+      <VideoWash />
+      {track ? (
+        <VideoView videoTrack={track} objectFit={screen ? 'contain' : 'cover'} mirror={mine && front} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
+      ) : (
+        <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: alpha(c.page, 0.78), alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>{mine ? 'You' : initials(name)}</Text>
+        </View>
+      )}
+      <View style={{ position: 'absolute', left: 10, bottom: 10, paddingVertical: 3, paddingHorizontal: 9, borderRadius: 999, backgroundColor: 'rgba(17,18,22,0.62)' }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.uiMedium, fontSize: 12, color: '#FFFFFF' }}>
+          {mine ? 'You' : firstName(name)}
+        </Text>
+      </View>
+    </View>
+  )
+}
+
 export default function CallScreen() {
   const { client } = useSession()
   const { c } = useTheme()
   const [session] = useState(currentCall)
   const [view, setView] = useState<CallView | null>(session?.view ?? null)
   const [name, setName] = useState('')
+  const [names, setNames] = useState<Record<string, string>>({})
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => (session ? session.watch(setView) : leave()), [session])
   // Their name as Lens holds it for this person's contacts, never from the address that opened the call.
   useEffect(() => {
-    if (!session) return
+    if (!session || session.group) return
     void client
       .chatContacts()
       .then((got) => {
@@ -141,6 +174,21 @@ export default function CallScreen() {
         setName(p ? p.name || p.handle : '')
       })
       .catch(() => undefined)
+  }, [client, session])
+  // A group call: the group's name as this phone holds it, and its people's as Lens and the contacts hold them.
+  useEffect(() => {
+    const group = session?.group
+    if (!group) return
+    void groupSummaries()
+      .then((all) => setName(all.find((g) => g.group === group)?.name ?? ''))
+      .catch(() => undefined)
+    void (async () => {
+      const got: Record<string, string> = {}
+      const me = await thisChatDevice()
+      for (const p of (me ? (await client.chatGroup(me, group).catch(() => null))?.people : null) ?? []) if (p.person && (p.name || p.handle)) got[p.person] = (p.name || p.handle)!
+      for (const p of (await client.chatContacts().catch(() => null))?.contacts ?? []) got[p.id] = p.name || p.handle
+      setNames(got)
+    })()
   }, [client, session])
   useEffect(() => {
     if (!view?.since || view.ended) return
@@ -153,11 +201,12 @@ export default function CallScreen() {
   }, [view?.ended, view?.error])
 
   if (!session || !view) return null
-  const video = view.camera || view.theirs != null
-  const who = name || 'Talyvor'
+  const group = session.group != null
+  const video = view.camera || view.theirs != null || view.tiles.some((t) => t.track)
+  const who = name || (group ? 'Group' : 'Talyvor')
   const status = callStatus(video ? 'video' : 'voice', view.since, now)
   const tile = `${firstName(who)}’s ${view.theirScreen ? 'screen' : 'camera'}`
-  const share = view.encrypted && !view.sharing ? <ShareScreen onShare={(pick) => void session.share(pick)} /> : null
+  const share = view.encrypted && !view.sharing && !view.videoCapped ? <ShareScreen onShare={(pick) => void session.share(pick)} /> : null
 
   return (
     <Screen
@@ -183,7 +232,7 @@ export default function CallScreen() {
             ) : (
               <Control icon="speaker" label="Speaker" on={view.speaker} onPress={() => void session.speaker()} />
             )}
-            <Control icon="video" label={video ? 'Camera' : 'Video'} on={video && view.camera} onPress={() => void session.camera()} />
+            {view.videoCapped ? null : <Control icon="video" label={video ? 'Camera' : 'Video'} on={video && view.camera} onPress={() => void session.camera()} />}
             <Control icon="call" label="End" end onPress={() => void session.end()} />
           </View>
         )
@@ -193,6 +242,21 @@ export default function CallScreen() {
         <View style={{ flex: 1, justifyContent: 'center', gap: 16 }}>
           <Body>{view.error}</Body>
           <Button label="Back" onPress={leave} />
+        </View>
+      ) : group ? (
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink, textAlign: 'center' }}>{who}</Text>
+          <Text testID="call-status" style={{ fontFamily: fonts.ui, fontSize: 15, color: c.ink, textAlign: 'center' }}>
+            {status}
+          </Text>
+          {view.videoCapped ? <Body muted style={{ textAlign: 'center' }}>{videoCappedText}</Body> : null}
+          <View testID="call-grid" style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginTop: 10 }}>
+            <Tile name="You" track={view.mine} mine front={view.front} />
+            {view.tiles.map((t) => (
+              <Tile key={t.device} name={(t.person && names[t.person]) || 'Someone'} track={t.track} screen={t.screen} />
+            ))}
+          </View>
+          {share}
         </View>
       ) : video ? (
         <View style={{ flex: 1, gap: 6 }}>

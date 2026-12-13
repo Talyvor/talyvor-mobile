@@ -1,0 +1,236 @@
+[
+  {
+    "route": "/groups/g_lisbon",
+    "screen": "b68-83",
+    "live": "P.S.phase = 'all'; await P.push('gchat', ['lisbon'])",
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          },
+          {
+            "id": "cp_luca",
+            "name": "Luca Moretti",
+            "handle": "luca",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/money/accounts/acc_usd/statement": {
+        "account_id": "acc_usd",
+        "currency": "USD",
+        "from": "",
+        "to": "",
+        "lines": [
+          {
+            "entry_id": "ent_dana",
+            "line": 1,
+            "at": "2026-12-12T18:20:00.000Z",
+            "kind": "person_payment",
+            "amount_minor": -12000,
+            "counterparty": "Dana R.",
+            "memo": "Half of dinner",
+            "balance_after_minor": 308000
+          }
+        ]
+      }
+    },
+    "name": "call-sheet",
+    "words": "report",
+    "why": "the reference draws no group call: the group's thread stands beside the app. Call in the group's header opens Voice or Video, as a person's chat does; the sheet's last line is the item's words, listed to confirm",
+    "dark": false,
+    "press": [
+      "Call Lisbon trip"
+    ]
+  },
+  {
+    "route": "/groups/g_lisbon",
+    "screen": "b68-83",
+    "live": "P.S.phase = 'all'; await P.push('gchat', ['lisbon'])",
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          },
+          {
+            "id": "cp_luca",
+            "name": "Luca Moretti",
+            "handle": "luca",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/money/accounts/acc_usd/statement": {
+        "account_id": "acc_usd",
+        "currency": "USD",
+        "from": "",
+        "to": "",
+        "lines": [
+          {
+            "entry_id": "ent_dana",
+            "line": 1,
+            "at": "2026-12-12T18:20:00.000Z",
+            "kind": "person_payment",
+            "amount_minor": -12000,
+            "counterparty": "Dana R.",
+            "memo": "Half of dinner",
+            "balance_after_minor": 308000
+          }
+        ]
+      }
+    },
+    "name": "call-sheet",
+    "words": "report",
+    "why": "the reference draws no group call: the group's thread stands beside the app. Call in the group's header opens Voice or Video, as a person's chat does; the sheet's last line is the item's words, listed to confirm",
+    "dark": true,
+    "press": [
+      "Call Lisbon trip"
+    ]
+  },
+  {
+    "route": "/groups/g_lisbon",
+    "screen": "b68-83",
+    "live": "P.S.phase = 'all'; await P.push('gchat', ['lisbon'])",
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          },
+          {
+            "id": "cp_luca",
+            "name": "Luca Moretti",
+            "handle": "luca",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/money/accounts/acc_usd/statement": {
+        "account_id": "acc_usd",
+        "currency": "USD",
+        "from": "",
+        "to": "",
+        "lines": [
+          {
+            "entry_id": "ent_dana",
+            "line": 1,
+            "at": "2026-12-12T18:20:00.000Z",
+            "kind": "person_payment",
+            "amount_minor": -12000,
+            "counterparty": "Dana R.",
+            "memo": "Half of dinner",
+            "balance_after_minor": 308000
+          }
+        ]
+      },
+      "/api/chat/groups/g_lisbon/calls": {
+        "calls": [
+          {
+            "call_id": "ccall_shots",
+            "started_at": "2026-12-13T12:00:00Z",
+            "ended_at": null,
+            "answered": true
+          }
+        ]
+      },
+      "/api/chat/devices/dev_pocket_shots/session/challenge": {
+        "challenge": "pocket-shots"
+      },
+      "/api/chat/devices/dev_pocket_shots/session": {
+        "token": "pocket-shots",
+        "expires_at": "2099-01-01T00:00:00Z"
+      }
+    },
+    "name": "call-in-progress",
+    "words": "report",
+    "why": "the reference draws no group call: the group's thread stands beside the app. A call that rings or is on in the group is a centred line \"Call in progress\" with Join, drawn from Lens's call record (an answered call with no end), and the header has no Call while it is",
+    "dark": false,
+    "chatDevice": true
+  },
+  {
+    "route": "/groups/g_lisbon",
+    "screen": "b68-83",
+    "live": "P.S.phase = 'all'; await P.push('gchat', ['lisbon'])",
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          },
+          {
+            "id": "cp_luca",
+            "name": "Luca Moretti",
+            "handle": "luca",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/money/accounts/acc_usd/statement": {
+        "account_id": "acc_usd",
+        "currency": "USD",
+        "from": "",
+        "to": "",
+        "lines": [
+          {
+            "entry_id": "ent_dana",
+            "line": 1,
+            "at": "2026-12-12T18:20:00.000Z",
+            "kind": "person_payment",
+            "amount_minor": -12000,
+            "counterparty": "Dana R.",
+            "memo": "Half of dinner",
+            "balance_after_minor": 308000
+          }
+        ]
+      },
+      "/api/chat/groups/g_lisbon/calls": {
+        "calls": [
+          {
+            "call_id": "ccall_shots",
+            "started_at": "2026-12-13T12:00:00Z",
+            "ended_at": null,
+            "answered": true
+          }
+        ]
+      },
+      "/api/chat/devices/dev_pocket_shots/session/challenge": {
+        "challenge": "pocket-shots"
+      },
+      "/api/chat/devices/dev_pocket_shots/session": {
+        "token": "pocket-shots",
+        "expires_at": "2099-01-01T00:00:00Z"
+      }
+    },
+    "name": "call-in-progress",
+    "words": "report",
+    "why": "the reference draws no group call: the group's thread stands beside the app. A call that rings or is on in the group is a centred line \"Call in progress\" with Join, drawn from Lens's call record (an answered call with no end), and the header has no Call while it is",
+    "dark": true,
+    "chatDevice": true
+  }
+]
