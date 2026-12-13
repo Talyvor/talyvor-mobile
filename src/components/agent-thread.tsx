@@ -51,7 +51,7 @@ export function cardWhen(at: string, now = new Date()): string {
   return `${day.includes(':') ? 'today' : day} at ${clock(at)}`
 }
 
-const clock = (at: string) => {
+export const clock = (at: string) => {
   const d = new Date(at)
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
@@ -138,7 +138,7 @@ function FirstLine({ name }: { name: string }) {
   )
 }
 
-function DayPill({ words }: { words: string }) {
+export function DayPill({ words }: { words: string }) {
   const { c } = useTheme()
   return (
     <View style={{ alignSelf: 'center', borderRadius: 14, paddingVertical: 5, paddingHorizontal: 12, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>

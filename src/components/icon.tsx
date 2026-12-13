@@ -141,6 +141,12 @@ const ICONS = {
       <Path d="M9.3 15.3c1.6 1.3 3.8 1.3 5.4 0" />
     </>
   ),
+  mic: (
+    <>
+      <Rect x="9" y="3.5" width="6" height="11" rx="3" />
+      <Path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" />
+    </>
+  ),
   lock: (
     <>
       <Rect x="5" y="11" width="14" height="9" rx="2.5" />

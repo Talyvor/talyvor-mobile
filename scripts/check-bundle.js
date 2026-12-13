@@ -9,7 +9,9 @@ const SECRETS = [
   /(sk|rk)_(live|test)_[0-9A-Za-z]{10,}/, // Stripe secret and restricted keys
   /whsec_[0-9A-Za-z]{10,}/,
   /sk-(ant|proj)-[0-9A-Za-z_-]{20,}/, // Anthropic and OpenAI
-  /sk-[0-9A-Za-z]{40,}/, // OpenAI, older keys
+  // OpenAI's older keys: 20 characters, T3BlbkFJ ("OpenAI" in base64), 20 more. Any 40 letters after "sk-" also matched
+  // strings that only meet in the string table, as "room-task-taken" followed by the next ones.
+  /sk-[0-9A-Za-z]{20}T3BlbkFJ[0-9A-Za-z]{20}/,
   /AKIA[0-9A-Z]{16}/,
   /(ghp|gho|ghs|github_pat)_[0-9A-Za-z_]{20,}/,
   /xox[abprs]-[0-9A-Za-z-]{10,}/,

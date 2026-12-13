@@ -1436,6 +1436,23 @@ export interface ChatPeople {
   devices: { device_id: string; ciphersuite: number; signature_key: string; credential: string; key_package?: string; last_resort?: boolean }[]
 }
 
+/** B68.30 — all anyone sees of another person on Talyvor (Lens B68.23): the name they chose, their handle, and whether
+ * their identity check stands. id (cp_…) names them to the contact, block and key directory routes. */
+export interface ChatPerson {
+  id: string
+  name: string
+  handle: string
+  identity_checked: boolean
+}
+
+/** B68.30 — the person's contacts, the asks waiting for their answer, those they made, and whom they blocked. */
+export interface ChatContacts {
+  contacts: ChatPerson[] | null
+  asked_me: ChatPerson[] | null
+  asked: ChatPerson[] | null
+  blocked: ChatPerson[] | null
+}
+
 /** B68.28 — one MLS message from a group, as the delivery service (Lens B68.22) stored it, base64url. */
 export interface ChatGroupMessage {
   seq: number
@@ -2095,9 +2112,15 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
     /** Someone's live devices, without a key package. */
     chatPeopleDevices: (userId: string) => call<ChatPeople>('GET', `/api/chat/people/${e(userId)}/devices`),
     createChatGroup: (deviceId: string, groupId: string) => call<{ epoch: number }>('POST', '/api/chat/groups', { device_id: deviceId, group_id: groupId }),
-    /** A message for the group; a Commit carries its Welcome. A Commit for an epoch the group has left is a 409. */
-    postChatMessage: (deviceId: string, groupId: string, message: string, welcome?: string) =>
-      call<{ seq: number; epoch: number }>('POST', `/api/chat/groups/${e(groupId)}/messages`, { device_id: deviceId, message, ...(welcome ? { welcome } : {}) }),
+    /** A message for the group; a Commit carries its Welcome. A Commit for an epoch the group has left is a 409. B68.30:
+     * media names the encrypted media the message carries the keys of, so the chat's devices may fetch them. */
+    postChatMessage: (deviceId: string, groupId: string, message: string, welcome?: string, media?: string[]) =>
+      call<{ seq: number; epoch: number }>('POST', `/api/chat/groups/${e(groupId)}/messages`, {
+        device_id: deviceId,
+        message,
+        ...(welcome ? { welcome } : {}),
+        ...(media?.length ? { media } : {}),
+      }),
     /** The group's messages after the sequence number after; asking says the device has those up to it. */
     chatMessages: (deviceId: string, groupId: string, after: number) =>
       call<{ epoch: number; messages: ChatGroupMessage[] | null; more: boolean }>(
@@ -2121,6 +2144,19 @@ export function createBffClient(baseUrl: string, token: () => string | null, fet
       const res = await send('GET', `/api/chat/backup?device_id=${e(deviceId)}`, undefined, { Accept: 'application/octet-stream' })
       return { version: Number(res.headers.get('Chat-Backup-Version') ?? 0), sealed: new Uint8Array(await res.arrayBuffer()) }
     },
+    /** B68.30 — a photo, file or voice note's ciphertext for the encrypted media store (Lens B68.24), sealed on the phone
+     * with a key only the chat's message carries. Lens keeps it 30 days and answers an id and the token that fetches it. */
+    uploadChatMedia: async (deviceId: string, sealed: Uint8Array<ArrayBuffer>) =>
+      (await (
+        await send('POST', `/api/chat/media?device_id=${e(deviceId)}`, sealed, { Accept: 'application/json', 'Content-Type': 'application/octet-stream' })
+      ).json()) as { id: string; token: string; bytes: number },
+    /** B68.30 — the ciphertext of media a message in one of this device's chats named. */
+    chatMedia: async (deviceId: string, mediaId: string, token: string) =>
+      new Uint8Array(
+        await (await send('GET', `/api/chat/media/${e(mediaId)}?device_id=${e(deviceId)}`, undefined, { Accept: 'application/octet-stream', 'Chat-Media-Token': token })).arrayBuffer(),
+      ),
+    /** B68.30 — the person's contacts on Talyvor (Lens B68.23). */
+    chatContacts: () => call<ChatContacts>('GET', '/api/chat/contacts'),
     /** B68.19 — a Room, its members and who this workspace is in it. */
     room: (id: string) => call<RoomDetail>('GET', `/api/rooms/${e(id)}`),
     /** B68.19 — a Room's tasks board. */
