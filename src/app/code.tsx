@@ -6,15 +6,17 @@ import { router, useLocalSearchParams } from 'expo-router'
 import * as Sharing from 'expo-sharing'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, Pressable, Text, View } from 'react-native'
-import Svg, { Image as SvgImage, Path, Rect } from 'react-native-svg'
+import Svg, { Defs, Image as SvgImage, Path, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { encode } from 'uqr'
 
 import { chatsOn, checkKeptCode, keepCode, mismatchText, myCode, readPersonCode, scanPersonCode, type PersonCode, type Scanned } from '@/chat-code'
 import { Icon } from '@/components/icon'
 import { MoneyLabel } from '@/components/money-label'
 import { BottomSheet } from '@/components/pay-sheet'
+import { initials } from '@/components/person-thread'
+import { Press } from '@/components/press'
 import { HOME_MONEY } from '@/components/home'
-import { Back, Body, Button, Field, Headline, Note, Screen } from '@/components/ui'
+import { Body, Button, Field, Headline, Note, Screen } from '@/components/ui'
 import { fromBase64url } from '@/keys'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
@@ -23,6 +25,8 @@ import { fonts, useTheme } from '@/theme'
 // app icon in its middle, the name, the handle, "Identity checked", Share and Save. Scan: the camera with four corners
 // and a tangerine line; the camera is asked for only when Scan opens. A scanned person's keys are checked against what
 // Lens gives (chat-code.ts) and the person shown with Message; a scan never acts on its own.
+// B57.263 — in Pocket: the title in the middle of the bar (the prototype's navBack), soft Share and Save with the share
+// and picture marks, and the found person's sheet with their initials beside the handle (SH.foundPerson).
 
 /** The QR tile's side, and the app icon's share of it (the prototype's .qr img, 19%). Error correction H keeps it
  * readable with the middle covered. */
@@ -35,12 +39,13 @@ const problemOf = (err: unknown) => (err instanceof BffError ? refusalText(err) 
 
 /** The person's QR code with the app icon in its middle, drawn in one SVG so Share and Save carry the icon too. */
 function PersonQr({ text, svgRef }: { text: string; svgRef: React.RefObject<Svg | null> }) {
+  const { c } = useTheme()
   const { data, size } = encode(text, { border: 2, ecc: 'H' })
   const path = data.flatMap((row, y) => row.flatMap((on, x) => (on ? [`M${x} ${y}h1v1h-1z`] : []))).join('')
   const icon = size * ICON_SHARE
   const pad = icon * 0.2
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel="Your code" testID="my-qr" style={{ alignSelf: 'center', borderRadius: 18, overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
+    <View accessible accessibilityRole="image" accessibilityLabel="Your code" testID="my-qr" style={{ alignSelf: 'center', marginBottom: 6, borderRadius: 18, overflow: 'hidden', backgroundColor: '#FFFFFF', boxShadow: `0 0 0 1px ${c.hairline}` }}>
       <Svg ref={svgRef} width={QR_SIDE} height={QR_SIDE} viewBox={`0 0 ${size} ${size}`}>
         <Rect width={size} height={size} fill="#FFFFFF" />
         <Path d={path} fill="#111216" />
@@ -89,7 +94,7 @@ function Tabs({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             onPress={() => onTab(k)}
-            style={{ flex: 1, maxWidth: 150, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 999, backgroundColor: on ? c.primary : c.cloud, boxShadow: on ? undefined : `inset 0 0 0 1px ${c.frostLine}` }}>
+            style={{ flex: 1, maxWidth: 150, height: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 999, backgroundColor: on ? c.primary : c.cloud, boxShadow: on ? undefined : `inset 0 0 0 1px ${c.frostLine}` }}>
             <Text style={{ fontFamily: fonts.uiBold, fontSize: 14, color: on ? c.onPrimary : c.ink2 }}>{words}</Text>
           </Pressable>
         )
@@ -98,12 +103,32 @@ function Tabs({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   )
 }
 
-function Checked({ words, testID }: { words: string; testID: string }) {
+/** The bar: back, the title in its middle, and Sandbox (the prototype's navBack). */
+function CodesBar() {
+  const { c } = useTheme()
+  return (
+    <View testID="codes-bar" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 56, right: 56, alignItems: 'center' }}>
+        <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 19, letterSpacing: -0.4, color: c.ink }}>
+          Codes
+        </Text>
+      </View>
+      <Press kind="round" accessibilityRole="button" accessibilityLabel="Back" hitSlop={6} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ width: 36, height: 44, marginLeft: -10, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="back" size={22} color={c.ink} />
+      </Press>
+      <View style={{ justifyContent: 'center' }}>
+        <MoneyLabel capability={HOME_MONEY} />
+      </View>
+    </View>
+  )
+}
+
+function Checked({ words, testID, small }: { words: string; testID: string; small?: boolean }) {
   const { c } = useTheme()
   return (
     <View testID={testID} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
       <Icon name="shield" size={14} color={c.ink2} />
-      <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>{words}</Text>
+      <Text style={{ fontFamily: fonts.ui, fontSize: small ? 13 : 14, color: c.ink2 }}>{words}</Text>
     </View>
   )
 }
@@ -205,7 +230,8 @@ function MyCode({ on }: { on: boolean }) {
             <View style={{ flex: 1 }}>
               <Button
                 label="Share"
-                icon="arrowUp"
+                variant="secondary"
+                icon="share"
                 disabled={busy}
                 onPress={() =>
                   act(async () => {
@@ -217,7 +243,8 @@ function MyCode({ on }: { on: boolean }) {
             <View style={{ flex: 1 }}>
               <Button
                 label="Save"
-                icon="download"
+                variant="secondary"
+                icon="image"
                 disabled={busy}
                 onPress={() =>
                   act(async () => {
@@ -247,6 +274,16 @@ function Camera({ live, onScanned }: { live: boolean; onScanned: (text: string) 
   const corner = { position: 'absolute' as const, width: 34, height: 34, borderColor: '#FFFFFF' }
   return (
     <View testID="scan-camera" accessible accessibilityLabel="The camera, looking for a code" style={{ height: 300, borderRadius: 28, overflow: 'hidden', backgroundColor: '#0B0C10' }}>
+      {/* .cam's glow, radial-gradient(120% 90% at 50% 30%, #2A2D34, #0B0C10 70%), under the camera until it draws */}
+      <Svg pointerEvents="none" style={{ position: 'absolute', inset: 0 }} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
+        <Defs>
+          <RadialGradient id="cam-glow" cx="50" cy="30" r="120" gradientUnits="userSpaceOnUse" gradientTransform="translate(50 30) scale(1 0.75) translate(-50 -30)">
+            <Stop offset="0" stopColor="#2A2D34" />
+            <Stop offset="0.7" stopColor="#0B0C10" />
+          </RadialGradient>
+        </Defs>
+        <Rect width="100" height="100" fill="url(#cam-glow)" />
+      </Svg>
       {live && Platform.OS !== 'web' ? <CameraView style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={({ data }) => onScanned(data)} /> : null}
       <View pointerEvents="none" style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 18 }}>
         <View style={{ position: 'absolute', top: 44, width: 194, height: 194 }}>
@@ -265,6 +302,7 @@ function Camera({ live, onScanned }: { live: boolean; onScanned: (text: string) 
 /** Scan: the camera, asked for only now, and what a scanned person's code found. */
 function Scan({ on }: { on: boolean }) {
   const { client } = useSession()
+  const { c } = useTheme()
   const [permission, askPermission] = useCameraPermissions()
   const asked = useRef(false)
   const [found, setFound] = useState<{ scanned: Scanned & { person: ChatPerson }; code: PersonCode; contact: boolean } | null>(null)
@@ -355,9 +393,19 @@ function Scan({ on }: { on: boolean }) {
       <BottomSheet visible={!!found} onClose={close} edge={false} testID="scan-found">
         {found && person ? (
           <View style={{ gap: 12 }}>
-            <Headline>{person.name || '@' + person.handle}</Headline>
-            <Body muted>@{person.handle}</Body>
-            {person.identity_checked ? <Checked words="Identity checked by Talyvor" testID="found-identity" /> : null}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <Headline style={{ flexShrink: 1, fontSize: 24 }}>{person.name || '@' + person.handle}</Headline>
+              <MoneyLabel capability={HOME_MONEY} />
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
+                <Text style={{ fontFamily: fonts.display, fontSize: 17, color: c.ink2 }}>{initials(person.name || person.handle)}</Text>
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink }}>@{person.handle}</Text>
+                {person.identity_checked ? <Checked words="Identity checked by Talyvor" testID="found-identity" small /> : null}
+              </View>
+            </View>
             {found.scanned.kind === 'match' ? <Checked words="Keys checked: this is their phone" testID="found-keys-checked" /> : null}
             {found.scanned.kind === 'mismatch' ? (
               <Note icon="x" tone="warn" testID="found-mismatch">
@@ -365,8 +413,16 @@ function Scan({ on }: { on: boolean }) {
               </Note>
             ) : null}
             {found.scanned.kind === 'later' ? <Body muted>Their keys are checked against this code when they say yes.</Body> : null}
-            {found.scanned.kind !== 'mismatch' ? <Button primary icon="chat" label="Message" disabled={busy} onPress={() => void message()} /> : null}
-            <Button label="Not now" onPress={close} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {found.scanned.kind !== 'mismatch' ? (
+                <View style={{ flex: 1 }}>
+                  <Button primary icon="chat" label="Message" disabled={busy} onPress={() => void message()} />
+                </View>
+              ) : null}
+              <View style={{ flex: 1 }}>
+                <Button variant="secondary" label="Not now" onPress={close} />
+              </View>
+            </View>
           </View>
         ) : null}
       </BottomSheet>
@@ -384,12 +440,7 @@ export default function CodesScreen() {
   }, [])
 
   return (
-    <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Back home="/" />
-        <MoneyLabel capability={HOME_MONEY} />
-      </View>
-      <Headline>Codes</Headline>
+    <Screen header={<CodesBar />}>
       <Tabs tab={tab} onTab={setTab} />
       {on === null ? null : tab === 'mine' ? <MyCode on={on} /> : <Scan on={on} />}
     </Screen>

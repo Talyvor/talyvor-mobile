@@ -146,6 +146,8 @@ test('a code that is not a person’s Talyvor code reads as nothing', () => {
 // The screen, through the app's router and the BFF's routes.
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }))
+// The found person's initials come from the person chat's header, which plays voice notes.
+jest.mock('expo-audio', () => ({ createAudioPlayer: () => ({ play: () => undefined, pause: () => undefined, remove: () => undefined }) }))
 jest.mock('../config', () => ({ config: { bffUrl: 'https://bff.test' } }))
 const mockCamera = { asked: 0, granted: false, onScanned: null as null | ((e: { data: string }) => void) }
 jest.mock('expo-camera', () => {
@@ -298,4 +300,30 @@ test('Scan: the camera is asked for when Scan opens; a non-Talyvor code does not
   expect(sheet.getByText('Identity checked by Talyvor')).toBeTruthy()
   expect(sheet.getByRole('button', { name: 'Message' })).toBeTruthy()
   expect([...mockStores.dana.keys()].filter((k) => k.startsWith('talyvor.chat-keys'))).toEqual(['talyvor.chat-keys-checked.cp_maya'])
+})
+
+// B57.263 — Codes in Pocket (texts-light.json "ph code", the prototype's PS.code and SH.foundPerson): the title in the
+// middle of the bar between the back arrow and Sandbox, Share and Save as soft buttons with the share and picture marks,
+// and a scanned person's sheet with their initials beside the handle.
+test('Codes in Pocket: the title bar, Share and Save with their marks, and the found person’s initials', async () => {
+  const { text } = await myCode(as('maya'))
+  signIn('dana')
+  await renderRouter('./src/app', { initialUrl: '/code' })
+  await screen.findByTestId('my-code')
+  const bar = within(screen.getByTestId('codes-bar'))
+  expect(bar.getByRole('header', { name: 'Codes' })).toBeTruthy()
+  expect(bar.getByRole('button', { name: 'Back' })).toBeTruthy()
+  expect(bar.getByTestId('icon-back', { includeHiddenElements: true })).toBeTruthy()
+  expect(screen.queryByText('Back')).toBeNull()
+  expect(within(screen.getByRole('button', { name: 'Share' })).getByTestId('icon-share', { includeHiddenElements: true })).toBeTruthy()
+  expect(within(screen.getByRole('button', { name: 'Save' })).getByTestId('icon-image', { includeHiddenElements: true })).toBeTruthy()
+
+  await fireEvent.press(screen.getByRole('tab', { name: 'Scan' }))
+  await screen.findByText('Point at a Talyvor code')
+  await act(async () => mockCamera.onScanned!({ data: text }))
+  const sheet = within(await screen.findByTestId('scan-found'))
+  expect(sheet.getByRole('header', { name: 'Maya Lind' })).toBeTruthy()
+  expect(sheet.getByText('ML')).toBeTruthy()
+  expect(sheet.getByText('@maya')).toBeTruthy()
+  for (const name of ['Message', 'Not now']) expect(sheet.getByRole('button', { name })).toBeTruthy()
 })

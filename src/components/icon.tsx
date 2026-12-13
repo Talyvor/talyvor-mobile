@@ -215,6 +215,15 @@ const ICONS = {
       <Path d="M5 19.5h14" />
     </>
   ),
+  // B57.263 — the chat reference's share (an arrow out of a tray) and picture (Codes' Share and Save).
+  share: <Path d="M12 15V4M8 7.5l4-4 4 4M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12" />,
+  image: (
+    <>
+      <Rect x="4" y="4.5" width="16" height="15" rx="3" />
+      <Circle cx="9" cy="9.5" r="1.5" />
+      <Path d="m5 17 4.5-4.5 3 3 2.5-2.5 4.5 4.5" />
+    </>
+  ),
   // B61.135 — the statement's downloads (pocket-live DESIGN.md 16.2): an arrow into a tray, the PDF, the sheet, the rows.
   dl: <Path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" />,
   doc: <Path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM14 3.5v4h4M9 12.5h6M9 16h4" />,

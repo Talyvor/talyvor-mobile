@@ -1,0 +1,54 @@
+[
+ {
+  "route": "/code",
+  "screen": "b57-263",
+  "live": "P.S.phase = 'p1'; await P.push('code')",
+  "words": "report",
+  "why": "Codes is a pushed screen, so the reference's tab bar is the chat list's; the QR is the shots' sample code (the web has no chat module to sign one)",
+  "dark": false,
+  "answers": {
+   "/api/chat/me": {
+    "id": "cp_maya",
+    "name": "Maya Lind",
+    "handle": "maya",
+    "identity_checked": true,
+    "handle_changeable_at": "2026-12-01T00:00:00Z"
+   }
+  }
+ },
+ {
+  "route": "/code",
+  "screen": "b57-263",
+  "live": "P.S.phase = 'p1'; await P.push('code')",
+  "words": "report",
+  "why": "Codes is a pushed screen, so the reference's tab bar is the chat list's; the QR is the shots' sample code (the web has no chat module to sign one)",
+  "dark": true,
+  "answers": {
+   "/api/chat/me": {
+    "id": "cp_maya",
+    "name": "Maya Lind",
+    "handle": "maya",
+    "identity_checked": true,
+    "handle_changeable_at": "2026-12-01T00:00:00Z"
+   }
+  }
+ },
+ {
+  "route": "/code?tab=scan",
+  "screen": "b57-263",
+  "name": "scan",
+  "live": "P.S.phase = 'p1'; await P.push('code'); P.top().st.tab = 'scan'; P.redrawTop()",
+  "words": "report",
+  "why": "the reference has no camera, so it offers four sample codes; the app draws the camera (none on the web), and a computer's, an agent's and a website's codes are Phase 5's (screens 9 and 10)",
+  "dark": false,
+  "answers": {
+   "/api/chat/me": {
+    "id": "cp_maya",
+    "name": "Maya Lind",
+    "handle": "maya",
+    "identity_checked": true,
+    "handle_changeable_at": "2026-12-01T00:00:00Z"
+   }
+  }
+ }
+]
