@@ -1,0 +1,324 @@
+[
+ {
+  "route": "/people/cp_dana",
+  "screen": "b69-38",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "Pocket Live draws no person's chat with a plan; the reference is talyvor-chat screen 16 (shots/talyvor-chat-screen-16-*), set beside these in the PR. The app draws the shots sample lines, and the live card from the shots BFF public read of the plan link",
+  "dark": false,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/public/plans/k7m2PlanSharedLiveTokenSample0q4": {
+    "title": "Paris for two",
+    "days": [
+     "2026-12-11",
+     "2026-12-12",
+     "2026-12-13"
+    ],
+    "items": [
+     {
+      "day": "2026-12-11",
+      "kind": "flights",
+      "title": "London to Paris, 07:40",
+      "chosen": true,
+      "price": {
+       "amount_minor": 18640,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-11",
+      "kind": "stays",
+      "title": "Maison Verre, 2 nights",
+      "chosen": true,
+      "price": {
+       "amount_minor": 29800,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-12",
+      "kind": "events",
+      "title": "Nova Quartet, 20:00",
+      "chosen": true,
+      "price": {
+       "amount_minor": 8400,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-13",
+      "kind": "tables",
+      "title": "Table at Chez Lune, 13:00",
+      "chosen": true
+     }
+    ],
+    "totals": [
+     {
+      "currency": "EUR",
+      "total_minor": 56840,
+      "each_person_minor": 28420
+     }
+    ],
+    "shared_by": "Nicolai",
+    "shared_at": "2026-12-13T07:46:00Z",
+    "updated_at": "2026-12-13T07:46:00Z"
+   }
+  },
+  "scroll": "PLAN · LIVE"
+ },
+ {
+  "route": "/people/cp_dana",
+  "screen": "b69-38",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "Pocket Live draws no person's chat with a plan; the reference is talyvor-chat screen 16 (shots/talyvor-chat-screen-16-*), set beside these in the PR. The app draws the shots sample lines, and the live card from the shots BFF public read of the plan link",
+  "dark": false,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/public/plans/k7m2PlanSharedLiveTokenSample0q4": {
+    "title": "Paris for two",
+    "days": [
+     "2026-12-11",
+     "2026-12-12",
+     "2026-12-13"
+    ],
+    "items": [
+     {
+      "day": "2026-12-11",
+      "kind": "flights",
+      "title": "London to Paris, 07:40",
+      "chosen": true,
+      "price": {
+       "amount_minor": 18640,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-11",
+      "kind": "stays",
+      "title": "Maison Verre, 2 nights",
+      "chosen": true,
+      "price": {
+       "amount_minor": 29800,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-12",
+      "kind": "events",
+      "title": "Nova Quartet, 20:00",
+      "chosen": true,
+      "price": {
+       "amount_minor": 8400,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-13",
+      "kind": "tables",
+      "title": "Table at Chez Lune, 13:00",
+      "chosen": true
+     }
+    ],
+    "totals": [
+     {
+      "currency": "EUR",
+      "total_minor": 56840,
+      "each_person_minor": 28420
+     }
+    ],
+    "shared_by": "Nicolai",
+    "shared_at": "2026-12-13T07:46:00Z",
+    "updated_at": "2026-12-13T07:46:00Z"
+   }
+  },
+  "scroll": "No longer shared",
+  "name": "off"
+ },
+ {
+  "route": "/people/cp_dana",
+  "screen": "b69-38",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "Pocket Live draws no person's chat with a plan; the reference is talyvor-chat screen 16 (shots/talyvor-chat-screen-16-*), set beside these in the PR. The app draws the shots sample lines, and the live card from the shots BFF public read of the plan link",
+  "dark": true,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/public/plans/k7m2PlanSharedLiveTokenSample0q4": {
+    "title": "Paris for two",
+    "days": [
+     "2026-12-11",
+     "2026-12-12",
+     "2026-12-13"
+    ],
+    "items": [
+     {
+      "day": "2026-12-11",
+      "kind": "flights",
+      "title": "London to Paris, 07:40",
+      "chosen": true,
+      "price": {
+       "amount_minor": 18640,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-11",
+      "kind": "stays",
+      "title": "Maison Verre, 2 nights",
+      "chosen": true,
+      "price": {
+       "amount_minor": 29800,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-12",
+      "kind": "events",
+      "title": "Nova Quartet, 20:00",
+      "chosen": true,
+      "price": {
+       "amount_minor": 8400,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-13",
+      "kind": "tables",
+      "title": "Table at Chez Lune, 13:00",
+      "chosen": true
+     }
+    ],
+    "totals": [
+     {
+      "currency": "EUR",
+      "total_minor": 56840,
+      "each_person_minor": 28420
+     }
+    ],
+    "shared_by": "Nicolai",
+    "shared_at": "2026-12-13T07:46:00Z",
+    "updated_at": "2026-12-13T07:46:00Z"
+   }
+  },
+  "scroll": "PLAN · LIVE"
+ },
+ {
+  "route": "/people/cp_dana",
+  "screen": "b69-38",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "Pocket Live draws no person's chat with a plan; the reference is talyvor-chat screen 16 (shots/talyvor-chat-screen-16-*), set beside these in the PR. The app draws the shots sample lines, and the live card from the shots BFF public read of the plan link",
+  "dark": true,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/public/plans/k7m2PlanSharedLiveTokenSample0q4": {
+    "title": "Paris for two",
+    "days": [
+     "2026-12-11",
+     "2026-12-12",
+     "2026-12-13"
+    ],
+    "items": [
+     {
+      "day": "2026-12-11",
+      "kind": "flights",
+      "title": "London to Paris, 07:40",
+      "chosen": true,
+      "price": {
+       "amount_minor": 18640,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-11",
+      "kind": "stays",
+      "title": "Maison Verre, 2 nights",
+      "chosen": true,
+      "price": {
+       "amount_minor": 29800,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-12",
+      "kind": "events",
+      "title": "Nova Quartet, 20:00",
+      "chosen": true,
+      "price": {
+       "amount_minor": 8400,
+       "currency": "EUR"
+      }
+     },
+     {
+      "day": "2026-12-13",
+      "kind": "tables",
+      "title": "Table at Chez Lune, 13:00",
+      "chosen": true
+     }
+    ],
+    "totals": [
+     {
+      "currency": "EUR",
+      "total_minor": 56840,
+      "each_person_minor": 28420
+     }
+    ],
+    "shared_by": "Nicolai",
+    "shared_at": "2026-12-13T07:46:00Z",
+    "updated_at": "2026-12-13T07:46:00Z"
+   }
+  },
+  "scroll": "No longer shared",
+  "name": "off"
+ }
+]

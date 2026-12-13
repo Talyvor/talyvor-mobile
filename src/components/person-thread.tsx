@@ -9,9 +9,11 @@ import { type GestureResponderEvent, Pressable, Text, TextInput, View } from 're
 import { callLineWords, endedCalls } from '../call'
 import type { PaidRecord } from '../chat-money'
 import { type Line, type MediaSaid, mediaFile } from '../person-chat'
+import type { PlanRead } from '../plan-live'
 import { fonts, useTheme } from '../theme'
 import { clock, currencySign, DayPill, dayWords } from './agent-thread'
 import { AskCard, PaidCard } from './chat-money'
+import { LivePlanCard } from './live-plan-card'
 import { HOME_MONEY } from './home'
 import { Icon } from './icon'
 import { MoneyLabel } from './money-label'
@@ -268,7 +270,7 @@ function Bubble({ client, line }: { client: BffClient; line: Line }) {
           paddingBottom: s.t === 'voice' ? 10 : 8,
           gap: 2,
         }}>
-        {s.t === 'text' || s.t === 'paid' ? <Text style={{ fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: mine ? c.page : c.ink }}>{s.words}</Text> : null}
+        {s.t === 'text' || s.t === 'paid' || s.t === 'plan' ? <Text style={{ fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: mine ? c.page : c.ink }}>{s.words}</Text> : null}
         {s.t === 'photo' ? <Photo client={client} said={s} mine={mine} /> : null}
         {s.t === 'voice' ? <Voice client={client} said={s} mine={mine} at={line.at} /> : null}
         {s.t === 'file' ? <FileLine client={client} said={s} mine={mine} /> : null}
@@ -285,7 +287,9 @@ function Bubble({ client, line }: { client: BffClient; line: Line }) {
 
 /** The chat as drawn: the first line, then what was said oldest first with a day pill before each day. */
 /** B68.31 — a payment line is a card only once Lens's record of it is found (`records`, by line); until then, and for
- * a payment Lens has no record of, it is the message's own words. A request is its card; a decline is shown on it. */
+ * a payment Lens has no record of, it is the message's own words. A request is its card; a decline is shown on it.
+ * B69.38 — a plan line is its live card once Lens reads its link (`plans`, by token), "No longer shared" once a link this
+ * phone read live is off, and the link as text while it reads as no plan. */
 /** B68.52 — each call that ended is a centred line where it ended, from Lens's call record (`calls`): "Missed call" when
  * nobody answered. */
 export function PersonThread({
@@ -294,6 +298,7 @@ export function PersonThread({
   lines,
   records = {},
   asks = {},
+  plans = {},
   calls = [],
   onPayAsk,
 }: {
@@ -302,6 +307,7 @@ export function PersonThread({
   lines: readonly Line[]
   records?: Record<string, PaidRecord>
   asks?: Record<string, 'wait' | 'paid' | 'declined'>
+  plans?: Record<string, PlanRead>
   calls?: readonly ChatCall[]
   onPayAsk?: (ask: Extract<Line['said'], { t: 'ask' }>) => void
 }) {
@@ -327,6 +333,8 @@ export function PersonThread({
               <CentredLine words={deviceLine(name, l.said.added)} />
             ) : l.said.t === 'paid' && records[l.key] ? (
               <PaidCard record={records[l.key]!} mine={l.from === 'me'} />
+            ) : l.said.t === 'plan' && Object.hasOwn(plans, l.said.token) ? (
+              <LivePlanCard token={l.said.token} read={plans[l.said.token]!} mine={l.from === 'me'} at={l.at} />
             ) : l.said.t === 'ask' ? (
               <AskCard said={l.said} mine={l.from === 'me'} name={name} state={Object.hasOwn(asks, l.said.id) ? asks[l.said.id]! : 'wait'} onPay={onPayAsk ? () => onPayAsk(l.said as Extract<Line['said'], { t: 'ask' }>) : undefined} />
             ) : (
