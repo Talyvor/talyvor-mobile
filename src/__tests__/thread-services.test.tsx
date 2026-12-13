@@ -338,3 +338,58 @@ test('the chat list says "Plan ready: [title]" for a plan newer than the row; a 
   await renderRouter('./src/app', { initialUrl: '/' })
   expect(await screen.findByText('Plan ready: Paris for two')).toBeTruthy()
 })
+
+// B57.266 — the same pieces in Pocket, as the chat reference draws them (screens 12, 15 and 16; src/chat3.js and chat4.js).
+const MARK = {
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  plane: 'M10.5 4 13 10.8l5.3-1.5a1.9 1.9 0 0 1 1 3.6L7 17.5 3.5 14.5l2-.6 2 1.3 3-.9L6.8 7z',
+  bed: 'M3.5 18.5v-11M3.5 14.5h17v4M20.5 14.5v-2a3 3 0 0 0-3-3H10v5',
+  tag: 'M4 12.5V5a1 1 0 0 1 1-1h7.5L20 11.5 12.5 19zM8.5 8.5h.01',
+  users: 'M2.5 19.5c.8-3 3.3-4.7 6.5-4.7s5.7 1.7 6.5 4.7M16 5.2a3.5 3.5 0 0 1 0 6.6M18.2 15.2c1.7.7 2.8 2.2 3.3 4.3',
+  heart: 'M12 19.5s-7-4.3-7-9.3A3.7 3.7 0 0 1 12 8a3.7 3.7 0 0 1 7 2.2c0 5-7 9.3-7 9.3z',
+  swap: 'M4 8h14l-3.5-3.5M20 16H6l3.5 3.5',
+}
+type Host = ReturnType<typeof screen.getByTestId>
+/** How many of a mark are drawn inside an element: its path, counted once on the host. */
+type Node = { props?: Record<string, unknown>; children?: readonly (Node | string)[] | null }
+const marks = (el: Host, d: string): number => {
+  const count = (n: Node | string): number => (typeof n === 'string' ? 0 : (n.props?.d === d ? 1 : 0) + (n.children ?? []).reduce((k: number, ch) => k + count(ch), 0))
+  return count(el as unknown as Node)
+}
+
+test('in Pocket: the + sheet, the option cards, the plan card, an option in full and the share sheet are drawn as the reference draws them', async () => {
+  await openChat()
+  // The option cards' service wears the link mark; the plan's items their kind's mark in a round tile.
+  expect(marks(screen.getByTestId('option-strip'), MARK.link)).toBe(2)
+  const card = screen.getByTestId('plan-card')
+  expect([marks(card, MARK.plane), marks(card, MARK.bed)]).toEqual([1, 1])
+
+  // The + sheet: Sandbox by its title, the three rows in one card with the reference's lines, and Not now.
+  await fireEvent.press(screen.getByRole('button', { name: 'Add to this chat' }))
+  const add = within(await screen.findByTestId('add-sheet'))
+  expect(add.getByTestId(/^money-label-/)).toBeTruthy()
+  const rows = add.getByTestId('add-rows')
+  expect(['Juno finds the place in it', 'A booking, a programme, a list', 'A place, an event, a listing'].map((l) => !!within(rows).queryByText(l))).toEqual([true, true, true])
+  expect(marks(rows, MARK.link)).toBe(1)
+  await fireEvent.press(add.getByRole('button', { name: 'Not now' }))
+  await waitFor(() => expect(screen.queryByTestId('add-sheet')).toBeNull())
+
+  // The share sheet: Sandbox by its title, and Prices and Who is going with their tiles.
+  await fireEvent.press(screen.getByRole('button', { name: 'Share this plan' }))
+  const shareEl = await screen.findByTestId('plan-share-sheet')
+  const sheet = within(shareEl)
+  expect(sheet.getByTestId(/^money-label-/)).toBeTruthy()
+  expect([marks(shareEl, MARK.tag), marks(shareEl, MARK.users)]).toEqual([1, 1])
+  await fireEvent.press(sheet.getByRole('button', { name: 'Done' }))
+  await waitFor(() => expect(screen.queryByTestId('plan-share-sheet')).toBeNull())
+
+  // An option in full: the bar's back is the mark alone, the service is its initials' tile, and Compare, Share and
+  // Shortlist wear the reference's marks.
+  await fireEvent.press(screen.getByRole('link', { name: 'Hôtel du Canal, in full' }))
+  const fullEl = await screen.findByTestId('option-full')
+  const full = within(fullEl)
+  expect(screen.queryByText('Back')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy()
+  expect(within(full.getByTestId('option-theirs')).getByText('HT')).toBeTruthy()
+  expect([marks(fullEl, MARK.swap), marks(fullEl, MARK.heart)]).toEqual([1, 1])
+})

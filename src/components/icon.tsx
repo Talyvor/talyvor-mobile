@@ -260,6 +260,26 @@ const ICONS = {
   ),
   trash: <Path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7" />,
   del: <Path d="M9.5 6h10A1.5 1.5 0 0 1 21 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-10L3 12zM12 9.5l5 5M17 9.5l-5 5" />,
+  // B57.266 — Services and Plans' marks, path for path from the chat reference (talyvor-chat src/chat2.js, chat3.js,
+  // chat4.js and ui.js): a link, a flight, a stay, an event, a table, Shortlist's heart, Prices' tag and Who is going.
+  link: <Path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
+  plane: <Path d="M10.5 4 13 10.8l5.3-1.5a1.9 1.9 0 0 1 1 3.6L7 17.5 3.5 14.5l2-.6 2 1.3 3-.9L6.8 7z" />,
+  bed: (
+    <>
+      <Path d="M3.5 18.5v-11M3.5 14.5h17v4M20.5 14.5v-2a3 3 0 0 0-3-3H10v5" />
+      <Circle cx="6.8" cy="11.3" r="1.6" />
+    </>
+  ),
+  ticket: <Path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h13A1.5 1.5 0 0 1 20 8.5v1.7a1.9 1.9 0 0 0 0 3.6v1.7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 15.5v-1.7a1.9 1.9 0 0 0 0-3.6zM14 7.5v9" />,
+  fork: <Path d="M7 3.5v7a2 2 0 0 0 2 2v8M5 3.5v4M9 3.5v4M11 3.5v4M16.5 20.5v-17c-2 1.5-3 4-3 7h3" />,
+  heart: <Path d="M12 19.5s-7-4.3-7-9.3A3.7 3.7 0 0 1 12 8a3.7 3.7 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" />,
+  tag: <Path d="M4 12.5V5a1 1 0 0 1 1-1h7.5L20 11.5 12.5 19zM8.5 8.5h.01" />,
+  users: (
+    <>
+      <Circle cx="9" cy="8.5" r="3.5" />
+      <Path d="M2.5 19.5c.8-3 3.3-4.7 6.5-4.7s5.7 1.7 6.5 4.7M16 5.2a3.5 3.5 0 0 1 0 6.6M18.2 15.2c1.7.7 2.8 2.2 3.3 4.3" />
+    </>
+  ),
   globe: (
     <>
       <Circle cx="12" cy="12" r="8.5" />

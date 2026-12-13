@@ -3,12 +3,10 @@ import { useLocalSearchParams } from 'expo-router'
 import { type ReactNode, useCallback, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 
-import { HOME_MONEY } from '@/components/home'
 import { Icon } from '@/components/icon'
-import { MoneyLabel } from '@/components/money-label'
 import { Press } from '@/components/press'
-import { InThePlan, Picture, priceText, useChoose } from '@/components/thread-services'
-import { Back, Body, Button, LoadState, Screen, useLoad } from '@/components/ui'
+import { ButtonsOnCard, InThePlan, OnSolid, Picture, PlanBar, priceText, useChoose } from '@/components/thread-services'
+import { Body, Button, LoadState, Screen, useLoad } from '@/components/ui'
 import { betterCancelling, compareWith, dayMonth } from '@/plan-services'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
@@ -39,22 +37,24 @@ export default function CompareScreen() {
   const side = (it: PlanItem, other: PlanItem) => {
     const chosen = it.state === 'chosen'
     return (
-      <View testID="compare-card" style={{ flex: 1, borderRadius: 20, overflow: 'hidden', paddingBottom: 12, gap: 6, backgroundColor: c.page, boxShadow: chosen ? `inset 0 0 0 2px ${c.ink}, 0 10px 28px rgba(17,18,22,0.07)` : '0 1px 2px rgba(17,18,22,0.06), 0 10px 28px rgba(17,18,22,0.07)' }}>
-        <View style={{ padding: chosen ? 2 : 0 }}>
-          <Picture it={it} height={96} />
+      <View testID="compare-card" style={{ flex: 1, minWidth: 0, borderRadius: 20, paddingTop: 8, paddingHorizontal: 8, paddingBottom: 10, gap: 3, backgroundColor: c.page, boxShadow: chosen ? `0 0 0 2px ${c.ink}` : `0 0 0 1px ${c.line}` }}>
+        <View style={{ marginBottom: 4 }}>
+          <Picture it={it} height={84} radius={14} />
         </View>
-        <Text numberOfLines={2} style={{ paddingHorizontal: 10, fontFamily: fonts.uiBold, fontSize: 15, color: c.ink }}>
+        <Text numberOfLines={2} style={{ paddingHorizontal: 4, fontFamily: fonts.uiBold, fontSize: 15, color: c.ink }}>
           {it.title}
         </Text>
-        <Text style={{ paddingHorizontal: 10, fontFamily: fonts.display, fontSize: 21, color: c.ink, fontVariant: ['tabular-nums'] }}>{priceText(it.price)}</Text>
-        <View style={{ paddingHorizontal: 8 }}>{chosen ? <InThePlan /> : <Button variant="secondary" label="Choose" accessibilityLabel={`Choose ${it.title}`} disabled={busy} hint="Choosing…" onPress={() => void choose(id, it.id, other.state === 'chosen' ? [other.id] : [])} />}</View>
+        <Text style={{ paddingHorizontal: 4, fontFamily: fonts.display, fontSize: 21, color: c.ink, fontVariant: ['tabular-nums'] }}>{priceText(it.price)}</Text>
+        <View style={{ paddingTop: 6 }}>
+          <ButtonsOnCard>{chosen ? <InThePlan /> : <Button variant="secondary" label="Choose" accessibilityLabel={`Choose ${it.title}`} disabled={busy} hint="Choosing…" onPress={() => void choose(id, it.id, other.state === 'chosen' ? [other.id] : [])} />}</ButtonsOnCard>
+        </View>
       </View>
     )
   }
   const row = (term: string, av: ReactNode, bv: ReactNode, best: 'a' | 'b' | '', first?: boolean) => {
     const cell = (v: ReactNode, on: boolean) => (
       <View testID={on ? 'compare-better' : undefined} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        {on ? <Icon name="check" size={15} color={c.success} /> : null}
+        {on ? <Icon name="approvals" size={16} color={c.ink} /> : null}
         <Text style={{ flexShrink: 1, fontFamily: on ? fonts.uiBold : fonts.ui, fontSize: 15, color: on ? c.ink : c.ink2, fontVariant: ['tabular-nums'] }}>{v}</Text>
       </View>
     )
@@ -70,13 +70,7 @@ export default function CompareScreen() {
   }
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <Back home="/" />
-        <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 20, color: c.ink }}>
-          Compare
-        </Text>
-        <MoneyLabel capability={HOME_MONEY} />
-      </View>
+      <PlanBar title="Compare" />
       <LoadState loading={loading && !data} error={error} />
       {data === 'gone' ? <Body muted>This option is no longer in the plan.</Body> : null}
       {loaded && loaded.others.length > 1 ? (
@@ -94,10 +88,12 @@ export default function CompareScreen() {
       {loaded && !cmp ? <Body muted>Nothing of its kind to compare with yet.</Body> : null}
       {cmp ? (
         <View testID="compare" style={{ gap: 14 }}>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            {side(cmp.a, cmp.b)}
-            {side(cmp.b, cmp.a)}
-          </View>
+          <OnSolid>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              {side(cmp.a, cmp.b)}
+              {side(cmp.b, cmp.a)}
+            </View>
+          </OnSolid>
           <View style={{ borderRadius: 20, paddingHorizontal: 14, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
             {row('Total, taxes and fees in', priceText(cmp.a.price), priceText(cmp.b.price), cmp.cheaper, true)}
             {row('Cancelling', cmp.a.cancellable_until ? `Free until ${dayMonth(cmp.a.cancellable_until)}` : 'No refund', cmp.b.cancellable_until ? `Free until ${dayMonth(cmp.b.cancellable_until)}` : 'No refund', better)}
