@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AppState } from 'react-native'
 
+import { signChatDeviceSession } from './chat-device'
 import { config } from './config'
 import { forgetThisPhone, recheckPhoneKey, unlockWithFaceID } from './keys'
 import { endLiveActivities } from './live-activity'
@@ -68,7 +69,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [covered, setCovered] = useState(false)
   const newPasscode = useRef<string | null>(null)
   // Every 423 is the BFF's lock (suite B61.25): whatever the phone believed, the lock screen shows.
-  const client = useMemo(() => createBffClient(config.bffUrl, () => token, ((input, init) => fetch(input, init)) as typeof fetch, () => setLocked(true)), [token])
+  // B50.74: the person's chat device opens its own session with Lens for every call naming it.
+  const client = useMemo(
+    () => createBffClient(config.bffUrl, () => token, ((input, init) => fetch(input, init)) as typeof fetch, () => setLocked(true), signChatDeviceSession),
+    [token],
+  )
   const [peg, setPeg] = useState<number | null>(null)
   // Lens's one public rate, the same for every workspace, so a new sign-in need not clear it.
   useEffect(() => {
