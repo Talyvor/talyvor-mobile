@@ -69,7 +69,7 @@ export function stayLine(it: PlanItem): string {
 }
 
 /** An item's tile on the plan card and in a picture's place. */
-export const KIND_ICON: Record<string, IconName> = { stays: 'home', flights: 'globe', events: 'invoices', tables: 'user' }
+export const KIND_ICON: Record<string, IconName> = { stays: 'bed', flights: 'plane', events: 'ticket', tables: 'fork' }
 
 /** Cheapest first; an option its service gave no full price for ("Pay there") after every priced one. */
 export function cheapestFirst(options: readonly ThreadPlanOption[]): ThreadPlanOption[] {

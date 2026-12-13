@@ -29,8 +29,10 @@ import {
   withoutMetadata,
 } from '../plan-services'
 import { useSession } from '../session'
-import { fonts, useTheme } from '../theme'
+import { fonts, SurfaceContext, useTheme } from '../theme'
+import { HOME_MONEY } from './home'
 import { Icon, type IconName } from './icon'
+import { MoneyLabel } from './money-label'
 import { BottomSheet } from './pay-sheet'
 import { Press } from './press'
 import { Body, Button, Card, Chip, Toggle } from './ui'
@@ -60,13 +62,46 @@ export function Picture({ it, height, radius = 0 }: { it: PlanItem; height: numb
   )
 }
 
-/** "In the plan" with its tick: what an option is, never a button that does nothing. */
-export function InThePlan() {
+/** B57.266 — the reference's navBack: back, the title in its middle, and Sandbox (as Who can read what draws it), over an option in full and Compare. */
+export function PlanBar({ title }: { title: string }) {
   const { c } = useTheme()
   return (
-    <View testID="in-the-plan" style={{ height: 44, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.primary }}>
-      <Icon name="check" size={16} color={c.onPrimary} />
-      <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.onPrimary }}>In the plan</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 44, right: 96, alignItems: 'center' }}>
+        <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 19, letterSpacing: -0.4, color: c.ink }}>
+          {title}
+        </Text>
+      </View>
+      <Press kind="round" accessibilityRole="button" accessibilityLabel="Back" hitSlop={6} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ width: 36, height: 44, marginLeft: -10, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="back" size={22} color={c.ink} />
+      </Press>
+      <View style={{ justifyContent: 'center' }}>
+        <MoneyLabel capability={HOME_MONEY} />
+      </View>
+    </View>
+  )
+}
+
+/** A solid card on the glass of a chat: what is drawn in it takes the page's own greys, not the glass's see-through ones,
+ * so its tiles and panels show as the reference draws them (B57.266). */
+export function OnSolid({ children }: { children: ReactNode }) {
+  return <SurfaceContext.Provider value="plain">{children}</SurfaceContext.Provider>
+}
+
+/** A solid card's buttons keep the chat's look: white with a ring, as the reference's .btn.sec on a card. */
+export function ButtonsOnCard({ children }: { children: ReactNode }) {
+  return <SurfaceContext.Provider value="glass">{children}</SurfaceContext.Provider>
+}
+
+/** "In the plan" with its ringed tick: what an option is, never a button that does nothing. Ink on an option card and in
+ * Compare; `outlined` on the option in full, as the reference's `btn sec` there (B57.266). */
+export function InThePlan({ outlined }: { outlined?: boolean } = {}) {
+  const { c } = useTheme()
+  const ink = outlined ? c.ink : c.onPrimary
+  return (
+    <View testID="in-the-plan" style={{ height: outlined ? 52 : 44, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: outlined ? c.card : c.primary, boxShadow: outlined ? `inset 0 0 0 1px ${c.hairline === 'transparent' ? c.line : c.hairline}` : undefined }}>
+      <Icon name="approvals" size={outlined ? 18 : 16} color={ink} />
+      <Text style={{ fontFamily: fonts.uiBold, fontSize: outlined ? 16 : 14.5, color: ink }}>In the plan</Text>
     </View>
   )
 }
@@ -100,38 +135,50 @@ export function useChoose(onChanged: () => void) {
 /** Opens an option in full, its own screen (screen 15). */
 export const openOption = (o: { plan_id: string; item: { id: string } }) => router.push({ pathname: '/plans/[id]/[item]', params: { id: o.plan_id, item: o.item.id } })
 
-function OptionCard({ o, onChoose, busy }: { o: ThreadPlanOption; onChoose: () => void; busy: boolean }) {
+/** An option as the reference's .opt (B57.266): the picture inset in the card with its own corners, the name, the full price,
+ * its nights and its cancelling, the service with a link mark, and Choose or "In the plan". The one in the plan wears a
+ * 2 px ink ring; the others a hairline. */
+function OptionCard(props: { o: ThreadPlanOption; onChoose: () => void; busy: boolean }) {
+  return (
+    <OnSolid>
+      <OptionCardBody {...props} />
+    </OnSolid>
+  )
+}
+
+function OptionCardBody({ o, onChoose, busy }: { o: ThreadPlanOption; onChoose: () => void; busy: boolean }) {
   const { c } = useTheme()
   const it = o.item
   const chosen = it.state === 'chosen'
+  const small = { fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2, paddingHorizontal: 4 } as const
   return (
     <View
       testID="option-card"
-      style={{ width: 206, borderRadius: 20, overflow: 'hidden', backgroundColor: c.page, paddingBottom: 12, gap: 6, boxShadow: chosen ? `inset 0 0 0 2px ${c.ink}, 0 10px 28px rgba(17,18,22,0.07)` : '0 1px 2px rgba(17,18,22,0.06), 0 10px 28px rgba(17,18,22,0.07)' }}>
-      <Press kind="row" accessibilityRole="link" accessibilityLabel={`${it.title}, in full`} onPress={() => openOption(o)} style={{ gap: 6 }}>
-        <View style={{ padding: chosen ? 2 : 0 }}>
-          <Picture it={it} height={96} />
+      style={{ width: 206, borderRadius: 20, paddingTop: 8, paddingHorizontal: 8, paddingBottom: 10, gap: 2, backgroundColor: c.page, boxShadow: chosen ? `0 0 0 2px ${c.ink}` : `0 0 0 1px ${c.line}, 0 14px 28px -24px rgba(17,18,22,0.5)` }}>
+      <Press kind="row" accessibilityRole="link" accessibilityLabel={`${it.title}, in full`} onPress={() => openOption(o)} style={{ gap: 2 }}>
+        <View style={{ marginBottom: 6 }}>
+          <Picture it={it} height={96} radius={14} />
         </View>
-        <Text testID="option-title" style={{ paddingHorizontal: 12, fontFamily: fonts.uiBold, fontSize: 15.5, color: c.ink }}>
+        <Text testID="option-title" style={{ paddingHorizontal: 4, fontFamily: fonts.uiBold, fontSize: 15.5, color: c.ink }}>
           {it.title}
         </Text>
       </Press>
-      <Text testID="option-price" style={{ paddingHorizontal: 12, fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.66, color: c.ink, fontVariant: ['tabular-nums'] }}>
+      <Text testID="option-price" style={{ paddingHorizontal: 4, paddingVertical: 2, fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.66, color: c.ink, fontVariant: ['tabular-nums'] }}>
         {priceText(it.price)}
       </Text>
-      <View style={{ paddingHorizontal: 12, gap: 2 }}>
-        <Text style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>{stayLine(it)}</Text>
-        <Text testID="option-cancel" style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>
-          {cancelLine(it)}
+      <Text style={small}>{stayLine(it)}</Text>
+      <Text testID="option-cancel" style={small}>
+        {cancelLine(it)}
+      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 4 }}>
+        <Icon name="link" size={13} color={c.ink2} />
+        <Text testID="option-source" style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>
+          {it.source}
         </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Icon name="arrow" size={12} color={c.ink3} />
-          <Text testID="option-source" style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink3 }}>
-            {it.source}
-          </Text>
-        </View>
       </View>
-      <View style={{ paddingHorizontal: 12, paddingTop: 4 }}>{chosen ? <InThePlan /> : <Button variant="secondary" label="Choose" accessibilityLabel={`Choose ${it.title}`} disabled={busy} hint="Choosing…" onPress={onChoose} />}</View>
+      <View style={{ paddingTop: 8 }}>
+        <ButtonsOnCard>{chosen ? <InThePlan /> : <Button variant="secondary" label="Choose" accessibilityLabel={`Choose ${it.title}`} disabled={busy} hint="Choosing…" onPress={onChoose} />}</ButtonsOnCard>
+      </View>
     </View>
   )
 }
@@ -178,7 +225,15 @@ function FactLine({ term, children, first, testID }: { term: string; children: R
 
 /** The plan card (CHAT-DESIGN.md section 9): "Plan" and its chip, the title, its dates and people, each day with what is
  * chosen for it, the total with taxes and fees in, each person's part, how long the prices hold, and "Share this plan". */
-export function PlanCard({ plan, onShare }: { plan: Plan; onShare?: (plan: Plan) => void }) {
+export function PlanCard(props: { plan: Plan; onShare?: (plan: Plan) => void }) {
+  return (
+    <OnSolid>
+      <PlanCardBody {...props} />
+    </OnSolid>
+  )
+}
+
+function PlanCardBody({ plan, onShare }: { plan: Plan; onShare?: (plan: Plan) => void }) {
   const { c } = useTheme()
   const days = chosenByDay(plan)
   const chosen = days.flatMap((d) => d.items)
@@ -230,7 +285,7 @@ export function PlanCard({ plan, onShare }: { plan: Plan; onShare?: (plan: Plan)
         ))
       )}
       {(plan.totals ?? []).length > 0 ? (
-        <View testID="plan-facts" style={{ borderRadius: 16, paddingHorizontal: 14, paddingVertical: 4, backgroundColor: c.cloud }}>
+        <View testID="plan-facts" style={{ borderRadius: 16, paddingHorizontal: 14, paddingVertical: 4, backgroundColor: c.cloud, boxShadow: `inset 0 0 0 1px ${c.line}` }}>
           {(plan.totals ?? []).map((t, i) => (
             <View key={t.currency}>
               <FactLine term="Total, taxes and fees in" first={i === 0}>
@@ -255,7 +310,11 @@ export function PlanCard({ plan, onShare }: { plan: Plan; onShare?: (plan: Plan)
           <Text style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>{`These prices hold until ${clockAt(holds)}.`}</Text>
         </View>
       ) : null}
-      {onShare && plan.status !== 'cancelled' ? <Button variant="secondary" icon="share" label="Share this plan" onPress={() => onShare(plan)} /> : null}
+      {onShare && plan.status !== 'cancelled' ? (
+        <ButtonsOnCard>
+          <Button variant="secondary" icon="share" label="Share this plan" onPress={() => onShare(plan)} />
+        </ButtonsOnCard>
+      ) : null}
     </View>
   )
 }
@@ -314,36 +373,24 @@ export function AddSheet({ open, onClose, agentId, agentName, room, onAdded }: {
       if (!f) return
       await keep(await new File(f.uri).bytes(), f.name)
     })
+  // B57.266 — the reference's SH.attach: the title with Sandbox, its first line, the three rows in one card, the locked
+  // line and "Not now".
   const rows: { icon: IconName; title: string; line: string; onPress: () => void; disabled: boolean }[] = [
-    { icon: 'image', title: 'A photo or a screenshot', line: 'JPEG, PNG, HEIC or WebP, up to 10 MB', onPress: () => void photo(), disabled: full || busy },
-    { icon: 'doc', title: 'A file', line: 'A PDF, up to 10 MB', onPress: () => void file(), disabled: full || busy },
-    { icon: 'globe', title: 'A link', line: 'A web address', onPress: () => setLinking(true), disabled: full },
+    { icon: 'image', title: 'A photo or a screenshot', line: `${agentName} finds the place in it`, onPress: () => void photo(), disabled: full || busy },
+    { icon: 'doc', title: 'A file', line: 'A booking, a programme, a list', onPress: () => void file(), disabled: full || busy },
+    { icon: 'link', title: 'A link', line: 'A place, an event, a listing', onPress: () => setLinking(true), disabled: full },
   ]
   return (
     <BottomSheet visible={open} onClose={close} testID="add-sheet" edge={false}>
-      <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>
-        Add to this chat
+      <SheetTitle>Add to this chat</SheetTitle>
+      <Text testID="add-first-line" style={{ fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: c.ink2 }}>
+        {addFirstLine(agentName)}
       </Text>
-      <View testID="add-first-line" style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-        <Icon name="eye" size={16} color={c.ink3} />
-        <Text style={{ flex: 1, fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>{addFirstLine(agentName)}</Text>
-      </View>
-      <View>
-        {rows.map((r) => (
-          <Press key={r.title} kind="row" accessibilityRole="button" accessibilityLabel={r.title} accessibilityState={{ disabled: r.disabled }} disabled={r.disabled} onPress={r.onPress} style={{ opacity: r.disabled ? 0.45 : 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
-              <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
-                <Icon name={r.icon} size={20} color={c.ink} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{r.title}</Text>
-                <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink3 }}>{r.line}</Text>
-              </View>
-              <Icon name="chev" size={18} color={c.ink3} />
-            </View>
-          </Press>
+      <RowCard testID="add-rows">
+        {rows.map((r, i) => (
+          <SheetRow key={r.title} first={i === 0} icon={r.icon} title={r.title} line={r.line} disabled={r.disabled} onPress={r.onPress} />
         ))}
-      </View>
+      </RowCard>
       {linking ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <TextInput
@@ -374,10 +421,11 @@ export function AddSheet({ open, onClose, agentId, agentName, room, onAdded }: {
       ) : null}
       {full ? <Body muted>{`A message holds ${ADDED_MAX} at most. Send this one first.`}</Body> : null}
       {said ? <Body style={{ color: c.danger }}>{said}</Body> : null}
-      <View testID="add-last-line" style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', borderTopWidth: 1, borderTopColor: c.line, paddingTop: 12 }}>
-        <Icon name="lock" size={14} color={c.ink3} />
-        <Text style={{ flex: 1, fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>{addLastLine(agentName)}</Text>
+      <View testID="add-last-line" style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+        <Icon name="lock" size={14} color={c.ink2} />
+        <Text style={{ flex: 1, fontFamily: fonts.ui, fontSize: 13.5, lineHeight: 19, color: c.ink2 }}>{addLastLine(agentName)}</Text>
       </View>
+      <Button variant="secondary" label="Not now" onPress={close} />
     </BottomSheet>
   )
 }
@@ -432,19 +480,52 @@ export function Attachments({ agentId, list, mine }: { agentId: string; list: re
   )
 }
 
-/** One row of the share sheet's cards: a tile, the title and its line, and what sits at its end. */
-function ShareRow({ icon, title, line, end, onPress, disabled, first, testID }: { icon: IconName; title: string; line: string; end?: ReactNode; onPress?: () => void; disabled?: boolean; first?: boolean; testID?: string }) {
+/** A sheet's title with the Sandbox label at its end, as the reference's sheets draw it (B57.266). */
+function SheetTitle({ children }: { children: string }) {
+  const { c } = useTheme()
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+      <Text accessibilityRole="header" style={{ flexShrink: 1, fontFamily: fonts.display, fontSize: 24, color: c.ink }}>
+        {children}
+      </Text>
+      <MoneyLabel capability={HOME_MONEY} />
+    </View>
+  )
+}
+
+/** A sheet's rows in one frosted card, as the reference's .card of rows (B57.265's PickCard). */
+function RowCard({ testID, children }: { testID?: string; children: ReactNode }) {
+  return (
+    <Card tight testID={testID}>
+      <View style={{ marginVertical: -10, marginHorizontal: -2 }}>{children}</View>
+    </Card>
+  )
+}
+
+/** The round tile at a row's start. */
+function RowTile({ icon }: { icon: IconName }) {
+  const { c } = useTheme()
+  return (
+    <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
+      <Icon name={icon} size={20} color={c.ink} />
+    </View>
+  )
+}
+
+/** One row of a sheet's card: its tile, the title and its line, and the chevron or what sits at its end, with a hairline
+ * over every row but the first. */
+function SheetRow({ icon, title, line, end, onPress, disabled, first, testID }: { icon: IconName; title: string; line: string; end?: ReactNode; onPress?: () => void; disabled?: boolean; first?: boolean; testID?: string }) {
   const { c } = useTheme()
   const body = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8, borderTopWidth: first ? 0 : 1, borderTopColor: c.line, opacity: disabled ? 0.45 : 1 }}>
-      <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
-        <Icon name={icon} size={20} color={c.ink} />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, opacity: disabled ? 0.45 : 1 }}>
+      <RowTile icon={icon} />
+      <View style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 11, borderTopWidth: first ? 0 : 1, borderTopColor: c.hairline }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{title}</Text>
+          <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink3 }}>{line}</Text>
+        </View>
+        {end ?? (onPress ? <Icon name="chev" size={16} color={c.ink3} /> : null)}
       </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{title}</Text>
-        <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink3 }}>{line}</Text>
-      </View>
-      {end ?? (onPress ? <Icon name="chev" size={18} color={c.ink3} /> : null)}
     </View>
   )
   return onPress ? (
@@ -456,6 +537,19 @@ function ShareRow({ icon, title, line, end, onPress, disabled, first, testID }: 
   )
 }
 
+/** A switch on a sheet's card with its tile, as the reference's "What the page shows" rows. */
+function SwitchRow({ icon, first, ...toggle }: { icon: IconName; first?: boolean } & Parameters<typeof Toggle>[0]) {
+  const { c } = useTheme()
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68 }}>
+      <RowTile icon={icon} />
+      <View style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center', paddingVertical: 11, borderTopWidth: first ? 0 : 1, borderTopColor: c.hairline }}>
+        <Toggle {...toggle} />
+      </View>
+    </View>
+  )
+}
+
 function ShareSection({ title, children }: { title: string; children: ReactNode }) {
   const { c } = useTheme()
   return (
@@ -463,9 +557,7 @@ function ShareSection({ title, children }: { title: string; children: ReactNode 
       <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 19, color: c.ink }}>
         {title}
       </Text>
-      <Card white tight>
-        {children}
-      </Card>
+      <RowCard>{children}</RowCard>
     </View>
   )
 }
@@ -536,36 +628,34 @@ function ShareSheet({ plan, onClose }: { plan: Plan; onClose: () => void }) {
   const picture = chosen.find((i) => i.picture_url)
   return (
     <BottomSheet visible onClose={onClose} testID="plan-share-sheet" edge={false}>
-      <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>
-        Share this plan
-      </Text>
+      <SheetTitle>Share this plan</SheetTitle>
       <ScrollView style={{ maxHeight: 560 }} contentContainerStyle={{ gap: 18, paddingBottom: 4 }}>
-        <View testID="plan-share-preview" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, padding: 8, backgroundColor: c.cloud }}>
-          <View style={{ width: 64, height: 52, borderRadius: 12, overflow: 'hidden' }}>{picture ? <Picture it={picture} height={52} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}><Icon name="doc" size={22} color={c.ink3} /></View>}</View>
+        <View testID="plan-share-preview" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, padding: 8, backgroundColor: c.cloud }}>
+          <View style={{ width: 64, height: 52, borderRadius: 12, overflow: 'hidden' }}>{picture ? <Picture it={picture} height={52} radius={12} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}><Icon name="doc" size={22} color={c.ink3} /></View>}</View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>
+            <Text numberOfLines={1} style={{ fontFamily: fonts.uiBold, fontSize: 15.5, color: c.ink }}>
               {plan.title}
             </Text>
-            <Text testID="plan-share-preview-line" numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>
+            <Text testID="plan-share-preview-line" numberOfLines={1} style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink2 }}>
               {[planDates(plan.days ?? []), itemsLine(chosen.length)].filter(Boolean).join(' · ')}
             </Text>
           </View>
         </View>
         <ShareSection title="In Talyvor">
-          <ShareRow first icon="chat" title="A person or a group" line="They get a live card once chats with people and groups open." end={<Chip>Not yet</Chip>} />
+          <SheetRow first icon="chat" title="A person or a group" line="They get a live card once chats with people and groups open." end={<Chip>Not yet</Chip>} />
         </ShareSection>
         <ShareSection title="Outside Talyvor">
-          <ShareRow first testID="plan-share-link" icon="share" title={live ? 'Share the link again' : 'Share a link'} line="Messages, email, any app on your phone" onPress={() => void shareLink()} disabled={busy || !read} />
-          <ShareRow testID="plan-share-see" icon="globe" title="See the page" line={live ? 'What a person outside Talyvor opens' : 'Once the link is on, what a person outside Talyvor opens'} onPress={seePage} disabled={!live} />
+          <SheetRow first testID="plan-share-link" icon="share" title={live ? 'Share the link again' : 'Share a link'} line="Messages, email, any app on your phone" onPress={() => void shareLink()} disabled={busy || !read} />
+          <SheetRow testID="plan-share-see" icon="globe" title="See the page" line={live ? 'What a person outside Talyvor opens' : 'Once the link is on, what a person outside Talyvor opens'} onPress={seePage} disabled={!live} />
         </ShareSection>
         <ShareSection title="What the page shows">
-          <Toggle label="Prices" sub="The total and each person’s part" value={shows.prices} onValueChange={(on) => set('prices', on)} disabled={busy || !read} />
-          <Toggle label="Who is going" sub="A name shows only if that person agrees" value={shows.who} onValueChange={(on) => set('who', on)} disabled={busy || !read} />
-          {live ? <Toggle label="The link is on" sub="Switch it off and the page is gone" value onValueChange={(on) => !on && void off()} disabled={busy} /> : null}
+          <SwitchRow first icon="tag" label="Prices" sub="The total and each person’s part" value={shows.prices} onValueChange={(on) => set('prices', on)} disabled={busy || !read} />
+          <SwitchRow icon="users" label="Who is going" sub="A name shows only if that person agrees" value={shows.who} onValueChange={(on) => set('who', on)} disabled={busy || !read} />
+          {live ? <SwitchRow icon="link" label="The link is on" sub="Switch it off and the page is gone" value onValueChange={(on) => !on && void off()} disabled={busy} /> : null}
         </ShareSection>
         <View testID="plan-share-never" style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
-          <Icon name="lock" size={14} color={c.ink3} />
-          <Text style={{ flex: 1, fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>{NEVER_LINE}</Text>
+          <Icon name="lock" size={14} color={c.ink2} />
+          <Text style={{ flex: 1, fontFamily: fonts.ui, fontSize: 13.5, lineHeight: 19, color: c.ink2 }}>{NEVER_LINE}</Text>
         </View>
         {said ? <Body style={{ color: c.danger }}>{said}</Body> : null}
         <Button variant="secondary" label="Done" onPress={onClose} />

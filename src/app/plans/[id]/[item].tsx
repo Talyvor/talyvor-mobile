@@ -3,15 +3,13 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { type ReactNode, useCallback, useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 
-import { HOME_MONEY } from '@/components/home'
-import { Icon } from '@/components/icon'
-import { MoneyLabel } from '@/components/money-label'
+import { Icon, type IconName } from '@/components/icon'
 import { Press } from '@/components/press'
-import { failed, InThePlan, Picture, PlanShareSheet, priceText, useChoose } from '@/components/thread-services'
-import { Back, Body, Button, Card, LoadState, Screen, useLoad } from '@/components/ui'
+import { failed, InThePlan, Picture, PlanBar, PlanShareSheet, priceText, useChoose } from '@/components/thread-services'
+import { Body, Button, Card, LoadState, Screen, useLoad } from '@/components/ui'
 import { clockAt, compareWith, dayMonth, stayLine, THEIRS_LINE } from '@/plan-services'
 import { useSession } from '@/session'
-import { fonts, useTheme } from '@/theme'
+import { agentColours, fonts, useTheme } from '@/theme'
 
 // B69.30 — an option in full, as a full screen on the phone (talyvor-chat CHAT-DESIGN.md section 10, screen 15; the web's
 // panel, suite B69.27): the picture, the name and where, the full price with taxes and fees in, what you pay, the terms,
@@ -49,6 +47,44 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const at = (t: string) => `${dayMonth(t)}, ${clockAt(t)}`
+
+/** A service's tile: its initials on a tint of its colour with a ring, as the reference's .svct. Lens gives a service no
+ * colour, so every service wears cobalt, the reference's own for its first. */
+function ServiceTile({ name }: { name: string }) {
+  const { c } = useTheme()
+  const letters = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('')
+  return (
+    <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: `${agentColours.cobalt}2E`, boxShadow: `inset 0 0 0 1.5px ${agentColours.cobalt}8C` }}>
+      <Text style={{ fontFamily: fonts.uiBold, fontSize: 13, color: c.ink }}>{letters}</Text>
+    </View>
+  )
+}
+
+/** One of the three buttons under "Put in the plan": its mark and its word, a third of the row each (.three .btn). */
+function ThreeButton({ icon, label, accessibilityLabel, disabled, hint, onPress }: { icon: IconName; label: string; accessibilityLabel?: string; disabled?: boolean; hint?: string; onPress: () => void }) {
+  const { c } = useTheme()
+  return (
+    <Press
+      kind="round"
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled }}
+      accessibilityHint={disabled ? hint : undefined}
+      disabled={disabled}
+      onPress={onPress}
+      style={{ flex: 1, height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 6, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline === 'transparent' ? c.line : c.hairline}`, opacity: disabled ? 0.45 : 1 }}>
+      <Icon name={icon} size={16} color={c.ink} />
+      <Text numberOfLines={1} style={{ fontFamily: fonts.uiBold, fontSize: 13.5, color: c.ink }}>
+        {label}
+      </Text>
+    </Press>
+  )
+}
 
 export default function OptionScreen() {
   const { id, item } = useLocalSearchParams<{ id: string; item: string }>()
@@ -88,13 +124,7 @@ export default function OptionScreen() {
   const ask = (words: string) => loaded && router.navigate({ pathname: '/chats/[id]', params: { id: loaded.plan.agent_id, ask: words } })
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <Back home="/" />
-        <Text accessibilityRole="header" numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.display, fontSize: 20, color: c.ink }}>
-          {it ? kindTitle(it) : ''}
-        </Text>
-        <MoneyLabel capability={HOME_MONEY} />
-      </View>
+      <PlanBar title={it ? kindTitle(it) : ''} />
       <LoadState loading={loading && !data} error={error} />
       {data === 'gone' ? <Body muted>This option is no longer in the plan.</Body> : null}
       {loaded && it ? (
@@ -123,26 +153,18 @@ export default function OptionScreen() {
             {it.to ? <Fact term="Until">{at(it.to)}</Fact> : null}
             {it.holds_until ? <Fact term="This price holds until">{at(it.holds_until)}</Fact> : null}
           </Section>
-          <View testID="option-theirs" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, padding: 14, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
-            <Icon name="shield" size={20} color={c.ink2} />
+          <View testID="option-theirs" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.cloud }}>
+            <ServiceTile name={it.source} />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink }}>{`From ${it.source}`}</Text>
+              <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{`From ${it.source}`}</Text>
               <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink2 }}>{THEIRS_LINE}</Text>
             </View>
           </View>
-          {chosen ? <InThePlan /> : <Button primary label="Put in the plan" disabled={busy} hint="Choosing…" onPress={() => void choose(id, it.id, others.filter((x) => x.state === 'chosen').map((x) => x.id))} />}
+          {chosen ? <InThePlan outlined /> : <Button primary label="Put in the plan" disabled={busy} hint="Choosing…" onPress={() => void choose(id, it.id, others.filter((x) => x.state === 'chosen').map((x) => x.id))} />}
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <View style={{ flex: 1 }}>
-              <Button variant="secondary" label="Compare" disabled={!others.length} hint="Nothing of its kind to compare with yet" onPress={() => router.push({ pathname: '/plans/[id]/compare', params: { id, a: it.id } })} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button variant="secondary" label="Share" onPress={() => setSharing(loaded.plan)} />
-            </View>
-            {chosen ? null : (
-              <View style={{ flex: 1 }}>
-                <Button variant="secondary" icon={it.state === 'shortlisted' ? 'check' : undefined} label="Shortlist" accessibilityLabel={it.state === 'shortlisted' ? 'Shortlisted, take it off' : 'Shortlist'} onPress={() => void shortlist(it)} />
-              </View>
-            )}
+            <ThreeButton icon="swap" label="Compare" disabled={!others.length} hint="Nothing of its kind to compare with yet" onPress={() => router.push({ pathname: '/plans/[id]/compare', params: { id, a: it.id } })} />
+            <ThreeButton icon="share" label="Share" onPress={() => setSharing(loaded.plan)} />
+            {chosen ? null : <ThreeButton icon={it.state === 'shortlisted' ? 'approvals' : 'heart'} label={it.state === 'shortlisted' ? 'Shortlisted' : 'Shortlist'} accessibilityLabel={it.state === 'shortlisted' ? 'Shortlisted, take it off' : 'Shortlist'} onPress={() => void shortlist(it)} />}
           </View>
           {said || listSaid ? <Body style={{ color: c.danger }}>{said || listSaid}</Body> : null}
           <View style={{ gap: 10 }}>
