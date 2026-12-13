@@ -130,6 +130,14 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Talyvor opens your photos only when you choose one to send in a chat.",
+          "savePhotosPermission": "Talyvor saves your code to your photos only when you press Save.",
+          "granularPermissions": ["photo"]
+        }
+      ],
       "./plugins/with-android-widget-links",
       "./plugins/with-app-shortcuts",
       "./plugins/with-tls-only",

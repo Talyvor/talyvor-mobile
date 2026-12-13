@@ -7,7 +7,7 @@ import Foundation
 enum MlsOp: UInt32 {
   case create = 1, load, save, who, keyPackages, lastResortKeyPackage, trust, forget, createGroup, addMembers,
        removeMembers, mergePendingCommit, discardPendingCommit, join, encrypt, receive, exportSecret, members, epoch,
-       approveDevice, setBackupSecret, sealBackup, openBackup
+       approveDevice, setBackupSecret, sealBackup, openBackup, signCode, verifyCode
 
   /// Only the core loads and saves.
   var fromApp: Bool { self != .load && self != .save }
@@ -15,7 +15,7 @@ enum MlsOp: UInt32 {
   /// Changes the device's keys or groups, so the vault is written after it.
   var changes: Bool {
     switch self {
-    case .save, .load, .who, .exportSecret, .members, .epoch, .approveDevice, .sealBackup: return false
+    case .save, .load, .who, .exportSecret, .members, .epoch, .approveDevice, .sealBackup, .signCode, .verifyCode: return false
     default: return true
     }
   }
