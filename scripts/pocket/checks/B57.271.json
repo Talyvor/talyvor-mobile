@@ -1,0 +1,55 @@
+[
+  {
+    "route": "/wallets",
+    "screen": "p-home",
+    "name": "wallets",
+    "words": "report",
+    "why": "B57.271 measures the round buttons' row against the card under it; the words are B61.80's",
+    "gap": { "row": "Pay", "min": 12 }
+  },
+  {
+    "route": "/wallets",
+    "screen": "p-home",
+    "name": "wallets",
+    "dark": true,
+    "words": "report",
+    "why": "the same, with the phone set to dark",
+    "gap": { "row": "Pay", "min": 12 }
+  },
+  {
+    "route": "/agents/agt_research",
+    "screen": "p-agent-research",
+    "name": "pause",
+    "words": "report",
+    "why": "B57.271 measures the round buttons' row (Add money, Take back, Pause, Rules) against what is under it; the words are B61.85's",
+    "gap": { "row": "Take back from Research", "min": 12 }
+  },
+  {
+    "route": "/agents/agt_research",
+    "screen": "p-agent-research",
+    "name": "pause",
+    "dark": true,
+    "words": "report",
+    "why": "the same, with the phone set to dark",
+    "gap": { "row": "Take back from Research", "min": 12 }
+  },
+  {
+    "route": "/agents/agt_ops",
+    "screen": "p-agent-ops",
+    "name": "resume",
+    "phoneKey": true,
+    "words": "report",
+    "why": "B57.271: a paused agent with this phone's key, so the row says Resume with Face ID (your fingerprint on the web), whose words wrap to two lines",
+    "gap": { "row": "Take back from Ops", "min": 12 }
+  },
+  {
+    "route": "/agents/agt_ops",
+    "screen": "p-agent-ops",
+    "name": "resume",
+    "phoneKey": true,
+    "dark": true,
+    "words": "report",
+    "why": "the same, with the phone set to dark",
+    "gap": { "row": "Take back from Ops", "min": 12 }
+  }
+]

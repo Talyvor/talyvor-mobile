@@ -30,6 +30,12 @@
  * B68.52: `chatDevice` opens the app with this phone's chat device on, so a person's chat can call.
  * B57.207: `faceLocked` opens the app on the lock with Face ID on and a key whose Face ID does not pass, so the lock
  * offers "Forgot your passcode?" with Face ID and the forgot path waits on its Face ID step.
+ * B57.271: `gap` measures a row against what comes under it, as {"row": "Pay", "min": 12}: the row is the one holding
+ * the button or link so named, and the bottom of its lowest line of words must be at least `min` above the top of the
+ * next thing drawn under it (a card, or a line of words). The round buttons' words can wrap to two lines, and a row
+ * given a fixed height lets them run into the card under it.
+ * POCKET_SHOTS_APP_ONLY=1 (B57.271, for CI, which has no reference) shoots the app alone and skips the words check;
+ * the layout and gap checks still run.
  *
  * It exports the app for the web once (npx expo export --platform web) with the sample session in the keychain
  * (metro.config.js, POCKET_SHOTS=1), serves it, answers every BFF request from scripts/pocket/sample.mjs, and shoots
@@ -60,6 +66,7 @@ const DIST = join(REPO, '.pocket-shots')
 const BFF = 'https://bff.pocket-shots.invalid'
 const REFERENCE = resolve(process.env.POCKET_REFERENCE || join(homedir(), 'talyvor-queue/design/pocket'))
 const LIVE = resolve(process.env.POCKET_LIVE_REFERENCE || join(homedir(), 'talyvor-queue/design/pocket-live'))
+const APP_ONLY = process.env.POCKET_SHOTS_APP_ONLY === '1'
 const LAUNCH_PACK = resolve(process.env.LAUNCH_PACK_REFERENCE || join(homedir(), 'talyvor-queue/design/launch-pack/design'))
 // B68.72: POCKET_SHOTS_WIDTH shoots the app narrower, as 360 for the smallest phone; the default is 390.
 const SIZE = { width: Number(process.env.POCKET_SHOTS_WIDTH) || 390, height: 844 }
@@ -71,7 +78,7 @@ if (!item || !checksArg || !/^[\w.-]+$/.test(item)) {
   process.exit(2)
 }
 const checks = JSON.parse(await readFile(resolve(checksArg), 'utf8'))
-if (!existsSync(join(REFERENCE, 'index.html'))) {
+if (!APP_ONLY && !existsSync(join(REFERENCE, 'index.html'))) {
   console.error(`no Pocket reference at ${REFERENCE}: set POCKET_REFERENCE`)
   process.exit(2)
 }
@@ -143,6 +150,38 @@ function layoutProblems() {
     if (el.scrollWidth > el.clientWidth + 1) out.push(`“${el.textContent.trim().slice(0, 60)}” runs past its box`)
   }
   return out
+}
+
+/** B57.271: how far the lowest line of words in `row`'s row sits above the next thing drawn under the row, or why it
+ * cannot be measured. Self-contained: it runs in the page. */
+function gapOf({ row }) {
+  const named = [...document.querySelectorAll('button, a, [role="button"], [role="link"]')].find((el) => el.getAttribute('aria-label') === row && el.checkVisibility())
+  if (!named) return { problem: `no button or link “${row}” to find its row by` }
+  const box = named.parentElement
+  // The words' own boxes, line by line: a label that wraps or runs past its row is measured where it is drawn.
+  let words = -Infinity
+  const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!(n.nodeValue || '').trim()) continue
+    const range = document.createRange()
+    range.selectNodeContents(n)
+    for (const r of range.getClientRects()) words = Math.max(words, r.bottom)
+  }
+  if (words === -Infinity) return { problem: `the row of “${row}” has no words` }
+  const top = box.getBoundingClientRect().top
+  const painted = (el) => {
+    const s = getComputedStyle(el)
+    return (el.textContent || '').trim() || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || (s.boxShadow && s.boxShadow !== 'none') || s.borderTopWidth !== '0px'
+  }
+  // The first thing after the row in the page's order, below the row's top, that draws something.
+  const all = [...document.body.querySelectorAll('*')]
+  const after = all.slice(all.indexOf(box) + 1).filter((el) => !box.contains(el))
+  const next = after.find((el) => {
+    const r = el.getBoundingClientRect()
+    return r.width > 0 && r.height > 0 && r.top >= top && el.checkVisibility() && painted(el)
+  })
+  if (!next) return { problem: `nothing is drawn under the row of “${row}”` }
+  return { gap: next.getBoundingClientRect().top - words, next: (next.innerText || next.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) }
 }
 
 /** Words compared as a person reads them; an LXC figure beside a dollar one is the small print, so only dollars must match. */
@@ -263,17 +302,28 @@ async function sideBySide(appPng, refPng, file, caption) {
 for (const c of checks) {
   const label = `${c.launchPack ?? c.screen}${c.account ? `-${c.account.replace(':', '-')}` : ''}${c.name ? `-${c.name}` : ''}${c.dark ? '-dark' : ''}`
   console.log(`\n${label} — the app at ${c.route}`)
-  const ref = await reference(c)
+  const ref = APP_ONLY ? null : await reference(c)
   const { ctx, page } = await app(c)
   const file = join(OUT, `${label}-${SIZE.width}.png`)
-  await sideBySide(await page.screenshot(), ref.png, file, c.launchPack ? `Launch pack ${c.launchPack}` : c.live !== undefined ? 'Pocket Live' : 'Pocket reference')
+  if (ref) await sideBySide(await page.screenshot(), ref.png, file, c.launchPack ? `Launch pack ${c.launchPack}` : c.live !== undefined ? 'Pocket Live' : 'Pocket reference')
+  else await page.screenshot({ path: file })
   console.log(`  wrote ${file.slice(REPO.length + 1)}`)
-  const hay = normalise(await page.evaluate(`(${haystackOf})(document.body)`))
-  const missing = ref.words.filter((w) => !hay.includes(normalise(w.text))).map((w) => `${w.kind} “${w.text}”`)
-  if (c.words === 'report') {
-    if (missing.length) console.log(`  words not on the app yet (${c.why}):\n${missing.map((m) => `    · ${m}`).join('\n')}`)
-  } else for (const m of missing) failures.push(`${label}: missing ${m}`)
+  if (ref) {
+    const hay = normalise(await page.evaluate(`(${haystackOf})(document.body)`))
+    const missing = ref.words.filter((w) => !hay.includes(normalise(w.text))).map((w) => `${w.kind} “${w.text}”`)
+    if (c.words === 'report') {
+      if (missing.length) console.log(`  words not on the app yet (${c.why}):\n${missing.map((m) => `    · ${m}`).join('\n')}`)
+    } else for (const m of missing) failures.push(`${label}: missing ${m}`)
+  }
   for (const p of await page.evaluate(`(${layoutProblems})()`)) failures.push(`${label}: ${p}`)
+  if (c.gap) {
+    const g = await page.evaluate(`(${gapOf})(${JSON.stringify(c.gap)})`)
+    if (g.problem) failures.push(`${label}: ${g.problem}`)
+    else {
+      console.log(`  the words under “${c.gap.row}” end ${g.gap.toFixed(1)} above “${g.next}”`)
+      if (g.gap < c.gap.min) failures.push(`${label}: the words under “${c.gap.row}” end ${g.gap.toFixed(1)} above “${g.next}”, under ${c.gap.min}`)
+    }
+  }
   await ctx.close()
 }
 
@@ -284,4 +334,4 @@ if (failures.length) {
   console.log(`\n${failures.length} problem${failures.length === 1 ? '' : 's'}:\n${failures.map((f) => `  ✗ ${f}`).join('\n')}`)
   process.exit(1)
 }
-console.log('\nthe words check and the layout check pass on every screen')
+console.log(`\n${APP_ONLY ? 'the layout check' : 'the words check and the layout check'}${checks.some((c) => c.gap) ? ' and the gap check' : ''} pass on every screen`)
