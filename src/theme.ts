@@ -71,7 +71,7 @@ export function alpha(hex: string, a: number): string {
   return `rgba(${ch(0)},${ch(1)},${ch(2)},${a})`
 }
 /** `a` mixed into `b` by `k`, as CSS's color-mix(in srgb, a k, b). */
-function over(a: string, k: number, b: string): string {
+export function over(a: string, k: number, b: string): string {
   const ch = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)
   return `#${[0, 1, 2].map((i) => Math.round(ch(a, i) * k + ch(b, i) * (1 - k)).toString(16).padStart(2, '0').toUpperCase()).join('')}`
 }

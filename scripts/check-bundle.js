@@ -27,6 +27,10 @@ const INTERNAL = [
   /\blocalhost(?!:(8081|3000)\b)(:\d+)?\b/,
 ]
 
+// B68.52 — LiveKit's text that names localhost or 127.0.0.1 and is no address the app reaches: SDP's placeholder connection
+// line (RFC 4566), its check for a local server's URL, and its secure-context error. Removed as exact text before the scan.
+const LIBRARY_TEXT = ['IN IP4 127.0.0.1\r\n', '(?:localhost|', '(HTTPS and localhost)']
+
 function* files(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name)
@@ -38,7 +42,8 @@ function* files(dir) {
 function scan(dir) {
   const found = []
   for (const f of files(dir)) {
-    const text = fs.readFileSync(f, 'latin1') // Hermes bytecode keeps its strings as bytes
+    let text = fs.readFileSync(f, 'latin1') // Hermes bytecode keeps its strings as bytes
+    for (const t of LIBRARY_TEXT) text = text.split(t).join(' ')
     for (const re of [...SECRETS, ...INTERNAL]) {
       // Names the pattern, never the match: a found secret must not reach the CI log.
       if (re.test(text)) found.push(`${path.relative(dir, f)}: ${re.source}`)

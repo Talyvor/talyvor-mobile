@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { Platform } from 'react-native'
 
 import TalyvorCalls, { type CallEvent, type TalyvorCallsNative } from '../modules/talyvor-calls'
+import { answerCall, currentCall } from './call'
 import { thisChatDevice } from './chat-device'
 import { personChatGroups } from './person-chat'
 import { storedSessionClient } from './session'
@@ -13,7 +14,7 @@ import { storedSessionClient } from './session'
 // system's calling service on Android). Lens's ring (B68.49) carries the call's id and nothing else, so the native side
 // reports it at once as "Talyvor"; here the app finds whose chat the call is in from the chats this phone holds, and names
 // it from the person's contacts. Never from the push. Declining ends the call at Lens; a call nobody answers in 45
-// seconds ends as missed; answering joins it and opens the person's chat, where the call is (B68.52).
+// seconds ends as missed; answering joins it and opens the call (B68.52).
 
 /** How long an incoming call rings before it ends as missed. */
 export const RING_MS = 45_000
@@ -108,6 +109,9 @@ export class CallRinger {
     }
     const ring = this.stop(e.call)
     if (e.type === 'answer') return void this.join(e.call, ring?.person ?? this.whose(e.call))
+    // B68.52 — hung up on the phone's call screen while the call is on in the app: it ends there too.
+    const on = currentCall()
+    if (on?.call === e.call) void on.end()
     // Declined, or hung up on the call screen: the call ends for the caller too. A phone that couldn't ring it (in
     // another call) leaves it to ring on the person's other phones.
     if (e.reason !== 'failed') void this.end(e.call)
@@ -195,8 +199,8 @@ export async function callRingTask(): Promise<void> {
   stop()
 }
 
-/** While the app runs: listens to the phone's call screen, gives Lens what calls ring on once signed in, and opens the
- * chat of a call answered there once the app is open. */
+/** While the app runs: listens to the phone's call screen, gives Lens what calls ring on once signed in, and opens a
+ * call answered there on the call screen (B68.52) once the app is open. */
 export function useCallRinging(signedIn: boolean, open: boolean) {
   useEffect(() => callRinger()?.start(), [])
   useEffect(() => {
@@ -205,7 +209,9 @@ export function useCallRinging(signedIn: boolean, open: boolean) {
   useEffect(() => {
     if (!open) return
     return callRinger()?.answers((a) => {
-      if (a.person) router.push({ pathname: '/people/[id]', params: { id: a.person } })
+      if (!a.person) return
+      answerCall(storedSessionClient, a.person, a.join)
+      router.push('/call')
     })
   }, [open])
 }

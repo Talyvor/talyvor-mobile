@@ -1,4 +1,4 @@
-import { BffError, type CurrencyAccount, formatMinor, type PersonPaymentRequest, refusalText } from '@talyvor/bff-client'
+import { BffError, type ChatCall, type CurrencyAccount, formatMinor, type PersonPaymentRequest, refusalText } from '@talyvor/bff-client'
 import * as Crypto from 'expo-crypto'
 import * as DocumentPicker from 'expo-document-picker'
 import { File } from 'expo-file-system'
@@ -6,23 +6,25 @@ import * as ImagePicker from 'expo-image-picker'
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder } from 'expo-audio'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { useAccount } from '@/account'
+import { type CallKind, personChatCalls, placeCall } from '@/call'
 import { askStates, type PaidRecord, paymentRecords, payPersonSigned } from '@/chat-money'
 import { REPLY_POLL_MS } from '@/components/agent-thread'
 import { ChatMoneySheet, type MoneyStart } from '@/components/chat-money'
 import { BottomSheet } from '@/components/pay-sheet'
 import { checkKeptCode, keysChecked, mismatchText } from '@/chat-code'
-import { PersonComposer, PersonHeader, PersonThread } from '@/components/person-thread'
-import { Body, Button, LoadState, Note, Screen } from '@/components/ui'
+import { firstName, PersonComposer, PersonHeader, PersonThread } from '@/components/person-thread'
+import { Icon } from '@/components/icon'
+import { Body, Button, LoadState, Note, Row, Screen } from '@/components/ui'
 import { moneyMoved } from '@/effects'
 import { forgetThisPhone, keyGone, keyGoneText, keysAvailable, phoneKey } from '@/keys'
 import { type PlanRead, PLAN_READ_MS, readPlans } from '@/plan-live'
 import { chatDeviceOn, chatsOnThisPhone, type Line, markPersonChatRead, openPersonChat, sendAsk, sendDecline, sendMedia, sendPaid, sendWords } from '@/person-chat'
 import { outcome } from '@/sound'
 import { useSession } from '@/session'
-import { useTheme } from '@/theme'
+import { fonts, useTheme } from '@/theme'
 
 // B68.30 — a chat with a person (CHAT-DESIGN.md section 8, screen 4), opened by their Lens id (cp_…): their name and
 // "Identity checked" from the person's contacts, the chat read on the phone every few seconds while it is open, and
@@ -32,6 +34,16 @@ import { useTheme } from '@/theme'
 const SHORTEST_NOTE_MS = 600
 
 const notSent = (err: unknown) => (err instanceof BffError ? refusalText(err) : err instanceof Error ? err.message : 'Not sent. Check your connection and try again.')
+
+/** B57.267 — a Call sheet row's mark in its round 42 tile, as the reference's avIcon draws it. */
+function CallMark({ kind }: { kind: CallKind }) {
+  const { c } = useTheme()
+  return (
+    <View testID={`call-pick-${kind}`} style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
+      <Icon name={kind === 'voice' ? 'call' : 'video'} color={c.ink} />
+    </View>
+  )
+}
 
 export default function PersonChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -60,6 +72,9 @@ export default function PersonChatScreen() {
   // B69.38 — Lens's read of each plan link the chat carries, by token.
   const [plans, setPlans] = useState<Record<string, PlanRead>>({})
   const payKey = useRef<{ for: string; key: string } | null>(null)
+  // B68.52 — the chat's calls as Lens records them, for its "Missed call" lines, and the Call sheet.
+  const [calls, setCalls] = useState<ChatCall[]>([])
+  const [calling, setCalling] = useState(false)
 
   useEffect(() => {
     // Their name and identity check as Lens holds them for this person's contacts.
@@ -114,6 +129,7 @@ export default function PersonChatScreen() {
       setLines(got.lines)
       setError('')
       if (got.unread) await markPersonChatRead(id)
+      void personChatCalls(client, id).then(setCalls, () => undefined)
     } catch (err) {
       setError(notSent(err).replace(/^Not sent\. /, ''))
     }
@@ -229,12 +245,19 @@ export default function PersonChatScreen() {
     else return 'Not sent. Check your connection and try again.'
   }
 
+  const call = (kind: CallKind) => {
+    setCalling(false)
+    placeCall(async () => client, id, kind)
+    router.push('/call')
+  }
+
   const name = who?.name || 'Chat'
+  const canCall = state === 'on' && !!lines && !!who?.name && !who.blocked
   return (
     <Screen
       backdrop="calm"
       toEnd
-      header={<PersonHeader name={name} checked={!!who?.checked} keys={keys === 'checked'} />}
+      header={<PersonHeader name={name} checked={!!who?.checked} keys={keys === 'checked'} onCall={canCall ? () => setCalling(true) : undefined} />}
       footer={
         state === 'on' && lines ? (
           <PersonComposer
@@ -275,11 +298,24 @@ export default function PersonChatScreen() {
           records={records}
           asks={askStates(lines, records)}
           plans={plans}
+          calls={calls}
           onPayAsk={(a) => setMoney({ kind: 'send', typed: account && a.currency === account.currency ? formatMinor(a.amount_minor, a.currency).replace(/[^0-9.]/g, '') : '', ask: a.id })}
         />
       ) : null}
       {error ? <Body style={{ color: c.danger }}>{error}</Body> : null}
       <ChatMoneySheet start={money} onClose={() => setMoney(null)} name={name} account={account} canSign={canSign} held={held} onSend={sendMoney} onAsk={askMoney} onDecline={decline} />
+      <BottomSheet visible={calling} onClose={() => setCalling(false)} edge={false} testID="pchat-call">
+        <View style={{ gap: 12 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>
+            Call {firstName(name)}
+          </Text>
+          <View style={{ borderRadius: 18, paddingHorizontal: 16, paddingVertical: 2, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
+            <Row first left={<CallMark kind="voice" />} title="Voice call" sub="End-to-end encrypted" right={<Icon name="chev" color={c.ink3} />} onPress={() => call('voice')} />
+            <Row left={<CallMark kind="video" />} title="Video call" sub="End-to-end encrypted" right={<Icon name="chev" color={c.ink3} />} onPress={() => call('video')} />
+          </View>
+          <Body muted>A call rings on the other phone’s own call screen.</Body>
+        </View>
+      </BottomSheet>
       <BottomSheet visible={adding} onClose={() => setAdding(false)} edge={false} testID="pchat-add">
         <View style={{ gap: 10 }}>
           <Button label="Choose a photo" onPress={() => void sendPhoto(false)} />
