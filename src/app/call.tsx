@@ -25,6 +25,8 @@ import { alpha, fonts, over, useTheme } from '@/theme'
 // initials sit on glass (the reference's .vid, .chip and .av.xl).
 // B68.53 — Share screen under the status, once the call is encrypted; while this phone's screen is shared, a bar at the
 // top says "You’re sharing your screen" with Stop. Their shared screen takes the large tile in place of their camera.
+// B57.269 — in Pocket: Share screen is the call's chip, as the thread's quick chips draw one you press (.chip, 40 high,
+// the word in ink); the bar is End's danger fill; their screen sits whole on their tile under its caption (.vid .cap).
 
 const DARK_TILE = '#17181C'
 
@@ -78,11 +80,12 @@ function ShareScreen({ onShare }: { onShare: (pick?: () => Promise<void>) => voi
   return (
     <View style={{ alignItems: 'center', marginTop: 14 }}>
       <Press
+        testID="call-share"
         accessibilityRole="button"
         accessibilityLabel="Share screen"
         onPress={() => onShare(Platform.OS === 'ios' ? pick : undefined)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: c.cloud, boxShadow: `inset 0 0 0 1px ${c.frostLine}` }}>
-        <Icon name="screen" size={18} color={c.ink} />
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: c.cloud2, boxShadow: `inset 0 0 0 1px ${alpha(c.ink, 0.08)}` }}>
+        <Icon name="screen" size={16} color={c.ink} />
         <Text style={{ fontFamily: fonts.uiMedium, fontSize: 14, color: c.ink }}>Share screen</Text>
       </Press>
       {Platform.OS === 'ios' ? (
