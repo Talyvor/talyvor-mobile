@@ -280,6 +280,9 @@ test('Share screen shares this phone’s screen into the encrypted call with its
   expect(await screen.findByTestId('call-encrypted')).toBeTruthy()
   await act(async () => mockLiveKit.rooms[0]!.join())
   expect(screen.queryByTestId('call-sharing')).toBeNull()
+  // B57.269 — Share screen is Pocket's chip, as the thread's quick chips draw one you press: cloud-2 on the frosted call
+  // (where it was the controls' cloud), the chip's outline, 40 high.
+  expect(screen.getByTestId('call-share')).toHaveStyle({ height: 40, backgroundColor: 'rgba(255,255,255,0.5)', boxShadow: 'inset 0 0 0 1px rgba(17,18,22,0.08)' })
 
   mockLog.length = 0
   await fireEvent.press(screen.getByRole('button', { name: 'Share screen' }))
