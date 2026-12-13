@@ -47,10 +47,11 @@ export const failed = (e: unknown) => (e instanceof BffError && e.status === 401
 
 export const priceText = (m: ServiceMoney | null) => (m ? formatMinor(m.amount_minor, m.currency) : 'Pay there')
 
-/** An option's picture, or its kind's tile where the service sent none. */
+/** An option's picture, or its kind's tile where the service sent none. The picture is the service's own, as Lens kept
+ * its address, and loads only over https (as the web's, it is read from the service's host: B69.29's review). */
 export function Picture({ it, height, radius = 0 }: { it: PlanItem; height: number; radius?: number }) {
   const { c } = useTheme()
-  return it.picture_url ? (
+  return it.picture_url?.startsWith('https://') ? (
     <Image source={{ uri: it.picture_url }} accessible={false} contentFit="cover" style={{ width: '100%', height, borderRadius: radius }} />
   ) : (
     <View style={{ width: '100%', height, borderRadius: radius, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
