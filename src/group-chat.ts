@@ -233,8 +233,11 @@ export function openGroupChat(client: BffClient, group: string): Promise<GroupVi
         }
         const { said, at } = readSaid(l.words)
         if (said.t === 'group') {
-          chat.key = said.key
-          chat.name = said.name
+          // Only an admin's device gives the group its key and name, and a key once kept is never replaced.
+          const sender = who.get(l.sender)
+          const admin = !!sender?.person && people.some((p) => p.person === sender.person && p.role === 'admin')
+          if (admin && !chat.key) chat.key = said.key
+          if (admin && said.key === chat.key) chat.name = said.name
           continue
         }
         const from = mine.has(l.sender) ? 'me' : 'them'

@@ -316,3 +316,15 @@ test('an agent’s bubble always carries its face, its name and the AI agent lab
   expect(screen.getByTestId('gchat-bubble-person')).toHaveTextContent(/Alice Moreau.*find us a flat/)
   expect(screen.queryAllByTestId('chat-label-agent')).toHaveLength(1)
 })
+
+test('a member’s message can’t give the group another key or name: only an admin’s can', async () => {
+  const { bob, carol, group } = await threePhones()
+  await on('bob', () => openGroupChat(bob, group))
+  // Bob, a member, sends what an admin's phone sends after an add, with a key and a name of his own.
+  await on('bob', async () => {
+    const { default: native } = jest.requireMock('../../modules/talyvor-mls') as { default: { call: (op: number, a: string[]) => Promise<string[]> } }
+    const [message] = await native.call(15, [group, b64(JSON.stringify({ v: 1, t: 'group', key: 'B'.repeat(43), name: 'Bob’s group' }))])
+    await bob.postChatMessage('cdev_2', group, message)
+  })
+  expect((await on('carol', () => openGroupChat(carol, group))).name).toBe('Lisbon trip')
+})

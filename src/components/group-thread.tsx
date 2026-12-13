@@ -115,8 +115,9 @@ function Bubble({ line, g }: { line: Line; g: GroupView }) {
   const mine = line.from === 'me'
   const s = line.said
   const known = line.by ? g.who[line.by] : undefined
-  // An agent's own credential says it is one: its label is drawn even when Lens's list has not caught up.
-  const agent = known?.agent ?? (line.by ? agentOfIdentity(line.by) : null)
+  // Lens's list of the group's devices says who is an agent; a device it has not listed yet is read from its own
+  // credential, so an agent's label is drawn even before the list catches up. A device listed as a person never is.
+  const agent = known ? (known.agent ?? null) : line.by ? agentOfIdentity(line.by) : null
   const name = agent ? agent.name : (line.by && g.names[line.by]) || (known?.person && g.names[known.person]) || 'Someone'
   const words = s.t === 'text' || s.t === 'paid' || s.t === 'plan' ? s.words : s.t === 'photo' ? 'Photo' : s.t === 'voice' ? 'Voice note' : s.t === 'file' ? s.name : 'This message needs a newer version of Talyvor.'
   return (
