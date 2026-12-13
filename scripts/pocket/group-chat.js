@@ -89,7 +89,7 @@ export function memberWords(e, names, me) {
 }
 
 // The chat list's group: Luca's line waiting unread.
-export const groupSummaries = async () => [{ group: GROUP, name: 'Lisbon trip', last: { ...lucaLine, name: 'Luca Moretti' }, unread: 1 }]
+export const groupSummaries = async () => [{ group: GROUP, name: 'Lisbon trip', last: { ...lucaLine, name: 'Luca Moretti' }, unread: 1, agent: { id: juno.id, name: juno.name } }]
 export const catchUpGroups = async () => undefined
 
 export const INVITE_LINK = 'https://app.talyvor.com/join-chat#'

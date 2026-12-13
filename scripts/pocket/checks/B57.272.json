@@ -1,0 +1,407 @@
+[
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-272",
+  "name": "thread",
+  "live": "P.S.phase = 'all'; await P.push('gchat', ['lisbon'])",
+  "words": "report",
+  "why": "the reference draws the group with its pot (B68.44 adds it), so the app's group has no pot strip yet. The app draws the shots stand-in's sample group (scripts/pocket/group-chat.js), its encryption being the phone's own module",
+  "dark": false,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     },
+     {
+      "id": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-12T18:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-272",
+  "name": "thread",
+  "live": "P.S.phase = 'all'; await P.push('gchat', ['lisbon'])",
+  "words": "report",
+  "why": "the reference draws the group with its pot (B68.44 adds it), so the app's group has no pot strip yet. The app draws the shots stand-in's sample group (scripts/pocket/group-chat.js), its encryption being the phone's own module",
+  "dark": true,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     },
+     {
+      "id": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-12T18:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/?filter=groups",
+  "screen": "b57-272",
+  "name": "groups",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.top().st.f = 'Groups'; P.redrawTop()",
+  "words": "report",
+  "why": "the reference draws the group with its pot (B68.44 adds it), so the app's group has no pot strip yet. The app draws the shots stand-in's sample group (scripts/pocket/group-chat.js), its encryption being the phone's own module",
+  "dark": false,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     },
+     {
+      "id": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-12T18:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/?filter=groups",
+  "screen": "b57-272",
+  "name": "groups",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.top().st.f = 'Groups'; P.redrawTop()",
+  "words": "report",
+  "why": "the reference draws the group with its pot (B68.44 adds it), so the app's group has no pot strip yet. The app draws the shots stand-in's sample group (scripts/pocket/group-chat.js), its encryption being the phone's own module",
+  "dark": true,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     },
+     {
+      "id": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-12T18:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/new",
+  "screen": "b57-272",
+  "name": "new-group",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the reference draws the group with its pot (B68.44 adds it), so the app's group has no pot strip yet. The app draws the shots stand-in's sample group (scripts/pocket/group-chat.js), its encryption being the phone's own module. The reference draws no New group, so the chat list it is made from stands beside it",
+  "dark": false,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     },
+     {
+      "id": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-12T18:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/new",
+  "screen": "b57-272",
+  "name": "new-group",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "the reference draws the group with its pot (B68.44 adds it), so the app's group has no pot strip yet. The app draws the shots stand-in's sample group (scripts/pocket/group-chat.js), its encryption being the phone's own module. The reference draws no New group, so the chat list it is made from stands beside it",
+  "dark": true,
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     },
+     {
+      "id": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-12T18:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-272",
+  "name": "people",
+  "live": "P.S.phase = 'all'; await P.push('acard', ['juno'])",
+  "words": "report",
+  "why": "the reference draws the group with its pot (B68.44 adds it), so the app's group has no pot strip yet. The app draws the shots stand-in's sample group (scripts/pocket/group-chat.js), its encryption being the phone's own module. The reference draws no People sheet: the agent card's rows (acard), its nearest, stand beside it",
+  "dark": false,
+  "press": [
+   "Lisbon trip, Dana, Luca, you and Juno. People in this group"
+  ],
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     },
+     {
+      "id": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-12T18:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-272",
+  "name": "people",
+  "live": "P.S.phase = 'all'; await P.push('acard', ['juno'])",
+  "words": "report",
+  "why": "the reference draws the group with its pot (B68.44 adds it), so the app's group has no pot strip yet. The app draws the shots stand-in's sample group (scripts/pocket/group-chat.js), its encryption being the phone's own module. The reference draws no People sheet: the agent card's rows (acard), its nearest, stand beside it",
+  "dark": true,
+  "press": [
+   "Lisbon trip, Dana, Luca, you and Juno. People in this group"
+  ],
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     },
+     {
+      "id": "cp_luca",
+      "name": "Luca Moretti",
+      "handle": "luca",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/money/accounts/acc_usd/statement": {
+    "account_id": "acc_usd",
+    "currency": "USD",
+    "from": "",
+    "to": "",
+    "lines": [
+     {
+      "entry_id": "ent_dana",
+      "line": 1,
+      "at": "2026-12-12T18:20:00.000Z",
+      "kind": "person_payment",
+      "amount_minor": -12000,
+      "counterparty": "Dana R.",
+      "memo": "Half of dinner",
+      "balance_after_minor": 308000
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/join-chat#k7m2JoinTokenSample0q4abcdEFGH",
+  "screen": "b57-272",
+  "name": "join",
+  "live": "P.S.phase = 'all'; await P.goTab('home'); P.refresh()",
+  "words": "report",
+  "why": "The reference draws no Join a group: the chat list stands beside it",
+  "dark": false,
+  "answers": {
+   "/api/chat/invites/open": {
+    "members": 4,
+    "inviter": "Dana Reyes"
+   }
+  }
+ }
+]

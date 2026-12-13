@@ -124,6 +124,25 @@ export function initials(name: string) {
   return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? '').slice(0, 2)).toUpperCase()
 }
 
+/** B57.272 — a group's picture, as avTxt draws it: its initials (on a tint of ink in the list, chat.css .chat .av; on
+ * cloud-2 in a header), and its agent's face as a small badge. */
+export function GroupPicture({ name, agent, size = 40, testID }: { name: string; agent?: { id: string; name: string } | null; size?: number; testID?: string }) {
+  const { c } = useTheme()
+  const badge = size > 44 ? 22 : 20
+  return (
+    <View testID={testID} style={{ width: size, height: size }}>
+      <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: size > 44 ? c.tint : c.cloud2 }}>
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: size > 44 ? 17 : 15, color: size > 44 ? c.ink : c.ink2 }}>{initials(name)}</Text>
+      </View>
+      {agent ? (
+        <View style={{ position: 'absolute', right: -3, bottom: -3, width: badge, height: badge, borderRadius: badge / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.page }}>
+          <Face agent={agent} size={badge - 4} />
+        </View>
+      ) : null}
+    </View>
+  )
+}
+
 function Picture({ row }: { row: ListRow }) {
   const { c } = useTheme()
   // A person's picture is their initials on a tint of ink.
@@ -134,6 +153,8 @@ function Picture({ row }: { row: ListRow }) {
       </View>
     )
   if (row.kind === 'agent') return <Face agent={row} state={row.state === 'paused' ? 'asleep' : 'happy'} size={52} />
+  // B57.272 — a group's is its initials with its agent's face as a small badge (avTxt).
+  if (row.kind === 'group') return <GroupPicture name={row.name} agent={row.agent} size={52} testID="chat-group-picture" />
   if (row.kind === 'help') return <Image accessibilityIgnoresInvertColors source={require('../../assets/logo/app-icon-120.png')} style={{ width: 52, height: 52, borderRadius: 26 }} />
   return (
     <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
@@ -236,11 +257,47 @@ export function ChatSearch({ value, onChange }: { value: string; onChange: (v: s
 }
 
 /** One row of New or New chat, as the reference's rows in a card: a round picture, its name and one line, and the
- * chevron, with a hairline over every row but the first (B57.265). */
-function PickRow({ picture, title, line, label, first, onPress }: { picture: ReactNode; title: string; line: string; label: string; first: boolean; onPress: () => void }) {
+ * chevron, with a hairline over every row but the first (B57.265). B57.272: `checked` makes it a check of a person
+ * picker (New group), the chevron's place a round check; `right` puts something else there; `onPress` none, a row
+ * that only tells. */
+export function PickRow({
+  picture,
+  title,
+  line,
+  label,
+  first,
+  onPress,
+  checked,
+  right,
+  disabled,
+}: {
+  picture: ReactNode
+  title: string
+  line?: string
+  label: string
+  first: boolean
+  onPress?: () => void
+  checked?: boolean
+  right?: ReactNode
+  disabled?: boolean
+}) {
   const { c } = useTheme()
+  const end =
+    checked === undefined ? (
+      (right ?? (onPress ? <Icon name="chev" size={16} color={c.ink3} /> : null))
+    ) : (
+      <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: checked ? c.ink : 'transparent', borderWidth: 1.5, borderColor: checked ? c.ink : c.control }}>
+        {checked ? <Icon name="check" size={14} color={c.page} /> : null}
+      </View>
+    )
   return (
-    <Press kind="row" accessibilityRole="link" accessibilityLabel={label} onPress={onPress}>
+    <Press
+      kind="row"
+      accessibilityRole={checked === undefined ? (onPress ? 'link' : undefined) : 'checkbox'}
+      accessibilityState={checked === undefined ? { disabled } : { checked, disabled }}
+      accessibilityLabel={label}
+      onPress={onPress}
+      disabled={disabled || !onPress}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
         <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>{picture}</View>
         <View style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: first ? 0 : 1, borderTopColor: c.hairline, paddingVertical: 11 }}>
@@ -248,9 +305,9 @@ function PickRow({ picture, title, line, label, first, onPress }: { picture: Rea
             <Text numberOfLines={1} style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>
               {title}
             </Text>
-            <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink3 }}>{line}</Text>
+            {line ? <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink3 }}>{line}</Text> : null}
           </View>
-          <Icon name="chev" size={16} color={c.ink3} />
+          {end}
         </View>
       </View>
     </Press>
@@ -258,7 +315,7 @@ function PickRow({ picture, title, line, label, first, onPress }: { picture: Rea
 }
 
 /** The rows of New or New chat in one frosted card, as SH.newChat and SH.pickPerson draw them. */
-function PickCard({ testID, children }: { testID: string; children: ReactNode }) {
+export function PickCard({ testID, children }: { testID: string; children: ReactNode }) {
   return (
     <Card tight testID={testID}>
       <View style={{ marginVertical: -10, marginHorizontal: -2 }}>{children}</View>
