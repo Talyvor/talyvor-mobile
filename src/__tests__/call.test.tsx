@@ -207,6 +207,8 @@ test('Call in Dana’s chat opens Voice or Video; the call’s four controls: Mu
   expect(pick.getByText('Call Dana')).toBeTruthy()
   expect(pick.getAllByText('End-to-end encrypted')).toHaveLength(2)
   expect(pick.getByText('A call rings on the other phone’s own call screen.')).toBeTruthy()
+  // B57.267 — each row's mark sits in a round 42 tile, as the reference's SH.callPick draws it.
+  for (const kind of ['voice', 'video']) expect(pick.getByTestId(`call-pick-${kind}`)).toHaveStyle({ width: 42, height: 42, borderRadius: 21 })
   await fireEvent.press(pick.getByText('Voice call'))
 
   expect(await screen.findByTestId('call-encrypted')).toBeTruthy()
@@ -231,6 +233,12 @@ test('Call in Dana’s chat opens Voice or Video; the call’s four controls: Mu
   // Video: their camera as the large tile, You in the small one, and Flip and Camera in place of Speaker and Video.
   expect(await screen.findByLabelText('Dana’s camera')).toBeTruthy()
   expect(screen.getByTestId('call-you')).toBeTruthy()
+  // B57.267 — their tile is the account's two colours over the dark tile, at 150°, as the reference's .vid draws it.
+  // react-native-svg hands the native view its stops as [offset, ARGB, …].
+  type Host = { type: unknown; props: Record<string, unknown>; children: (Host | string)[] }
+  const find = (n: Host): Host | undefined => (n.type === 'RNSVGLinearGradient' ? n : n.children.filter((x): x is Host => typeof x !== 'string').map(find).find(Boolean))
+  const stops = find(screen.getByTestId('call-video-wash') as unknown as Host)!.props.gradient as number[]
+  expect(stops.filter((_, i) => i % 2).map((argb) => `#${(argb >>> 0).toString(16).slice(2).toUpperCase()}`)).toEqual(['#974E1B', '#233A8E'])
   expect(screen.getByTestId('call-status')).toHaveTextContent('Video call · 00:00')
   await fireEvent.press(screen.getByRole('button', { name: 'Flip' }))
   await fireEvent.press(screen.getByRole('button', { name: 'Camera' }))

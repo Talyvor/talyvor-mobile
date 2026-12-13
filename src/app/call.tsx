@@ -1,9 +1,11 @@
 import { VideoView } from '@livekit/react-native'
 import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 
 import { type CallView, callStatus, currentCall } from '@/call'
+import { useHues } from '@/components/backdrop'
 import { HOME_MONEY } from '@/components/home'
 import { Icon, type IconName } from '@/components/icon'
 import { MoneyLabel } from '@/components/money-label'
@@ -11,13 +13,15 @@ import { firstName, initials } from '@/components/person-thread'
 import { Press } from '@/components/press'
 import { Body, Button, Screen } from '@/components/ui'
 import { useSession } from '@/session'
-import { fonts, useTheme } from '@/theme'
+import { alpha, fonts, over, useTheme } from '@/theme'
 
 // B68.52 — a call (CHAT-DESIGN.md section 8, screen 8, `call`), opened from Call in a person's chat or by answering on
 // the phone's own call screen. Top: "End-to-end encrypted", shown only once LiveKit reports the call encrypted with the
 // chat's key (call.ts), and Sandbox. Voice: their initials at 128, the name, "Voice call · 00:42". Video: their camera
 // as one large tile with a small "You" tile. Four round controls 64 wide with a word under each: Mute, Speaker or Flip,
 // Video or Camera, End (danger fill, the only one).
+// B57.267 — in Pocket: their tile is the account's two colours over the dark tile, the chip has its outline, and the
+// initials sit on glass (the reference's .vid, .chip and .av.xl).
 
 const DARK_TILE = '#17181C'
 
@@ -46,11 +50,27 @@ function Control({ icon, label, on, end, onPress }: { icon: IconName; label: str
 }
 
 function Face({ name }: { name: string }) {
-  const { c } = useTheme()
+  const { c, dark } = useTheme()
   return (
-    <View style={{ width: 128, height: 128, borderRadius: 64, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}`, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: 128, height: 128, borderRadius: 64, backgroundColor: alpha(c.page, dark ? 0.74 : 0.78), boxShadow: `inset 0 0 0 1px ${c.line}`, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ fontFamily: fonts.display, fontSize: 42, color: c.ink }}>{initials(name)}</Text>
     </View>
+  )
+}
+
+/** Their tile's ground: the first colour at 55% and the second at 50% over the dark tile, at 150° (the reference's .vid). */
+function VideoWash() {
+  const [h1, h2] = useHues()
+  return (
+    <Svg testID="call-video-wash" width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id="call-video-wash" x1="0.25" y1="0.067" x2="0.75" y2="0.933">
+          <Stop offset="0" stopColor={over(h1, 0.55, DARK_TILE)} />
+          <Stop offset="1" stopColor={over(h2, 0.5, DARK_TILE)} />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill="url(#call-video-wash)" />
+    </Svg>
   )
 }
 
@@ -95,7 +115,7 @@ export default function CallScreen() {
       header={
         <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44 }}>
           {view.encrypted ? (
-            <View testID="call-encrypted" style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: c.cloud2 }}>
+            <View testID="call-encrypted" style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: c.cloud2, boxShadow: `inset 0 0 0 1px ${alpha(c.ink, 0.08)}` }}>
               <Icon name="lock" size={14} color={c.ink2} />
               <Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: c.ink2 }}>End-to-end encrypted</Text>
             </View>
@@ -126,6 +146,7 @@ export default function CallScreen() {
       ) : video ? (
         <View style={{ flex: 1, gap: 6 }}>
           <View accessible accessibilityRole="image" accessibilityLabel={`${firstName(who)}’s camera`} style={{ flex: 1, minHeight: 360, borderRadius: 30, overflow: 'hidden', backgroundColor: DARK_TILE, alignItems: 'center', justifyContent: 'center', marginBottom: 10 }}>
+            <VideoWash />
             {view.theirs ? <VideoView videoTrack={view.theirs} objectFit="cover" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} /> : <Face name={who} />}
             <View style={{ position: 'absolute', left: 14, bottom: 12, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: 'rgba(17,18,22,0.62)' }}>
               <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.5, color: '#FFFFFF' }}>{`${firstName(who)}’s camera`}</Text>
