@@ -44,7 +44,8 @@ pub mod op {
     /// `[group id, plaintext]` → `[message]`.
     pub const ENCRYPT: u32 = 15;
     /// `[message]` → `["application", sender, plaintext]`, `["commit", epoch, removed me (1 byte),
-    /// sender, added (a list), removed (a list)]`, `["own_commit", epoch]` or `["own"]`.
+    /// sender, added (a list), removed (a list)]`, `["own_commit", epoch]`, `["own"]` or `["leaving", sender]`
+    /// (B68.86: commit it with `COMMIT_LEAVES`).
     pub const RECEIVE: u32 = 16;
     /// `[group id, label, context, length as 4 bytes]` → `[secret]`.
     pub const EXPORT_SECRET: u32 = 17;
@@ -66,6 +67,12 @@ pub mod op {
     pub const VERIFY_CODE: u32 = 25;
     /// `[challenge, device id]` → `[signature]`: B50.74, this device opens a session with Lens (B50.73).
     pub const SIGN_SESSION: u32 = 26;
+    /// `[group id]` → `[proposal]`: B68.86, this device's Remove of itself, for another member to commit.
+    pub const LEAVE: u32 = 27;
+    /// `[group id]` → `[]`: B68.86, the group's keys and state are forgotten on this device.
+    pub const FORGET_GROUP: u32 = 28;
+    /// `[group id]` → `[commit]`: B68.86, the asks to leave this device received, committed; pending as `ADD_MEMBERS`.
+    pub const COMMIT_LEAVES: u32 = 29;
 }
 
 /// One device, behind a lock: a native module may call from any thread.
@@ -198,6 +205,7 @@ fn run(slot: &mut Option<Device>, op: u32, args: &[&[u8]]) -> Result<Vec<Vec<u8>
                 vec![b"own_commit".to_vec(), epoch.to_be_bytes().to_vec()]
             }
             Received::Own => vec![b"own".to_vec()],
+            Received::Leaving { sender } => vec![b"leaving".to_vec(), sender],
         },
         op::EXPORT_SECRET => {
             let label = std::str::from_utf8(arg(1)?).map_err(|_| Error::BadCall)?;
@@ -215,6 +223,18 @@ fn run(slot: &mut Option<Device>, op: u32, args: &[&[u8]]) -> Result<Vec<Vec<u8>
         op::OPEN_BACKUP => vec![device.open_backup(arg(0)?, arg(1)?)?],
         op::SIGN_CODE => vec![device.sign_code(arg(0)?, arg(1)?)?],
         op::SIGN_SESSION => vec![device.sign_session(arg(0)?, arg(1)?)?],
+        op::LEAVE => vec![device.leave(arg(0)?)?],
+        op::FORGET_GROUP => {
+            device.forget_group(arg(0)?)?;
+            vec![]
+        }
+        op::COMMIT_LEAVES => {
+            let out = device.commit_leaves(arg(0)?)?;
+            [Some(out.commit), out.welcome]
+                .into_iter()
+                .flatten()
+                .collect()
+        }
         _ => return Err(Error::BadCall),
     })
 }

@@ -51,7 +51,9 @@ export type Line = { key: string; at: string; from: 'me' | 'them' | 'talyvor'; s
 /** B68.43 — a group as this phone holds it (group-chat.ts): its lines, what was read, the last membership event drawn, and
  * the key its name is sealed under, from the group's own message. */
 /** `agent` (B57.272): the group's agent as Lens last listed its people, for the chat list's badge. */
-export type GroupChatHeld = { group: string; after: number; lines: Line[]; read: number; events: number; key?: string; name?: string; names?: Record<string, string>; me?: string; agent?: { id: string; name: string } }
+/** `leaving`: B68.86, a member asked to leave and this phone has yet to commit it. `left`: this phone's person left the
+ * group, and the phone forgot it but for its name and that line. */
+export type GroupChatHeld = { group: string; after: number; lines: Line[]; read: number; events: number; key?: string; name?: string; names?: Record<string, string>; me?: string; agent?: { id: string; name: string }; leaving?: boolean; left?: boolean }
 
 type PersonChat = { group: string; after: number; lines: Line[]; read: number; devices: string[] }
 /** `plans`: the plan links this phone has read as a live plan (B69.38). One of them that later reads as no plan was

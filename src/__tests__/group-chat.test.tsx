@@ -1,16 +1,20 @@
 import { BffError, type BffClient, type ChatDeviceRegistration } from '@talyvor/bff-client'
-import { render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen } from '@testing-library/react-native'
 
+import GroupChatScreen from '../app/groups/[id]'
 import { turnOnChatDevice } from '../chat-device'
 import { GroupThread } from '../components/group-thread'
-import { addToGroup, createGroup, type GroupView, openGroupChat, sendGroupWords } from '../group-chat'
+import { addToGroup, createGroup, type GroupView, memberWords, openGroupChat, sendGroupWords } from '../group-chat'
 
 // B68.43 — a group between three simulated phones, through a delivery service played here as Lens does groups with admins
 // (B68.37) and a group's member devices (B68.85). The MLS runs in modules/talyvor-mls (its own Rust tests): the stand-in
 // keeps every plaintext inside the phone that sealed it, and like OpenMLS it joins a group only when it trusts every
 // member. The name's seal is the real AES-256-GCM.
 
-jest.mock('expo-router', () => ({ router: { back: () => undefined, canGoBack: () => true, replace: () => undefined, push: () => undefined } }))
+let mockGroupId = ''
+let mockSessionClient: BffClient | null = null
+jest.mock('expo-router', () => ({ router: { back: () => undefined, canGoBack: () => true, replace: () => undefined, push: () => undefined }, useLocalSearchParams: () => ({ id: mockGroupId }) }))
+jest.mock('../session', () => ({ useSession: () => ({ client: mockSessionClient, peg: 0.1, signedIn: true }) }))
 jest.mock('expo-audio', () => ({ createAudioPlayer: () => ({ play: () => undefined, remove: () => undefined }) }))
 
 /** Which phone the code under test runs on: each has its own key store, secure storage and history. */
@@ -77,6 +81,9 @@ const mockNative = {
   members: new Map<string, Set<string>>(),
   sealed: new Map<string, { group: string; sender: string; words: string; to: Set<string> }>(),
   pending: new Map<string, string[]>(),
+  /** B68.86 — asks to leave each phone read and has not seen committed, by phone and group; and the leaves pending. */
+  asks: new Map<string, string[]>(),
+  leaving: new Map<string, string[]>(),
 }
 jest.mock('../../modules/talyvor-mls', () => {
   const keysOf = (identity: string) => ({ identity, signatureKey: b64(`sig:${identity}`), credential: b64(`cred:${identity}`) })
@@ -104,8 +111,15 @@ jest.mock('../../modules/talyvor-mls', () => {
             mockNative.pending.set(args[0], joining)
             return [b64(`commit:${args[0]}`), b64(`welcome:${args[0]}:${joining.join(',')}`)]
           }
-          case 12: for (const j of mockNative.pending.get(args[0]) ?? []) mockNative.members.get(args[0])!.add(j); mockNative.pending.delete(args[0]); return [b64('\0\0\0\0\0\0\0\x02')]
-          case 13: mockNative.pending.delete(args[0]); return []
+          case 12: {
+            for (const j of mockNative.pending.get(args[0]) ?? []) mockNative.members.get(args[0])!.add(j)
+            for (const l of mockNative.leaving.get(args[0]) ?? []) mockNative.members.get(args[0])!.delete(l)
+            mockNative.pending.delete(args[0])
+            mockNative.leaving.delete(args[0])
+            mockNative.asks.delete(`${d.identity}|${args[0]}`)
+            return [b64('\0\0\0\0\0\0\0\x02')]
+          }
+          case 13: mockNative.pending.delete(args[0]); mockNative.leaving.delete(args[0]); return []
           case 14: {
             const [, group, to] = str(args[0]).split(':')
             if (!to.split(',').includes(d.identity)) throw new Error('the message was refused: welcome')
@@ -120,12 +134,33 @@ jest.mock('../../modules/talyvor-mls', () => {
             return [token]
           }
           case 16: {
+            const [what, group, ids] = str(args[0]).split(':')
+            // B68.86 — a member's Remove of itself is kept until a Commit; a Commit takes every ask read before it.
+            if (what === 'leave') {
+              if (!d.groups.has(group)) throw new Error('this device is not in that group')
+              if (ids === d.identity) return [b64('own')]
+              mockNative.asks.set(`${d.identity}|${group}`, [...(mockNative.asks.get(`${d.identity}|${group}`) ?? []), ids])
+              return [b64('leaving'), b64(ids)]
+            }
+            if (what === 'commit-leaves') {
+              if (!d.groups.has(group)) throw new Error('this device is not in that group')
+              mockNative.asks.delete(`${d.identity}|${group}`)
+              return [b64('commit'), b64('\0\0\0\0\0\0\0\x02'), b64('\0'), b64(''), b64(''), b64(ids)]
+            }
             if (str(args[0]).startsWith('commit:')) return [b64('commit'), b64('\0\0\0\0\0\0\0\x02'), b64('\0'), b64(''), b64(''), b64('')]
             const m = mockNative.sealed.get(args[0])
             if (!m || !d.groups.has(m.group) || !m.to.has(d.identity)) throw new Error('the message was refused: could not verify or decrypt')
             return m.sender === d.identity ? [b64('own')] : [b64('application'), b64(m.sender), b64(m.words)]
           }
           case 18: return [...(mockNative.members.get(args[0]) ?? [])].map(b64)
+          case 27: return [b64(`leave:${args[0]}:${d.identity}`)]
+          case 28: d.groups.delete(args[0]); return []
+          case 29: {
+            const asked = mockNative.asks.get(`${d.identity}|${args[0]}`)
+            if (!asked?.length) throw new Error('the message was refused: nobody asked to leave')
+            mockNative.leaving.set(args[0], asked)
+            return [b64(`commit-leaves:${args[0]}:${asked.join(',')}`)]
+          }
           default: throw new Error(`op ${op} is not played here`)
         }
       },
@@ -140,8 +175,9 @@ function lensStub(contacts: Record<string, string[]>) {
   const welcomes: { id: number; device: string; welcome: string; group: string }[] = []
   const roles = new Map<string, Map<string, 'admin' | 'member'>>()
   const profiles = new Map<string, string>()
-  const events = new Map<string, { id: number; seq: number; kind: 'added'; by: string; person: string; at: string }[]>()
+  const events = new Map<string, { id: number; seq: number; kind: 'added' | 'left'; by: string; person: string; at: string }[]>()
   const got: string[] = []
+  const leaves: [string, string][] = []
   const names: Record<string, string> = { cp_alice: 'Alice Moreau', cp_bob: 'Bob Lind', cp_carol: 'Carol Diaz' }
   const identityOf = (d: { credential: string }) => str(d.credential).slice(5)
   const userOf = (device: string) => devices.find((d) => d.id === device)!.user
@@ -193,6 +229,19 @@ function lensStub(contacts: Record<string, string[]>) {
       postChatMessage: async (device: string, group: string, message: string, welcome?: string) => {
         got.push(JSON.stringify({ device, group, message, welcome }))
         const log = messages.get(group)!
+        // B68.86 — any member's phone commits a member's own Remove; Lens keeps the first and records "left".
+        const [what, , ids] = str(message).split(':')
+        if (what === 'commit-leaves') {
+          const leavers = devices.filter((d) => ids.split(',').includes(identityOf(d)))
+          if (leavers.some((d) => !roles.get(group)!.has(d.user))) throw new BffError(409, '/api/chat/groups', 'Another change to this chat came first.')
+          log.push({ seq: log.length + 1, message })
+          leaves.push([group, userOf(device).slice(3)])
+          for (const d of leavers) {
+            roles.get(group)!.delete(d.user)
+            events.get(group)!.push({ id: events.get(group)!.length + 1, seq: log.length, kind: 'left', by: d.user, person: d.user, at: new Date().toISOString() })
+          }
+          return { seq: log.length, epoch: 2 }
+        }
         if (welcome) {
           // Only an admin's device commits adding another person (B68.37), read from the Commit's public part.
           const to = str(welcome).split(':')[2].split(',')
@@ -216,10 +265,12 @@ function lensStub(contacts: Record<string, string[]>) {
         epoch: 1, more: false,
         messages: (messages.get(group) ?? []).filter((m) => m.seq > after).map((m) => ({ ...m, epoch: 1, kind: 'application' as const, sent_at: '' })),
       }),
+      book: async () => ({ agents: [] }),
+      capabilities: async () => ({ capabilities: [] }),
       chatWelcomes: async (device: string, after: number) => welcomes.filter((w) => w.device === device && w.id > after).map((w) => ({ id: w.id, welcome: w.welcome, sent_at: '', group_id: w.group })),
     } as unknown as BffClient
   }
-  return { client, everything: () => [...got, ...[...messages.values()].flat().map((m) => m.message)].join('\n') }
+  return { client, commits: () => leaves, everything: () => [...got, ...[...messages.values()].flat().map((m) => m.message)].join('\n') }
 }
 
 const on = async <T,>(phone: string, f: () => Promise<T>): Promise<T> => {
@@ -235,6 +286,8 @@ beforeEach(() => {
   mockNative.devices = {}
   mockNative.members.clear()
   mockNative.sealed.clear()
+  mockNative.asks.clear()
+  mockNative.leaving.clear()
 })
 
 // Alice is Bob's and Carol's contact; Bob and Carol are not each other's.
@@ -327,4 +380,39 @@ test('a member’s message can’t give the group another key or name: only an a
     await bob.postChatMessage('cdev_2', group, message)
   })
   expect((await on('carol', () => openGroupChat(carol, group))).name).toBe('Lisbon trip')
+})
+
+test('anyone leaves from the People sheet: the next phone to read commits it once, Lens records “left”, and the leaver’s phone keeps only “You left”', async () => {
+  const { lens, alice, bob, carol, group } = await threePhones()
+  await on('bob', () => openGroupChat(bob, group))
+  await on('carol', () => openGroupChat(carol, group))
+  await on('carol', () => sendGroupWords(carol, group, 'See you in Lisbon.'))
+
+  // Carol, a member, leaves from the People sheet.
+  mockPhone = 'carol'
+  mockSessionClient = carol
+  mockGroupId = group
+  const shown = await render(<GroupChatScreen />)
+  await fireEvent.press(await screen.findByRole('button', { name: /People in this group/ }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Leave the group' }))
+  await fireEvent.press(screen.getByRole('button', { name: 'Leave' }))
+  expect(await screen.findByText(/^You left · /)).toBeTruthy()
+  expect(screen.getByText('You are not in this group any more.')).toBeTruthy()
+  shown.unmount()
+  // Her phone forgot the group and its words.
+  expect(mockNative.devices.carol!.groups.has(group)).toBe(false)
+  expect(mockStores.carol.get('history')).not.toContain('See you in Lisbon')
+  expect((await on('carol', () => openGroupChat(carol, group))).lines).toHaveLength(1)
+
+  // Bob's phone reads her ask first and commits it; Lens records that she left.
+  const atBob = await on('bob', () => openGroupChat(bob, group))
+  const left = atBob.lines.flatMap((l) => (l.said.t === 'member' && l.said.event.kind === 'left' ? [l.said.event] : []))
+  expect(left).toHaveLength(1)
+  expect(memberWords(left[0]!, atBob.names, 'cp_bob')).toBe('Carol Diaz left')
+  expect([...mockNative.members.get(group)!]).toEqual(['alice-phone', 'bob-phone'])
+
+  // Alice's phone reads the ask and Bob's Commit after it: it is committed once, and she can't read Carol any more.
+  const atAlice = await on('alice', () => openGroupChat(alice, group))
+  expect(lens.commits()).toEqual([[group, 'bob']])
+  expect(atAlice.people.map((p) => p.person)).toEqual(['cp_alice', 'cp_bob'])
 })

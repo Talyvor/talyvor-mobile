@@ -536,3 +536,93 @@ fn a_call_key_is_the_chats_and_a_new_member_moves_it() {
         );
     }
 }
+
+/// B68.86 — Carol leaves: her device proposes its own Remove and forgets the group. Alice and Bob both read it and
+/// both commit it; Lens takes Bob's and answers Alice's 409, so it is committed once and Alice's is left to Bob's.
+#[test]
+fn a_member_leaves_by_its_own_remove_committed_once_by_whoever_reads_it_first() {
+    let mut alice = device("alice-phone");
+    let mut bob = device("bob-phone");
+    let mut carol = device("carol-phone");
+    introduce(&mut [&mut alice, &mut bob, &mut carol]);
+    let group_id = group(&mut alice, &mut [&mut bob, &mut carol]);
+
+    let leaving = carol.leave(&group_id).unwrap();
+    // Lens reads who asks to leave from its public part.
+    assert_eq!(wire_format(&leaving), WireFormat::PublicMessage);
+    carol.forget_group(&group_id).unwrap();
+    assert_eq!(carol.is_member(&group_id), Err(Error::UnknownGroup));
+
+    let asked = Received::Leaving {
+        sender: b"carol-phone".to_vec(),
+    };
+    assert_eq!(alice.receive(&leaving).unwrap(), asked);
+    assert_eq!(bob.receive(&leaving).unwrap(), asked);
+    // The ask is kept with the group's state until it is committed.
+    let mut bob = Device::load(&bob.save()).unwrap();
+
+    let bobs = bob.commit_leaves(&group_id).unwrap();
+    assert_eq!(wire_format(&bobs.commit), WireFormat::PublicMessage);
+    assert_eq!(bobs.welcome, None);
+    let alices = alice.commit_leaves(&group_id).unwrap();
+    assert_eq!(
+        bob.receive(&bobs.commit).unwrap(),
+        Received::OwnCommit { epoch: 2 }
+    );
+    alice.discard_pending_commit(&group_id).unwrap();
+    assert_eq!(
+        alice.receive(&bobs.commit).unwrap(),
+        Received::Commit {
+            sender: Some(b"bob-phone".to_vec()),
+            added: vec![],
+            removed: vec![b"carol-phone".to_vec()],
+            removed_me: false,
+            epoch: 2,
+        }
+    );
+    // Committed once: nothing is left to commit, and the Commit Lens refused is refused by Bob too.
+    assert_eq!(
+        alice.commit_leaves(&group_id),
+        Err(Error::Refused("nobody asked to leave"))
+    );
+    assert!(matches!(
+        bob.receive(&alices.commit),
+        Err(Error::Refused(_))
+    ));
+    assert_eq!(
+        alice.members(&group_id).unwrap(),
+        vec![b"alice-phone".to_vec(), b"bob-phone".to_vec()]
+    );
+
+    // Carol's phone reads nothing after: not the Commit, not the next message.
+    let after = alice.encrypt(&group_id, b"carol has gone").unwrap();
+    assert_eq!(carol.receive(&bobs.commit), Err(Error::UnknownGroup));
+    assert_eq!(carol.receive(&after), Err(Error::UnknownGroup));
+    assert_eq!(
+        bob.receive(&after).unwrap(),
+        application(b"alice-phone", b"carol has gone")
+    );
+}
+
+/// B68.86 — a device that leaves without forgetting still opens nothing of the epoch its Remove made.
+#[test]
+fn a_member_who_left_cannot_decrypt_the_next_epoch() {
+    let mut alice = device("alice-phone");
+    let mut bob = device("bob-phone");
+    introduce(&mut [&mut alice, &mut bob]);
+    let group_id = group(&mut alice, &mut [&mut bob]);
+
+    let leaving = bob.leave(&group_id).unwrap();
+    assert!(matches!(
+        alice.receive(&leaving),
+        Ok(Received::Leaving { .. })
+    ));
+    let out = alice.commit_leaves(&group_id).unwrap();
+    alice.merge_pending_commit(&group_id).unwrap();
+    match bob.receive(&out.commit).unwrap() {
+        Received::Commit { removed_me, .. } => assert!(removed_me),
+        other => panic!("expected a Commit, got {other:?}"),
+    }
+    let after = alice.encrypt(&group_id, b"just me").unwrap();
+    assert_eq!(bob.receive(&after), Err(Error::NotAMember));
+}

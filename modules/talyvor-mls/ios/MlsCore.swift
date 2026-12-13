@@ -7,7 +7,7 @@ import Foundation
 enum MlsOp: UInt32 {
   case create = 1, load, save, who, keyPackages, lastResortKeyPackage, trust, forget, createGroup, addMembers,
        removeMembers, mergePendingCommit, discardPendingCommit, join, encrypt, receive, exportSecret, members, epoch,
-       approveDevice, setBackupSecret, sealBackup, openBackup, signCode, verifyCode, signSession
+       approveDevice, setBackupSecret, sealBackup, openBackup, signCode, verifyCode, signSession, leave, forgetGroup, commitLeaves
 
   /// Only the core loads and saves.
   var fromApp: Bool { self != .load && self != .save }
