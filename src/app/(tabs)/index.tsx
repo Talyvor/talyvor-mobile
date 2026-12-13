@@ -1,8 +1,10 @@
+import { type ChatPerson } from '@talyvor/bff-client'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { useAccount } from '@/account'
+import { type PaidRecord, paymentRecords } from '@/chat-money'
 import { CHAT_FILTERS, ChatList, ChatSearch, MoneyStrip, NewSheet, RoundButton, type ChatFilter } from '@/components/chat-list'
 import { HOME_MONEY } from '@/components/home'
 import { DecidedApprovals } from '@/components/approval-card'
@@ -13,6 +15,8 @@ import { PhoneKeyCard } from '@/components/phone-key-card'
 import { PreparedPaymentCard, decidedPrepared, pendingPrepared } from '@/components/prepared-payment-card'
 import { EveryAgentPausedStrip, StartEveryAgentSheet, useSigns } from '@/components/start-every-agent'
 import { LoadState, Screen, useLoad } from '@/components/ui'
+import { catchUpPersonChats, type PersonChatSummary, personChatSummaries } from '@/person-chat'
+import { personRows, withPeople, type PersonChatRow } from '@/person-rows'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
 import { setWaiting } from '@/waiting'
@@ -24,7 +28,10 @@ import { setWaiting } from '@/waiting'
  * until B68.16 draws its chat. A payment an assistant prepared, a key asking to join and a recovery have no row, so
  * they stay above the list, and what was decided and this phone's key stay under it. A link to Agents opens the Agents filter (B68.14).
  * B68.72 — screen 23: Pause every agent has a second door here, beside Search, for an account with an agent; while every
- * agent is paused it starts them again, and a strip above the list says they are paused, read from the book as Money reads it. */
+ * agent is paused it starts them again, and a strip above the list says they are paused, read from the book as Money reads it.
+ * B68.34 — people's chats among the rows and the People filter: each of the person's contacts, its line and unread count
+ * read on this phone from the chat it decrypted (person-rows.ts), drawn at once from what the phone holds and again once
+ * the phone has read what is new. New gains New chat and Scan a code. */
 export default function ChatsScreen() {
   const { c } = useTheme()
   const { client } = useSession()
@@ -32,7 +39,7 @@ export default function ChatsScreen() {
   // B57.69 — a key_enrolment push names the waiting key whose sheet opens.
   const params = useLocalSearchParams<{ filter?: string; enrolment?: string }>()
   // The filter a link asked for, until you pick another; a new link asks again.
-  const asked: ChatFilter = params.filter === 'agents' || params.filter === 'rooms' ? params.filter : 'all'
+  const asked: ChatFilter = params.filter === 'people' || params.filter === 'agents' || params.filter === 'rooms' ? params.filter : 'all'
   const [picked, setPicked] = useState<{ asked: ChatFilter; filter: ChatFilter }>({ asked, filter: asked })
   const filter = picked.asked === asked ? picked.filter : asked
   const setFilter = (f: ChatFilter) => setPicked({ asked, filter: f })
@@ -53,14 +60,46 @@ export default function ChatsScreen() {
     return { chats, accounts: accounts.accounts ?? [], prepared, agents: book?.agents ?? [], allPaused: !!book?.all_paused_at, decided, preparedDecided }
   }, [client])
   const { data, error, loading, reload } = useLoad(load)
+  // People's chats never hold up the list: no contacts, or a chat that can't be read, draws no person's row.
+  const [contacts, setContacts] = useState<ChatPerson[] | null>(null)
+  const [people, setPeople] = useState<PersonChatRow[]>([])
+  const readPeople = useCallback(async () => {
+    const got = (await client.chatContacts().catch(() => null))?.contacts ?? []
+    setContacts(got)
+    const draw = async () => {
+      const chats: Record<string, PersonChatSummary> = await personChatSummaries().catch(() => ({}))
+      // A payment's record is looked up chat by chat: a line's key names it only within its own chat.
+      const paid: Record<string, PaidRecord | undefined> = {}
+      for (const p of got) {
+        const last = chats[p.id]?.last
+        if (last?.said.t === 'paid') paid[p.id] = (await paymentRecords(client, [last]).catch((): Record<string, PaidRecord> => ({})))[last.key]
+      }
+      setPeople(personRows(got, chats, paid))
+    }
+    await draw()
+    if (got.length) {
+      await catchUpPersonChats(
+        client,
+        got.map((p) => p.id),
+      ).catch(() => undefined)
+      await draw()
+    }
+  }, [client])
+  useEffect(() => {
+    const first = setTimeout(() => void readPeople(), 0)
+    return () => clearTimeout(first)
+  }, [readPeople])
   // Back from a sheet over the list (Pause every agent, an agent's chat), the list reads again: what was paused or
   // started there shows here. The first focus is the first read's.
   const focused = useRef(false)
   useFocusEffect(
     useCallback(() => {
-      if (focused.current) reload()
+      if (focused.current) {
+        reload()
+        void readPeople()
+      }
       focused.current = true
-    }, [reload]),
+    }, [reload, readPeople]),
   )
   const signs = useSigns()
   const [starting, setStarting] = useState(false)
@@ -74,7 +113,12 @@ export default function ChatsScreen() {
   const all = filter === 'all'
 
   return (
-    <Screen onRefresh={reload} refreshing={loading && !!data}>
+    <Screen
+      onRefresh={() => {
+        reload()
+        void readPeople()
+      }}
+      refreshing={loading && !!data}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 56 }}>
         <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.4, color: c.ink }}>
           Chats
@@ -104,11 +148,11 @@ export default function ChatsScreen() {
       </View>
       {all ? data?.prepared.map((r) => <PreparedPaymentCard key={r.id} request={r} label={false} />) : null}
       <LoadState loading={loading && !data} error={error} />
-      {data ? <ChatList rows={data.chats} filter={filter} search={search ?? ''} /> : null}
+      {data ? <ChatList rows={withPeople(data.chats, people)} filter={filter} search={search ?? ''} /> : null}
       {/* What was decided stays a record under the list until each decision is drawn in its agent's chat (B68.16). */}
       {all && !search && data ? <DecidedApprovals decided={data.decided} agents={data.agents} prepared={data.preparedDecided} /> : null}
       {all && !search ? <PhoneKeyCard /> : null}
-      <NewSheet open={making} onClose={() => setMaking(false)} />
+      <NewSheet open={making} onClose={() => setMaking(false)} people={contacts} />
       <StartEveryAgentSheet
         visible={starting}
         signs={signs}

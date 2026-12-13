@@ -27,6 +27,12 @@ export const chatsOnThisPhone = () => true
 export const chatDeviceOn = async () => true
 export const openPersonChat = async () => ({ lines, unread: 0 })
 export const markPersonChatRead = async () => undefined
+// B68.34 — the chat list's people: Luca's voice note waiting unread, and Dana's chat ending in the payment I sent her.
+export const personChatSummaries = async () => ({
+  cp_luca: { last: { key: 's4', at: at(0, 8, 12), from: 'them', said: { t: 'voice', media, ms: 14_000 } }, unread: 1 },
+  cp_dana: { last: { key: 's5', at: at(1, 18, 20), from: 'me', said: { t: 'paid', entry: 'ent_dana', words: '' } }, unread: 0 },
+})
+export const catchUpPersonChats = async () => undefined
 export const sendWords = async (_client, _person, words) => ({ key: `s${Date.now()}`, at: new Date().toISOString(), from: 'me', said: { t: 'text', words } })
 const mine = (said) => ({ key: `s${Date.now()}`, at: new Date().toISOString(), from: 'me', said })
 export const ASK_MAX_MINOR = 999_999_999

@@ -227,6 +227,30 @@ export function openPersonChat(client: BffClient, personId: string): Promise<Per
   })
 }
 
+/** B68.34 — a person's chat as this phone holds it, for its row in the chat list: the last line that says something
+ * (never the phone's own line about a device) and how many of their lines are unread. */
+export type PersonChatSummary = { last: Line | null; unread: number }
+
+/** Every person's chat this phone holds, read from the phone alone: Lens never sends a preview for a person's chat. */
+export async function personChatSummaries(): Promise<Record<string, PersonChatSummary>> {
+  if (!chatsOnThisPhone()) return {}
+  const store = await load()
+  const out: Record<string, PersonChatSummary> = {}
+  for (const [id, chat] of Object.entries(store.people)) {
+    const last = chat.lines.findLast((l) => l.said.t !== 'device' && l.said.t !== 'unknown') ?? null
+    out[id] = { last, unread: view(chat).unread }
+  }
+  return out
+}
+
+/** Reads what is new in each chat this phone already holds with one of contacts (never someone blocked or removed), one
+ * after another. It never starts a chat; one that can't be read now is read on the next try. */
+export async function catchUpPersonChats(client: BffClient, contacts: readonly string[]): Promise<void> {
+  if (!chatsOnThisPhone() || !(await chatDeviceOn())) return
+  const held = (await load()).people
+  for (const id of contacts) if (held[id]) await openPersonChat(client, id).catch(() => undefined)
+}
+
 /** Everything the person wrote is read: unread counts stay on the phone. */
 export function markPersonChatRead(personId: string): Promise<void> {
   return locked(async () => {
