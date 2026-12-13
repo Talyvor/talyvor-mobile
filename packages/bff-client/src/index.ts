@@ -1616,6 +1616,83 @@ export interface ChatCallJoin {
   expires_at: string
 }
 
+/** B68.43 — an AI agent in a group (Lens B68.39): which agent, the label it always wears, and whose it is. */
+export interface ChatGroupAgent {
+  id: string
+  name: string
+  label: string
+  /** the owner's chat profile's id */
+  owner: string | null
+  owner_name: string
+}
+
+/** B68.43 — one of a group's people (Lens B68.37): a person by their chat profile's id, or an agent. */
+export interface ChatGroupPerson {
+  person: string | null
+  /** their chat name and handle (Lens B68.85) */
+  name?: string
+  handle?: string
+  agent?: ChatGroupAgent
+  role: 'admin' | 'member'
+  you?: boolean
+  since: string
+}
+
+/** B68.43 — a group as a member device reads it: its name and picture sealed by the members' phones, and its people. */
+export interface ChatGroupInfo {
+  epoch: number
+  name: string | null
+  picture: string | null
+  people: ChatGroupPerson[] | null
+}
+
+/** B68.43 — one membership event of a group (Lens B68.37), drawn as a centred line. */
+export interface ChatGroupEvent {
+  id: number
+  seq: number
+  kind: 'added' | 'removed' | 'left' | 'made_admin' | 'made_member'
+  by: string | null
+  person: string | null
+  agent?: ChatGroupAgent
+  at: string
+}
+
+/** B68.43 — one live member device of a group, with the keys a phone trusts it by (Lens B68.85). */
+export interface ChatGroupDevice {
+  device_id: string
+  person: string | null
+  agent?: ChatGroupAgent
+  credential: string
+  signature_key: string
+}
+
+/** B68.43 — what the owner's device adds its agent with (Lens B68.39): its device, credential, signature key (B68.85)
+ * and a key package. */
+export interface ChatAgentAdd {
+  device_id: string
+  credential: string
+  signature_key?: string
+  key_package: string
+  agent: ChatGroupAgent
+}
+
+/** B68.43 — a group's invite link (Lens B68.38); its token only in the answer that made it. */
+export interface ChatGroupInvite {
+  id: number
+  token?: string
+  uses: number
+  used: number
+  expires_at: string
+  by: string | null
+}
+
+/** B68.43 — an ask to join a group by a link, as its admins see it. */
+export interface ChatJoinRequest {
+  id: number
+  person: ChatPerson
+  at: string
+}
+
 /** B68.28 — one MLS message from a group, as the delivery service (Lens B68.22) stored it, base64url. */
 export interface ChatGroupMessage {
   seq: number
@@ -2357,6 +2434,42 @@ export function createBffClient(
         ...(welcome ? { welcome } : {}),
         ...(media?.length ? { media } : {}),
       }),
+    /** B68.43 — the group as this member device reads it: its sealed name and its people with their roles. */
+    chatGroup: (deviceId: string, groupId: string) => deviceCall<ChatGroupInfo>(deviceId, 'GET', `/api/chat/groups/${e(groupId)}?device_id=${e(deviceId)}`),
+    /** B68.43 — the group's live member devices and their public keys (Lens B68.85), which the phone trusts. */
+    chatGroupDevices: async (deviceId: string, groupId: string) =>
+      (await deviceCall<{ devices: ChatGroupDevice[] | null }>(deviceId, 'GET', `/api/chat/groups/${e(groupId)}/devices?device_id=${e(deviceId)}`)).devices ?? [],
+    /** B68.43 — the group's membership events after the id after, from the one that added this device on. */
+    chatGroupEvents: async (deviceId: string, groupId: string, after: number) =>
+      (await deviceCall<{ events: ChatGroupEvent[] | null }>(deviceId, 'GET', `/api/chat/groups/${e(groupId)}/events?device_id=${e(deviceId)}&after=${after}`)).events ?? [],
+    /** B68.43 — an admin makes one of the group's people an admin or a member. */
+    setChatGroupRole: (deviceId: string, groupId: string, person: string, role: 'admin' | 'member') =>
+      deviceCall<{ person: string; role: string }>(deviceId, 'POST', `/api/chat/groups/${e(groupId)}/roles`, { device_id: deviceId, person, role }),
+    /** B68.43 — an admin keeps the group's name and picture, each sealed on the phone, base64url. */
+    setChatGroupProfile: (deviceId: string, groupId: string, name: string, picture = '') =>
+      deviceCall<{ kept: boolean }>(deviceId, 'PUT', `/api/chat/groups/${e(groupId)}/profile`, { device_id: deviceId, name, picture }),
+    /** B68.43 — the agent's owner, a member, gets what adds it to the group with a Commit. Someone else's agent: 403. */
+    addChatGroupAgent: (deviceId: string, groupId: string, agentId: string) =>
+      deviceCall<ChatAgentAdd>(deviceId, 'POST', `/api/chat/groups/${e(groupId)}/agents`, { device_id: deviceId, agent_id: agentId }),
+    /** B68.43 — an admin makes an invite link lasting days for uses people; its token is in this answer only. */
+    createChatGroupInvite: (deviceId: string, groupId: string, days = 0, uses = 0) =>
+      deviceCall<ChatGroupInvite>(deviceId, 'POST', `/api/chat/groups/${e(groupId)}/invites`, { device_id: deviceId, days, uses }),
+    /** B68.43 — the group's live links, without their tokens. */
+    chatGroupInvites: async (deviceId: string, groupId: string) =>
+      (await deviceCall<{ invites: ChatGroupInvite[] | null }>(deviceId, 'GET', `/api/chat/groups/${e(groupId)}/invites?device_id=${e(deviceId)}`)).invites ?? [],
+    /** B68.43 — switches a link off at once. */
+    switchOffChatGroupInvite: (deviceId: string, groupId: string, inviteId: number) =>
+      deviceCall<unknown>(deviceId, 'DELETE', `/api/chat/groups/${e(groupId)}/invites/${inviteId}?device_id=${e(deviceId)}`),
+    /** B68.43 — the asks to join waiting for the group's admins. */
+    chatJoinRequests: async (deviceId: string, groupId: string) =>
+      (await deviceCall<{ requests: ChatJoinRequest[] | null }>(deviceId, 'GET', `/api/chat/groups/${e(groupId)}/join-requests?device_id=${e(deviceId)}`)).requests ?? [],
+    /** B68.43 — says no to an ask to join. */
+    declineChatJoinRequest: (deviceId: string, groupId: string, requestId: number) =>
+      deviceCall<unknown>(deviceId, 'POST', `/api/chat/groups/${e(groupId)}/join-requests/${requestId}/decline`, { device_id: deviceId }),
+    /** B68.43 — what a link shows before asking: the group's member count and who invited. The token goes in the body. */
+    openChatInvite: (token: string) => call<{ members: number; inviter: string }>('POST', '/api/chat/invites/open', { token }),
+    /** B68.43 — asks to join the group a link is for; an admin's phone then adds this person's devices. */
+    joinChatByInvite: (token: string) => call<unknown>('POST', '/api/chat/invites/join', { token }),
     /** The group's messages after the sequence number after; asking says the device has those up to it. */
     chatMessages: (deviceId: string, groupId: string, after: number) =>
       deviceCall<{ epoch: number; messages: ChatGroupMessage[] | null; more: boolean }>(
@@ -2366,7 +2479,7 @@ export function createBffClient(
       ),
     /** The Welcomes waiting for the device after the id after. */
     chatWelcomes: async (deviceId: string, after: number) =>
-      (await deviceCall<{ welcomes: { id: number; welcome: string; sent_at: string }[] | null }>(deviceId, 'GET', `/api/chat/devices/${e(deviceId)}/welcomes?after=${after}`)).welcomes ?? [],
+      (await deviceCall<{ welcomes: { id: number; welcome: string; sent_at: string; group_id?: string }[] | null }>(deviceId, 'GET', `/api/chat/devices/${e(deviceId)}/welcomes?after=${after}`)).welcomes ?? [],
     /** B68.29 — the person's sealed chat backup (Lens B68.25), written from one of their chat devices over the version it
      * last saw (0: none yet). Lens can't open it. 409 when another of their devices wrote first. */
     putChatBackup: async (deviceId: string, baseVersion: number, sealed: Uint8Array<ArrayBuffer>) =>

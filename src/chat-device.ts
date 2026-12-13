@@ -1,4 +1,4 @@
-import { BffError, type BffClient, type ChatDevice } from '@talyvor/bff-client'
+import { BffError, type BffClient, type ChatDevice, type ChatGroupAgent } from '@talyvor/bff-client'
 import * as Crypto from 'expo-crypto'
 import * as SecureStore from 'expo-secure-store'
 
@@ -279,12 +279,27 @@ export async function joinChats(client: BffClient, after: number): Promise<{ gro
   const native = mls()
   const groups: string[] = []
   let last = after
-  for (const w of await client.chatWelcomes(await device(), after)) {
+  const me = await device()
+  for (const w of await client.chatWelcomes(me, after)) {
     last = w.id
+    // B68.43 — a group's Welcome names its chat (Lens B68.85): its member devices are trusted first, since a phone
+    // joins only when it knows every member. One that can't be read now leaves the Welcome to be tried as it is.
+    if (w.group_id) await trustGroupDevices(client, me, w.group_id).catch(() => undefined)
     const joined = await native.call(Op.join, [w.welcome]).catch(() => null)
     if (joined) groups.push(joined[0])
   }
   return { groups, last }
+}
+
+/** B68.43 — trusts the live member devices of the chat group as Lens lists them for its members (B68.85). Answers who
+ * each identity is: a person by their chat profile's id, or an agent. */
+export async function trustGroupDevices(client: BffClient, me: string, group: string): Promise<Map<string, { person: string | null; agent?: ChatGroupAgent }>> {
+  const who = new Map<string, { person: string | null; agent?: ChatGroupAgent }>()
+  for (const d of await client.chatGroupDevices(me, group)) {
+    const [identity] = await mls().call(Op.trust, [d.credential, d.signature_key])
+    who.set(identity, { person: d.person, ...(d.agent ? { agent: d.agent } : {}) })
+  }
+  return who
 }
 
 /** One line of a chat as the phone opened it. */
