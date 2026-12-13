@@ -1470,6 +1470,19 @@ export interface PlanShare {
   updated_at: string
 }
 
+/** B69.38 — a shared plan as its link's page shows it (the BFF's GET /api/public/plans/{token}, Lens economy.PublicPlan,
+ * B69.4): only what the owner chose for the page. Prices and totals are there only when Prices is on, shared_by only when
+ * Who is going is on. Never a booking code, a ticket, a payment or a traveller. */
+export interface PublicPlan {
+  title: string
+  days: string[] | null
+  items: { day?: string; kind: string; title: string; picture_url?: string; chosen: boolean; price?: { amount_minor: number; currency: string } | null }[] | null
+  totals?: { currency: string; total_minor: number; each_person_minor: number }[] | null
+  shared_by?: string
+  shared_at: string
+  updated_at: string
+}
+
 /** B68.16 — an approval the agent asked for, as a request while it waits and as a decision once decided or run out. */
 export interface ThreadRequest {
   approval_id: string
@@ -2434,6 +2447,15 @@ export function createBffClient(
     sharePlan: (plan: string, shows: PlanShareShows) => call<PlanShare>('POST', `/api/plans/${e(plan)}/shares`, shows),
     /** B69.30 — switches the link off: its page is gone. */
     unsharePlan: async (plan: string) => void (await send('DELETE', `/api/plans/${e(plan)}/shares`, undefined, { Accept: 'application/json' })),
+    /** B69.38 — a shared plan as its link's page shows it, read with no session as anyone holding the link reads it;
+     * null once the link is off, or was never a link. */
+    publicPlan: async (token: string): Promise<PublicPlan | null> => {
+      const path = `/api/public/plans/${e(token)}`
+      const res = await fetchImpl(baseUrl + path, { method: 'GET', headers: { Accept: 'application/json' } })
+      if (res.status === 404) return null
+      if (!res.ok) throw new BffError(res.status, path, '')
+      return (await res.json()) as PublicPlan
+    },
     /** B68.16 — marks the agent's thread read for this person. */
     markAgentThreadRead: (id: string) => call<{ agent_id: string; read_at: string }>('POST', `/api/agents/${e(id)}/read`),
     helpChat: async () => (await call<{ messages: HelpMessage[] | null }>('GET', '/api/help/chat')).messages ?? [],

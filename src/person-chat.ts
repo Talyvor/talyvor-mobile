@@ -7,6 +7,7 @@ import { chatEpochMoved } from './call-keys'
 import { joinChats, readChat, startChat, thisChatDevice } from './chat-device'
 import { loadChatStore, MEDIA_FILE, saveChatStore } from './chat-store'
 import { fromBase64url, toBase64url } from './keys'
+import { planLink } from './plan-services'
 
 // B68.30 — a chat with a person (CHAT-DESIGN.md section 8, screen 4), on the phone's encrypted chat device (B68.28).
 // Every message is a small JSON envelope encrypted by MLS on the phone. A photo, file or voice note is sealed on the
@@ -34,13 +35,18 @@ export type Said =
   | { t: 'paid'; entry: string; ask?: string; words: string }
   | { t: 'ask'; id: string; amount_minor: number; currency: string; note: string }
   | { t: 'decline'; ask: string }
+  // B69.38 — a shared plan. The message carries only the plan's link: the card is drawn from Lens's read of that link
+  // (B69.4), never from the message, and `words` is the link as it came, shown as text when it reads as no plan.
+  | { t: 'plan'; token: string; words: string }
 
 export type MediaSaid = Extract<Said, { media: Media }>
 
 export type Line = { key: string; at: string; from: 'me' | 'them' | 'talyvor'; said: Said }
 
 type PersonChat = { group: string; after: number; lines: Line[]; read: number; devices: string[] }
-type Store = { v: 1; welcomes: number; groups: Record<string, string[]>; people: Record<string, PersonChat> }
+/** `plans`: the plan links this phone has read as a live plan (B69.38). One of them that later reads as no plan was
+ * switched off ("No longer shared"); a link never read as a plan was never one, and stays text. */
+type Store = { v: 1; welcomes: number; groups: Record<string, string[]>; people: Record<string, PersonChat>; plans?: string[] }
 
 const utf8 = (s: string) => toBase64url(new TextEncoder().encode(s))
 
@@ -89,6 +95,15 @@ function readMedia(o: unknown): Media | null {
   return { id: m.id, token: m.token, key: m.key, bytes: m.bytes }
 }
 
+/** A plan's link token, as Lens makes one (Lens economy planShareToken: 32 URL-safe characters). */
+const PLAN_TOKEN = /^[A-Za-z0-9_-]{32}$/
+
+/** The token of a plan link this app makes (plan-services.ts planLink), or null for any other address. */
+export function planToken(link: string): string | null {
+  const token = link.startsWith(planLink('')) ? link.slice(planLink('').length) : ''
+  return PLAN_TOKEN.test(token) && link === planLink(token) ? token : null
+}
+
 /** The most a request may ask for, in minor units: seven digits and two places, as the amount pad types. */
 export const ASK_MAX_MINOR = 999_999_999
 
@@ -125,6 +140,11 @@ export function readSaid(words: string): { said: Said; at: string | null } {
   )
     return { said: { t: 'ask', id: o.id, amount_minor: o.amount_minor as number, currency: o.currency, note: typeof o.note === 'string' ? o.note.slice(0, 140) : '' }, at }
   if (o.t === 'decline' && typeof o.ask === 'string' && ID.test(o.ask)) return { said: { t: 'decline', ask: o.ask }, at }
+  if (o.t === 'plan') {
+    const link = typeof o.link === 'string' ? o.link.slice(0, 4000) : words
+    const token = planToken(link)
+    return { said: token ? { t: 'plan', token, words: link } : { t: 'text', words: link }, at }
+  }
   return { said: { t: 'unknown' }, at }
 }
 
@@ -294,6 +314,33 @@ export const sendWords = (client: BffClient, personId: string, words: string) =>
 export function sendPaid(client: BffClient, personId: string, entry: string, ask?: string): Promise<Line> {
   const body = { t: 'paid' as const, entry, ...(ask ? { ask } : {}) }
   return post(client, personId, { ...body, words: JSON.stringify(body) }, body)
+}
+
+/** B69.38 — shares a plan with the person: the message carries only the plan's link, read on their phone as its page
+ * shows it. The link was just read as a live plan, so this phone knows it was one. */
+export async function sendPlan(client: BffClient, personId: string, token: string): Promise<Line> {
+  const link = planLink(token)
+  const line = await post(client, personId, { t: 'plan', token, words: link }, { t: 'plan', link })
+  await markPlansSeen([token])
+  return line
+}
+
+/** B69.38 — the plan links this phone has read as a live plan. */
+export async function plansSeen(): Promise<Set<string>> {
+  return new Set((await load()).plans ?? [])
+}
+
+/** B69.38 — keeps that these links were read as a live plan, so one switched off later says "No longer shared". */
+export function markPlansSeen(tokens: readonly string[]): Promise<void> {
+  return locked(async () => {
+    const store = await load()
+    const seen = new Set(store.plans ?? [])
+    const before = seen.size
+    for (const t of tokens) seen.add(t)
+    if (seen.size === before) return
+    store.plans = [...seen]
+    await saveChatStore(JSON.stringify(store))
+  })
 }
 
 /** B68.31 — asks the person for an amount (Request, or half a bill for Split). It moves no money and nothing is signed. */

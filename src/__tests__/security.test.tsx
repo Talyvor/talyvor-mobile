@@ -164,9 +164,12 @@ describe('links', () => {
     // B48.20 — an agent's wallet opens a transaction only on one of its two explorers, built from a checked hash.
     // B68.74 — Talyvor in other chats opens Connect your AI on our own address, and nothing else.
     // B69.30 — a shared plan's "See the page" opens the plan's page on our own address, its token encoded, and nothing else.
-    expect(opens.map((f) => f.replace(root, ''))).toEqual(['/src/components/agent-wallet.tsx', '/src/components/identity-checks.tsx', '/src/components/other-chats.tsx', '/src/components/thread-services.tsx', '/src/help-words.ts'])
+    // B69.38 — a plan's live card in a person's chat opens the same page, for a token read as one of our plan links.
+    expect(opens.map((f) => f.replace(root, ''))).toEqual(['/src/components/agent-wallet.tsx', '/src/components/identity-checks.tsx', '/src/components/live-plan-card.tsx', '/src/components/other-chats.tsx', '/src/components/thread-services.tsx', '/src/help-words.ts'])
     const shared = readFileSync(join(root, 'src/components/thread-services.tsx'), 'utf8')
     expect(shared.match(/(Linking\.openURL|openBrowserAsync|openAuthSessionAsync)\([^)]*\)/g)).toEqual(['openBrowserAsync(planLink(live.token)'])
+    const card = readFileSync(join(root, 'src/components/live-plan-card.tsx'), 'utf8')
+    expect(card.match(/(Linking\.openURL|openBrowserAsync|openAuthSessionAsync)\([^)]*\)/g)).toEqual(['openBrowserAsync(planLink(token)'])
     expect(readFileSync(join(root, 'src/plan-services.ts'), 'utf8')).toContain('export const planLink = (token: string) => `${config.bffUrl}/plan/${encodeURIComponent(token)}`')
     const wallet = readFileSync(join(root, 'src/components/agent-wallet.tsx'), 'utf8')
     expect(wallet.match(/(Linking\.openURL|openBrowserAsync|openAuthSessionAsync)\([^)]*\)/g)).toEqual(['Linking.openURL(url)'])

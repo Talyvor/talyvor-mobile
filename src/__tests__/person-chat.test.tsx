@@ -2,7 +2,8 @@ import type { BffClient, ChatDeviceRegistration } from '@talyvor/bff-client'
 
 import TalyvorMls from '../../modules/talyvor-mls'
 import { joinChats, sendText, turnOnChatDevice } from '../chat-device'
-import { markPersonChatRead, openMedia, openPersonChat, sendMedia, sendWords, type Line } from '../person-chat'
+import { markPersonChatRead, openMedia, openPersonChat, plansSeen, sendMedia, sendPlan, sendWords, type Line } from '../person-chat'
+import { planLink } from '../plan-services'
 
 // B68.30 — a chat with a person between two simulated phones, through a delivery service and media store played here
 // as Lens does them (B68.22, B68.24). Words, a photo and a voice note go from one phone to the other; the stub is then
@@ -307,4 +308,24 @@ test('words from a device that is neither theirs nor mine are not shown, never a
 
   const seen = (await on('alice', () => openPersonChat(alice, 'cp_bob'))) as Awaited<ReturnType<typeof openPersonChat>>
   expect(said(seen.lines)).toEqual([['them', 'text', 'Hi']])
+})
+
+test('B69.38: a shared plan goes as its link and nothing else, and both phones read it as that plan link', async () => {
+  const lens = lensStub()
+  const alice = lens.client('cp_alice')
+  const bob = lens.client('cp_bob')
+  await on('alice', () => turnOnChatDevice(alice))
+  await on('bob', () => turnOnChatDevice(bob))
+  const token = 'k7m2tokentokentokentokentokenq4x'
+  await on('alice', () => openPersonChat(alice, 'cp_bob'))
+  await on('alice', () => sendPlan(alice, 'cp_bob', token))
+  // What was sealed is the envelope with the link alone: no title, price or person rides in the message.
+  const sent = [...mockNative.sealed.values()].map((m) => JSON.parse(m.words) as Record<string, unknown>).filter((m) => m.t === 'plan')
+  expect(sent.map(({ at: _, ...m }) => m)).toEqual([{ v: 1, t: 'plan', link: planLink(token) }])
+  expect((await on('alice', () => plansSeen())) as Set<string>).toEqual(new Set([token]))
+  const got = (await on('bob', () => openPersonChat(bob, 'cp_alice'))) as Awaited<ReturnType<typeof openPersonChat>>
+  expect(got.lines.map((l) => [l.from, l.said])).toEqual([['them', { t: 'plan', token, words: planLink(token) }]])
+  // Bob's phone never read it live, so until Lens reads it as a plan it is no card of his (live-plan-card.test.tsx).
+  expect((await on('bob', () => plansSeen())) as Set<string>).toEqual(new Set())
+  expect(lens.everything()).not.toContain(token)
 })

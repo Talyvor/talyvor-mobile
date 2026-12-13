@@ -300,7 +300,7 @@ test('two side by side: the one in the plan ringed, a tick on the better value, 
   ]))
 })
 
-test('the share sheet: In Talyvor waits; Share a link switches the link on with Prices and hands it to the phone’s share sheet; See the page opens it; the link goes off', async () => {
+test('the share sheet: In Talyvor waits for a group (a person needs this phone’s encrypted chats); Share a link switches the link on with Prices and hands it to the phone’s share sheet; See the page opens it; the link goes off', async () => {
   const shared = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined })
   const WebBrowser = jest.requireMock('expo-web-browser') as { openBrowserAsync: jest.Mock }
   await openChat()
@@ -308,7 +308,8 @@ test('the share sheet: In Talyvor waits; Share a link switches the link on with 
   const sheet = within(await screen.findByTestId('plan-share-sheet'))
   expect(sheet.getByText('Paris for two')).toBeTruthy()
   expect(sheet.getByTestId('plan-share-preview-line')).toHaveTextContent('Fri 11 to Sun 13 Dec · 2 items')
-  expect(sheet.getByText('They get a live card once chats with people and groups open.')).toBeTruthy()
+  expect(sheet.getByText('A group gets a live card once plans in a group open.')).toBeTruthy()
+  expect(sheet.queryByTestId('plan-share-person')).toBeNull()
   expect(sheet.getByText('Not yet')).toBeTruthy()
   expect(sheet.getByText(NEVER_LINE)).toBeTruthy()
   expect(sheet.getByRole('button', { name: 'See the page' }).props.accessibilityState.disabled).toBe(true)

@@ -44,6 +44,8 @@ export function personPreview(line: Line, name: string, paid?: PaidRecord): { wo
       const amount = formatMinor(s.amount_minor, s.currency)
       return mine ? { words: `You asked for ${amount}`, icon: 'send' } : { words: `${firstName(name)} asked for ${amount}`, icon: 'arrowDown' }
     }
+    case 'plan':
+      return { words: 'Plan', icon: 'doc' }
     case 'decline':
       return { words: mine ? 'You declined' : `${firstName(name)} declined`, icon: null }
     default:

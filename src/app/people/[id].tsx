@@ -18,6 +18,7 @@ import { PersonComposer, PersonHeader, PersonThread } from '@/components/person-
 import { Body, Button, LoadState, Note, Screen } from '@/components/ui'
 import { moneyMoved } from '@/effects'
 import { forgetThisPhone, keyGone, keyGoneText, keysAvailable, phoneKey } from '@/keys'
+import { type PlanRead, PLAN_READ_MS, readPlans } from '@/plan-live'
 import { chatDeviceOn, chatsOnThisPhone, type Line, markPersonChatRead, openPersonChat, sendAsk, sendDecline, sendMedia, sendPaid, sendWords } from '@/person-chat'
 import { outcome } from '@/sound'
 import { useSession } from '@/session'
@@ -56,6 +57,8 @@ export default function PersonChatScreen() {
   const [canSign, setCanSign] = useState(false)
   const [records, setRecords] = useState<Record<string, PaidRecord>>({})
   const [money, setMoney] = useState<MoneyStart | 'choose'>(null)
+  // B69.38 — Lens's read of each plan link the chat carries, by token.
+  const [plans, setPlans] = useState<Record<string, PlanRead>>({})
   const payKey = useRef<{ for: string; key: string } | null>(null)
 
   useEffect(() => {
@@ -89,6 +92,21 @@ export default function PersonChatScreen() {
     void paymentRecords(client, lines).then(setRecords, () => undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- read again only when the chat names another payment
   }, [client, paidKeys])
+
+  // A plan line becomes its live card once Lens reads its link, and is read again while the chat is open, so it changes
+  // when the plan changes. A link that could not be read just now keeps what it showed.
+  const planTokens = [...new Set((lines ?? []).flatMap((l) => (l.said.t === 'plan' ? [l.said.token] : [])))].join(' ')
+  useEffect(() => {
+    if (!planTokens) return
+    let on = true
+    const again = () => void readPlans(client, planTokens.split(' ')).then((got) => on && setPlans((had) => ({ ...had, ...got })), () => undefined)
+    again()
+    const t = setInterval(again, PLAN_READ_MS)
+    return () => {
+      on = false
+      clearInterval(t)
+    }
+  }, [client, planTokens])
 
   const read = useCallback(async () => {
     try {
@@ -256,6 +274,7 @@ export default function PersonChatScreen() {
           lines={lines}
           records={records}
           asks={askStates(lines, records)}
+          plans={plans}
           onPayAsk={(a) => setMoney({ kind: 'send', typed: account && a.currency === account.currency ? formatMinor(a.amount_minor, a.currency).replace(/[^0-9.]/g, '') : '', ask: a.id })}
         />
       ) : null}

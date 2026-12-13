@@ -9,6 +9,8 @@ const at = (daysAgo, h, m) => {
   d.setHours(h, m, 0, 0)
   return d.toISOString()
 }
+const PLAN_LIVE = 'k7m2PlanSharedLiveTokenSample0q4'
+const PLAN_OFF = 'OffPlanSharedOffTokenSample00000'
 const media = { id: 'cmed_sample', token: 'sample', key: 'A'.repeat(43), bytes: 182_400 }
 
 const lines = [
@@ -20,6 +22,9 @@ const lines = [
   // B68.31 — a payment, drawn from the shots BFF's statement line for ent_dana, and a request.
   { key: 's5', at: at(0, 8, 20), from: 'me', said: { t: 'paid', entry: 'ent_dana', words: '' } },
   { key: 's6', at: at(0, 8, 24), from: 'me', said: { t: 'ask', id: 'a_taxi', amount_minor: 1_800, currency: 'USD', note: 'Half of $36.00' } },
+  // B69.38 — a plan I shared, drawn from the shots BFF's public read of its link, and one of Dana's whose link is off.
+  { key: 's7', at: at(0, 9, 46), from: 'me', said: { t: 'plan', token: PLAN_LIVE, words: '' } },
+  { key: 's8', at: at(0, 9, 48), from: 'them', said: { t: 'plan', token: PLAN_OFF, words: '' } },
 ]
 
 export const MEDIA_MAX_BYTES = 100 << 20
@@ -45,3 +50,7 @@ export const sendMedia = async () => {
 export const mediaFile = async () => {
   throw new Error('no media in the shots')
 }
+// B69.38 — sharing a plan with a person, and the plan links this phone read live before (Dana's, since switched off).
+export const sendPlan = async (_client, _person, token) => mine({ t: 'plan', token, words: '' })
+export const plansSeen = async () => new Set([PLAN_LIVE, PLAN_OFF])
+export const markPlansSeen = async () => undefined

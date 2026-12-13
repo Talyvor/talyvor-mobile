@@ -1,4 +1,4 @@
-import { BffError, formatMinor, type Plan, type PlanItem, type PlanShareShows, type ServiceMoney, type ThreadAttachment, type ThreadPlanOption } from '@talyvor/bff-client'
+import { BffError, type ChatPerson, formatMinor, type Plan, type PlanItem, type PlanShareShows, type ServiceMoney, type ThreadAttachment, type ThreadPlanOption } from '@talyvor/bff-client'
 import * as DocumentPicker from 'expo-document-picker'
 import { File } from 'expo-file-system'
 import { Image } from 'expo-image'
@@ -28,6 +28,7 @@ import {
   STRIP_LINE,
   withoutMetadata,
 } from '../plan-services'
+import { chatDeviceOn, chatsOnThisPhone, openPersonChat, sendPlan } from '../person-chat'
 import { useSession } from '../session'
 import { fonts, SurfaceContext, useTheme } from '../theme'
 import { HOME_MONEY } from './home'
@@ -514,11 +515,11 @@ function RowTile({ icon }: { icon: IconName }) {
 
 /** One row of a sheet's card: its tile, the title and its line, and the chevron or what sits at its end, with a hairline
  * over every row but the first. */
-function SheetRow({ icon, title, line, end, onPress, disabled, first, testID }: { icon: IconName; title: string; line: string; end?: ReactNode; onPress?: () => void; disabled?: boolean; first?: boolean; testID?: string }) {
+function SheetRow({ icon, tile, title, line, end, onPress, disabled, first, testID }: { icon: IconName; tile?: ReactNode; title: string; line: string; end?: ReactNode; onPress?: () => void; disabled?: boolean; first?: boolean; testID?: string }) {
   const { c } = useTheme()
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, opacity: disabled ? 0.45 : 1 }}>
-      <RowTile icon={icon} />
+      {tile ?? <RowTile icon={icon} />}
       <View style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 11, borderTopWidth: first ? 0 : 1, borderTopColor: c.hairline }}>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{title}</Text>
@@ -562,8 +563,28 @@ function ShareSection({ title, children }: { title: string; children: ReactNode 
   )
 }
 
-/** "Share this plan" (CHAT-DESIGN.md section 10, screen 16): a preview; "In Talyvor", which waits for chats with people and
- * groups (the live card is B69.38), so it says so and is off; "Outside Talyvor": "Share a link" through the phone's own
+/** At most this many of the person's contacts in "In Talyvor". */
+const SHARE_PEOPLE_MAX = 5
+
+/** A contact's initials in a row's tile, as the reference's share rows draw them. */
+function InitialsTile({ name }: { name: string }) {
+  const { c } = useTheme()
+  const letters = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('')
+  return (
+    <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
+      <Text style={{ fontFamily: fonts.display, fontSize: 15, color: c.ink2 }}>{letters}</Text>
+    </View>
+  )
+}
+
+/** "Share this plan" (CHAT-DESIGN.md section 10, screen 16): a preview; "In Talyvor": the person's contacts, each of whom
+ * gets the plan's live card in the encrypted chat with them (B69.38; the message carries only the link), and a group,
+ * which waits for a plan in a group (B69.36), so it says so and is off; "Outside Talyvor": "Share a link" through the phone's own
  * share sheet, and "See the page" as a person outside Talyvor opens it; "What the page shows": Prices, Who is going and,
  * once shared, "The link is on". Lens keeps the link and decides what its page carries (B69.4). */
 export function PlanShareSheet({ plan, onClose }: { plan: Plan | null; onClose: () => void }) {
@@ -581,6 +602,20 @@ function ShareSheet({ plan, onClose }: { plan: Plan; onClose: () => void }) {
   const [said, setSaid] = useState('')
   const going = useRef(false)
   const planId = plan.id
+  // B69.38 — the contacts a live card can go to: only where this phone has its encrypted chats on.
+  const [people, setPeople] = useState<ChatPerson[]>([])
+  useEffect(() => {
+    if (!chatsOnThisPhone()) return
+    let on = true
+    void (async () => {
+      if (!(await chatDeviceOn())) return
+      const got = await client.chatContacts()
+      if (on) setPeople((got.contacts ?? []).slice(0, SHARE_PEOPLE_MAX))
+    })().catch(() => undefined)
+    return () => {
+      on = false
+    }
+  }, [client])
   useEffect(() => {
     let on = true
     client.planShare(planId).then(
@@ -618,6 +653,15 @@ function ShareSheet({ plan, onClose }: { plan: Plan; onClose: () => void }) {
       const link = planLink(s.token)
       await Share.share({ message: link, url: link, title: plan.title })
     })
+  const toPerson = (p: ChatPerson) =>
+    act(async () => {
+      const s = live ?? (await client.sharePlan(plan.id, shows))
+      setLive(s)
+      await openPersonChat(client, p.id)
+      await sendPlan(client, p.id, s.token)
+      onClose()
+      router.push({ pathname: '/people/[id]', params: { id: p.id } })
+    })
   const seePage = () => live && void WebBrowser.openBrowserAsync(planLink(live.token))
   const off = () =>
     act(async () => {
@@ -642,7 +686,10 @@ function ShareSheet({ plan, onClose }: { plan: Plan; onClose: () => void }) {
           </View>
         </View>
         <ShareSection title="In Talyvor">
-          <SheetRow first icon="chat" title="A person or a group" line="They get a live card once chats with people and groups open." end={<Chip>Not yet</Chip>} />
+          {people.map((p, i) => (
+            <SheetRow key={p.id} first={i === 0} testID="plan-share-person" icon="chat" tile={<InitialsTile name={p.name || p.handle} />} title={p.name || p.handle} line="Gets a live card in your chat" onPress={() => void toPerson(p)} disabled={busy || !read} />
+          ))}
+          <SheetRow first={!people.length} icon="chat" title="A group" line="A group gets a live card once plans in a group open." end={<Chip>Not yet</Chip>} />
         </ShareSection>
         <ShareSection title="Outside Talyvor">
           <SheetRow first testID="plan-share-link" icon="share" title={live ? 'Share the link again' : 'Share a link'} line="Messages, email, any app on your phone" onPress={() => void shareLink()} disabled={busy || !read} />
