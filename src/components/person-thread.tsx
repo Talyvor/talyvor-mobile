@@ -83,14 +83,15 @@ function FirstLine({ name }: { name: string }) {
   )
 }
 
+/** A line from Talyvor in the chat, drawn as the day pill with its icon (the pot line, chat2.css .day.pot). */
 function CentredLine({ words }: { words: string }) {
   const { c } = useTheme()
   return (
-    <View testID="pchat-device-line" style={{ alignSelf: 'center', maxWidth: 320, flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 14, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
-      <View style={{ flexShrink: 0, paddingTop: 0 }}>
-        <Icon name="key" size={14} color={c.ink2} />
+    <View testID="pchat-device-line" style={{ alignSelf: 'center', maxWidth: 320, marginVertical: 2 }}>
+      <View testID="pchat-device-pill" style={{ flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 14, paddingVertical: 5, paddingHorizontal: 11, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
+        <Icon name="key" size={14} color={c.ink} />
+        <Text style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12, lineHeight: 16, color: c.ink }}>{words}</Text>
       </View>
-      <Text style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12.5, lineHeight: 17, color: c.ink2 }}>{words}</Text>
     </View>
   )
 }
@@ -127,7 +128,26 @@ function Photo({ client, said, mine }: { client: BffClient; said: Extract<MediaS
 
 let playing: AudioPlayer | null = null
 
-function Voice({ client, said, mine }: { client: BffClient; said: Extract<MediaSaid, { t: 'voice' }>; mine: boolean }) {
+/** The voice note's drawn wave (chat2.js voiceBub): the same bars for every note, never a reading of the sound. */
+const WAVE = [5, 9, 14, 8, 12, 17, 10, 6, 13, 16, 9, 5, 11, 15, 8, 12, 6, 10]
+
+/** The time under a bubble, and for mine the two ticks of a message sent (chat.css .bub .tm). */
+function Time({ at, mine, testID }: { at: string; mine: boolean; testID?: string }) {
+  const { c } = useTheme()
+  const ink = mine ? c.page : c.ink3
+  return (
+    <View testID={testID} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3 }}>
+      <Text style={{ fontFamily: fonts.uiMedium, fontSize: 11, color: ink, opacity: mine ? 0.74 : 1, fontVariant: ['tabular-nums'] }}>{clock(at)}</Text>
+      {mine ? (
+        <View accessible accessibilityLabel="Sent" style={{ opacity: 0.74 }}>
+          <Icon name="ticks" size={14} color={ink} />
+        </View>
+      ) : null}
+    </View>
+  )
+}
+
+function Voice({ client, said, mine, at }: { client: BffClient; said: Extract<MediaSaid, { t: 'voice' }>; mine: boolean; at: string }) {
   const { c } = useTheme()
   const [asked, setAsked] = useState(false)
   const { uri, failed } = useMediaFile(client, said, asked)
@@ -157,14 +177,19 @@ function Voice({ client, said, mine }: { client: BffClient; said: Extract<MediaS
   }
   if (failed) return <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: mine ? c.page : c.ink2 }}>{CANT_OPEN}</Text>
   return (
-    <View testID="pchat-voice" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 180 }}>
-      <Press kind="round" accessibilityRole="button" accessibilityLabel={on ? 'Pause the voice note' : `Play the voice note, ${minutes(said.ms)}`} onPress={press} radius={20}>
-        <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: mine ? c.page : c.ink }}>
-          <Icon name={on ? 'pause' : 'play'} size={16} color={mine ? c.ink : c.page} />
+    <View testID="pchat-voice" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Press kind="round" accessibilityRole="button" accessibilityLabel={on ? 'Pause the voice note' : `Play the voice note, ${minutes(said.ms)}`} onPress={press} radius={16} hitSlop={6}>
+        <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: mine ? c.page : c.ink }}>
+          <Icon name={on ? 'pause' : 'play'} size={14} color={mine ? c.ink : c.page} />
         </View>
       </Press>
-      <View style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: ink, opacity: 0.3 }} />
-      <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: ink, fontVariant: ['tabular-nums'] }}>{minutes(said.ms)}</Text>
+      <View aria-hidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', alignItems: 'center', gap: 2.5, height: 20 }}>
+        {WAVE.map((h, i) => (
+          <View key={i} testID="pchat-wave-bar" style={{ width: 3, height: h, borderRadius: 2, backgroundColor: mine ? c.page : c.ink2, opacity: mine ? 0.7 : 1 }} />
+        ))}
+      </View>
+      <Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: ink, fontVariant: ['tabular-nums'] }}>{minutes(said.ms)}</Text>
+      <Time at={at} mine={mine} testID="pchat-voice-time" />
     </View>
   )
 }
@@ -211,15 +236,19 @@ function Bubble({ client, line }: { client: BffClient; line: Line }) {
           padding: s.t === 'photo' ? 6 : undefined,
           paddingHorizontal: s.t === 'photo' ? 6 : 14,
           paddingTop: s.t === 'photo' ? 6 : 10,
-          paddingBottom: 8,
-          gap: 4,
+          paddingBottom: s.t === 'voice' ? 10 : 8,
+          gap: 2,
         }}>
-        {s.t === 'text' ? <Text style={{ fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 21, color: mine ? c.page : c.ink }}>{s.words}</Text> : null}
+        {s.t === 'text' ? <Text style={{ fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: mine ? c.page : c.ink }}>{s.words}</Text> : null}
         {s.t === 'photo' ? <Photo client={client} said={s} mine={mine} /> : null}
-        {s.t === 'voice' ? <Voice client={client} said={s} mine={mine} /> : null}
+        {s.t === 'voice' ? <Voice client={client} said={s} mine={mine} at={line.at} /> : null}
         {s.t === 'file' ? <FileLine client={client} said={s} mine={mine} /> : null}
         {s.t === 'unknown' ? <Text style={{ fontFamily: fonts.ui, fontSize: 15, color: mine ? c.page : c.ink2 }}>This message needs a newer version of Talyvor.</Text> : null}
-        <Text style={{ alignSelf: 'flex-end', paddingRight: s.t === 'photo' ? 8 : 0, fontFamily: fonts.ui, fontSize: 11.5, color: mine ? c.page : c.ink3, opacity: mine ? 0.7 : 1, fontVariant: ['tabular-nums'] }}>{clock(line.at)}</Text>
+        {s.t === 'voice' ? null : (
+          <View style={{ paddingRight: s.t === 'photo' ? 8 : 0 }}>
+            <Time at={line.at} mine={mine} />
+          </View>
+        )}
       </View>
     </View>
   )

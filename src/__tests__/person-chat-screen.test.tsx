@@ -28,6 +28,7 @@ const yesterday = new Date(Date.now() - 86_400_000).toISOString()
 const mockLines: Line[] = [
   { key: 's2', at: yesterday, from: 'them', said: { t: 'text', words: 'Dinner came to $240.00. Can you send me your half?' } },
   { key: 'd1', at: yesterday, from: 'talyvor', said: { t: 'device', added: 1 } },
+  { key: 's4', at: yesterday, from: 'them', said: { t: 'voice', media: { id: 'cmed_1', token: 't', key: 'A'.repeat(43), bytes: 900 }, ms: 14_000 } },
 ]
 const mockSent: string[] = []
 jest.mock('../person-chat', () => ({
@@ -64,7 +65,7 @@ test('a person’s chat: their name and identity check, the lock line, what they
   expect(await screen.findByTestId('pchat-checked')).toBeTruthy()
   expect(screen.getByText('DR')).toBeTruthy()
   expect(within(await screen.findByTestId('pchat-first-line')).getByText('Messages and calls with Dana are end-to-end encrypted. Talyvor can’t read them. Payments are never hidden.')).toBeTruthy()
-  expect(within(screen.getByTestId('pchat-bubble-theirs')).getByText('Dinner came to $240.00. Can you send me your half?')).toBeTruthy()
+  expect(within(screen.getAllByTestId('pchat-bubble-theirs')[0]!).getByText('Dinner came to $240.00. Can you send me your half?')).toBeTruthy()
   expect(within(screen.getByTestId('pchat-device-line')).getByText('Dana added a new device. Your messages here reach it too.')).toBeTruthy()
 
   // An empty box offers the voice note; words turn it into Send.
@@ -78,6 +79,19 @@ test('a person’s chat: their name and identity check, the lock line, what they
   await fireEvent.press(screen.getByRole('button', { name: 'Add a photo, a file or the camera' }))
   const sheet = within(await screen.findByTestId('pchat-add'))
   for (const name of ['Choose a photo', 'Take a photo', 'Choose a file']) expect(sheet.getByRole('button', { name })).toBeTruthy()
+})
+
+test('B57.259 — drawn as Pocket draws it: the voice note’s wave with its length and time on one line, the device line as a pill with its key, and Sent beside the time of mine', async () => {
+  await renderRouter('./src/app', { initialUrl: '/people/cp_dana' })
+  const voice = within(await screen.findByTestId('pchat-voice'))
+  expect(voice.getAllByTestId('pchat-wave-bar', { includeHiddenElements: true })).toHaveLength(18)
+  expect(voice.getByText('0:14')).toBeTruthy()
+  expect(voice.getByTestId('pchat-voice-time')).toBeTruthy()
+  expect(within(screen.getByTestId('pchat-device-line')).getByTestId('pchat-device-pill')).toBeTruthy()
+
+  await fireEvent.changeText(screen.getByLabelText('Message Dana'), 'On my way')
+  await fireEvent.press(await screen.findByRole('button', { name: 'Send' }))
+  expect(within(await screen.findByTestId('pchat-bubble-mine')).getByLabelText('Sent')).toBeTruthy()
 })
 
 test('an id that is not a contact gets no name from the address and no chat', async () => {

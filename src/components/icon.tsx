@@ -160,6 +160,7 @@ const ICONS = {
     </>
   ),
   check: <Path d="M6 12.5l4 4 8-9" />,
+  ticks: <Path d="m2.5 12.8 3.5 3.5 7-8.3M11 15.3l1 1 7-8.3" />,
   x: <Path d="m7 7 10 10M17 7 7 17" />,
   clock: (
     <>
