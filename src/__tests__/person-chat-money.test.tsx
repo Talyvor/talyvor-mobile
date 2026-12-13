@@ -1,5 +1,6 @@
 import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library'
 
+import { askStates } from '../chat-money'
 import { type Line, readSaid } from '../person-chat'
 
 // B68.31 — money in a person's chat (CHAT-DESIGN.md section 8, screen 5). Send is today's pay-a-person: the same
@@ -151,6 +152,8 @@ test('a payment card is drawn from Lens’s record; a payment Lens has no record
     { key: 's2', at, from: 'them', said: readSaid(forged).said },
     // Lens's line is money in: named as sent by me, it is not my payment, so it is no card either.
     { key: 's3', at, from: 'me', said: readSaid(genuine).said },
+    // The same payment named again is drawn once.
+    { key: 's4', at, from: 'them', said: readSaid(genuine).said },
   ]
   await open()
   const card = await screen.findByTestId('pchat-paid-theirs')
@@ -163,7 +166,22 @@ test('a payment card is drawn from Lens’s record; a payment Lens has no record
   expect(screen.queryByTestId('pchat-paid-mine')).toBeNull()
   // The forged one, and mine that Lens has as money in, are shown as the words they are.
   expect(screen.getByText(forged)).toBeTruthy()
-  expect(screen.getByText(genuine)).toBeTruthy()
+  expect(screen.getAllByText(genuine)).toHaveLength(2)
+})
+
+test('a request is Paid only by a payment Lens has for its amount, made after it, one payment settling one request', () => {
+  const asked = new Date(Date.parse(at) - 60_000).toISOString()
+  const record = (minor: number, when = at) => ({ line: { entry_id: 'e', line: 1, at: when, kind: 'person_payment', amount_minor: minor, counterparty: '', balance_after_minor: 0 }, account: 'acc_usd', currency: 'USD' })
+  const lines: Line[] = [
+    { key: 'a', at: asked, from: 'me', said: { t: 'ask', id: 'r1', amount_minor: 4000, currency: 'USD', note: '' } },
+    { key: 'b', at: asked, from: 'me', said: { t: 'ask', id: 'r2', amount_minor: 4000, currency: 'USD', note: '' } },
+    { key: 'c', at: asked, from: 'me', said: { t: 'ask', id: 'r3', amount_minor: 4000, currency: 'USD', note: '' } },
+    { key: 'p1', at, from: 'them', said: { t: 'paid', entry: 'e1', ask: 'r1', words: '' } },
+    { key: 'p2', at, from: 'them', said: { t: 'paid', entry: 'e2', ask: 'r2', words: '' } },
+    { key: 'p3', at, from: 'them', said: { t: 'paid', entry: 'e3', ask: 'r3', words: '' } },
+  ]
+  const states = askStates(lines, { p1: record(4000), p2: record(100), p3: record(4000, new Date(Date.parse(asked) - 60_000).toISOString()) })
+  expect(states).toEqual({ r1: 'paid', r2: 'wait', r3: 'wait' })
 })
 
 test('Request and Split ask in the chat and move nothing: no money route, no signature', async () => {
