@@ -274,6 +274,9 @@ export function openGroupChat(client: BffClient, group: string): Promise<GroupVi
     }
     chat.names = names
     chat.me = people.find((p) => p.you)?.person ?? undefined
+    // B57.272 — the group's agent, from Lens's list of its people, for its row's badge.
+    const agent = people.find((p) => p.agent)?.agent
+    chat.agent = agent ? { id: agent.id, name: agent.name } : undefined
     await saveChatStore(JSON.stringify(store))
     return view(chat, { name: name ?? chat.name ?? null, people }, whoOf)
   })
@@ -329,7 +332,7 @@ export function memberWords(e: ChatGroupEvent, names: Record<string, string>, me
 }
 
 /** A group as the chat list shows it, read from the phone alone: its last line, with who said it, or a change's words. */
-/** `agent`: the first agent that has spoken in it, read from its own credential, for the row's badge (B57.272). */
+/** `agent`: the group's agent as Lens last listed its people, for the row's badge (B57.272). */
 export type GroupSummary = { group: string; name: string | null; last: (Line & { name?: string; words?: string }) | null; unread: number; agent?: { id: string; name: string } | null }
 
 /** Every group this phone holds. */
@@ -341,8 +344,7 @@ export async function groupSummaries(): Promise<GroupSummary[]> {
     const names = chat.names ?? {}
     const last = !line ? null : line.said.t === 'member' ? { ...line, words: memberWords(line.said.event, names, chat.me) } : { ...line, name: line.by ? names[line.by] : undefined }
     const theirs = chat.lines.filter((l) => l.from === 'them').length
-    const spoke = chat.lines.flatMap((l) => (l.by ? [agentOfIdentity(l.by)] : [])).find((a) => a)
-    return { group: chat.group, name: chat.name ?? null, last, unread: Math.max(0, theirs - chat.read), agent: spoke ? { id: spoke.id, name: spoke.name } : null }
+    return { group: chat.group, name: chat.name ?? null, last, unread: Math.max(0, theirs - chat.read), agent: chat.agent ?? null }
   })
 }
 
