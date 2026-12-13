@@ -87,6 +87,7 @@
     },
     "android": {
       "package": "com.talyvor.app",
+      "permissions": ["android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/logo/android-adaptive-foreground-432.png",
         "backgroundImage": "./assets/logo/android-adaptive-background-432.png"
@@ -106,7 +107,12 @@
     },
     "plugins": [
       "expo-router",
-      "@livekit/react-native-expo-plugin",
+      [
+        "@livekit/react-native-expo-plugin",
+        {
+          "android": { "enableScreenShareService": true }
+        }
+      ],
       [
         "expo-secure-store",
         {
@@ -159,6 +165,7 @@
       ],
       "./plugins/with-gradle-network-retries",
       "./plugins/with-widget-symbol",
+      "./plugins/with-screen-share",
       [
         "expo-splash-screen",
         {

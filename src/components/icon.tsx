@@ -214,6 +214,13 @@ const ICONS = {
   ),
   speaker: <Path d="M4 10v4h3.5l4.5 4V6l-4.5 4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />,
   repeat: <Path d="M4.5 11V9.5a3 3 0 0 1 3-3h10L15 4M19.5 13v1.5a3 3 0 0 1-3 3h-10L9 20" />,
+  // B68.53 — Share screen in a call: a phone's screen with an arrow up out of it.
+  screen: (
+    <>
+      <Rect x="6.5" y="3" width="11" height="18" rx="2.5" />
+      <Path d="M12 15V8.5M9.5 11 12 8.5l2.5 2.5" />
+    </>
+  ),
   send: (
     <>
       <Path d="M5 12 19 5l-4 14-3.5-5.5z" />
