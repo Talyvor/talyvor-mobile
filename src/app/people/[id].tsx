@@ -34,6 +34,16 @@ const SHORTEST_NOTE_MS = 600
 
 const notSent = (err: unknown) => (err instanceof BffError ? refusalText(err) : err instanceof Error ? err.message : 'Not sent. Check your connection and try again.')
 
+/** B57.267 — a Call sheet row's mark in its round 42 tile, as the reference's avIcon draws it. */
+function CallMark({ kind }: { kind: CallKind }) {
+  const { c } = useTheme()
+  return (
+    <View testID={`call-pick-${kind}`} style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
+      <Icon name={kind === 'voice' ? 'call' : 'video'} color={c.ink} />
+    </View>
+  )
+}
+
 export default function PersonChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { client } = useSession()
@@ -281,8 +291,8 @@ export default function PersonChatScreen() {
             Call {firstName(name)}
           </Text>
           <View style={{ borderRadius: 18, paddingHorizontal: 16, paddingVertical: 2, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
-            <Row first left={<Icon name="call" color={c.ink} />} title="Voice call" sub="End-to-end encrypted" right={<Icon name="chev" color={c.ink3} />} onPress={() => call('voice')} />
-            <Row left={<Icon name="video" color={c.ink} />} title="Video call" sub="End-to-end encrypted" right={<Icon name="chev" color={c.ink3} />} onPress={() => call('video')} />
+            <Row first left={<CallMark kind="voice" />} title="Voice call" sub="End-to-end encrypted" right={<Icon name="chev" color={c.ink3} />} onPress={() => call('voice')} />
+            <Row left={<CallMark kind="video" />} title="Video call" sub="End-to-end encrypted" right={<Icon name="chev" color={c.ink3} />} onPress={() => call('video')} />
           </View>
           <Body muted>A call rings on the other phone’s own call screen.</Body>
         </View>

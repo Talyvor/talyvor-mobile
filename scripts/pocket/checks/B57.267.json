@@ -1,0 +1,288 @@
+[
+ {
+  "route": "/people/cp_dana",
+  "screen": "b57-267",
+  "name": "voice",
+  "live": "P.S.phase = 'p1'; await P.push('call', ['dana', 'voice'])",
+  "words": "report",
+  "why": "the reference's call is its own sample at 00:42 and draws its tab bar under the call; the app's call is pushed over the chat, its clock held still by the shots at the moment Dana joins (00:00)",
+  "dark": false,
+  "chatDevice": true,
+  "press": [
+   "Call Dana Reyes",
+   "Voice call End-to-end encrypted"
+  ],
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/chat/devices/dev_pocket_shots/session/challenge": {
+    "challenge": "pocket-shots"
+   },
+   "/api/chat/devices/dev_pocket_shots/session": {
+    "token": "pocket-shots",
+    "expires_at": "2099-01-01T00:00:00Z"
+   },
+   "/api/chat/calls": {
+    "call": {
+     "call_id": "call_shots",
+     "started_at": "2026-10-22T09:29:00Z",
+     "ended_at": null,
+     "answered": false
+    },
+    "url": "wss://calls.pocket-shots.invalid",
+    "token": "pocket-shots",
+    "expires_at": "2026-10-22T09:31:00Z"
+   },
+   "/api/chat/groups/g_dana/calls": {
+    "calls": [
+     {
+      "call_id": "call_m",
+      "started_at": "2026-10-21T18:02:00Z",
+      "ended_at": "2026-10-21T18:03:00Z",
+      "answered": false
+     }
+    ]
+   }
+  },
+  "account": "personal:fiat"
+ },
+ {
+  "route": "/people/cp_dana",
+  "screen": "b57-267",
+  "name": "voice",
+  "live": "P.S.phase = 'p1'; await P.push('call', ['dana', 'voice'])",
+  "words": "report",
+  "why": "the reference's call is its own sample at 00:42 and draws its tab bar under the call; the app's call is pushed over the chat, its clock held still by the shots at the moment Dana joins (00:00)",
+  "dark": true,
+  "chatDevice": true,
+  "press": [
+   "Call Dana Reyes",
+   "Voice call End-to-end encrypted"
+  ],
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/chat/devices/dev_pocket_shots/session/challenge": {
+    "challenge": "pocket-shots"
+   },
+   "/api/chat/devices/dev_pocket_shots/session": {
+    "token": "pocket-shots",
+    "expires_at": "2099-01-01T00:00:00Z"
+   },
+   "/api/chat/calls": {
+    "call": {
+     "call_id": "call_shots",
+     "started_at": "2026-10-22T09:29:00Z",
+     "ended_at": null,
+     "answered": false
+    },
+    "url": "wss://calls.pocket-shots.invalid",
+    "token": "pocket-shots",
+    "expires_at": "2026-10-22T09:31:00Z"
+   },
+   "/api/chat/groups/g_dana/calls": {
+    "calls": [
+     {
+      "call_id": "call_m",
+      "started_at": "2026-10-21T18:02:00Z",
+      "ended_at": "2026-10-21T18:03:00Z",
+      "answered": false
+     }
+    ]
+   }
+  },
+  "account": "personal:fiat"
+ },
+ {
+  "route": "/people/cp_dana",
+  "screen": "b57-267",
+  "name": "video",
+  "live": "P.S.phase = 'p1'; await P.push('call', ['dana', 'video'])",
+  "words": "report",
+  "why": "the reference's call is its own sample at 00:42 and draws its tab bar under the call; the app's call is pushed over the chat, its clock held still by the shots at the moment Dana joins (00:00); the shots' web has no camera, so Dana's tile holds her initials, as the reference's does",
+  "dark": false,
+  "chatDevice": true,
+  "press": [
+   "Call Dana Reyes",
+   "Video call End-to-end encrypted"
+  ],
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/chat/devices/dev_pocket_shots/session/challenge": {
+    "challenge": "pocket-shots"
+   },
+   "/api/chat/devices/dev_pocket_shots/session": {
+    "token": "pocket-shots",
+    "expires_at": "2099-01-01T00:00:00Z"
+   },
+   "/api/chat/calls": {
+    "call": {
+     "call_id": "call_shots",
+     "started_at": "2026-10-22T09:29:00Z",
+     "ended_at": null,
+     "answered": false
+    },
+    "url": "wss://calls.pocket-shots.invalid",
+    "token": "pocket-shots",
+    "expires_at": "2026-10-22T09:31:00Z"
+   },
+   "/api/chat/groups/g_dana/calls": {
+    "calls": [
+     {
+      "call_id": "call_m",
+      "started_at": "2026-10-21T18:02:00Z",
+      "ended_at": "2026-10-21T18:03:00Z",
+      "answered": false
+     }
+    ]
+   }
+  },
+  "account": "personal:fiat"
+ },
+ {
+  "route": "/people/cp_dana",
+  "screen": "b57-267",
+  "name": "pick",
+  "live": "P.S.phase = 'p1'; await P.push('pchat', ['dana']); await P.openSheet('callPick', ['dana'])",
+  "words": "report",
+  "why": "the reference's chat is its own sample; the sheet is the reference's callPick",
+  "dark": false,
+  "chatDevice": true,
+  "press": [
+   "Call Dana Reyes"
+  ],
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/chat/devices/dev_pocket_shots/session/challenge": {
+    "challenge": "pocket-shots"
+   },
+   "/api/chat/devices/dev_pocket_shots/session": {
+    "token": "pocket-shots",
+    "expires_at": "2099-01-01T00:00:00Z"
+   },
+   "/api/chat/calls": {
+    "call": {
+     "call_id": "call_shots",
+     "started_at": "2026-10-22T09:29:00Z",
+     "ended_at": null,
+     "answered": false
+    },
+    "url": "wss://calls.pocket-shots.invalid",
+    "token": "pocket-shots",
+    "expires_at": "2026-10-22T09:31:00Z"
+   },
+   "/api/chat/groups/g_dana/calls": {
+    "calls": [
+     {
+      "call_id": "call_m",
+      "started_at": "2026-10-21T18:02:00Z",
+      "ended_at": "2026-10-21T18:03:00Z",
+      "answered": false
+     }
+    ]
+   }
+  },
+  "account": "personal:fiat"
+ },
+ {
+  "route": "/people/cp_dana",
+  "screen": "b57-267",
+  "name": "missed",
+  "live": "P.S.phase = 'p1'; await P.push('pchat', ['dana'])",
+  "words": "report",
+  "why": "the reference draws no missed call: the line is drawn from Lens's call record, as the item asks, and its words are listed to confirm",
+  "dark": false,
+  "chatDevice": true,
+  "scroll": "Missed call · 19:03",
+  "answers": {
+   "/api/chat/contacts": {
+    "contacts": [
+     {
+      "id": "cp_dana",
+      "name": "Dana Reyes",
+      "handle": "dana",
+      "identity_checked": true
+     }
+    ],
+    "asked_me": [],
+    "asked": [],
+    "blocked": []
+   },
+   "/api/chat/devices/dev_pocket_shots/session/challenge": {
+    "challenge": "pocket-shots"
+   },
+   "/api/chat/devices/dev_pocket_shots/session": {
+    "token": "pocket-shots",
+    "expires_at": "2099-01-01T00:00:00Z"
+   },
+   "/api/chat/calls": {
+    "call": {
+     "call_id": "call_shots",
+     "started_at": "2026-10-22T09:29:00Z",
+     "ended_at": null,
+     "answered": false
+    },
+    "url": "wss://calls.pocket-shots.invalid",
+    "token": "pocket-shots",
+    "expires_at": "2026-10-22T09:31:00Z"
+   },
+   "/api/chat/groups/g_dana/calls": {
+    "calls": [
+     {
+      "call_id": "call_m",
+      "started_at": "2026-10-21T18:02:00Z",
+      "ended_at": "2026-10-21T18:03:00Z",
+      "answered": false
+     }
+    ]
+   }
+  },
+  "account": "personal:fiat"
+ }
+]
