@@ -1,6 +1,6 @@
 import { amountMinor, type CurrencyAccount, formatMinor, type MoneyStatementLine } from '@talyvor/bff-client'
 import { router } from 'expo-router'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Text, View } from 'react-native'
 
 import type { PaidRecord } from '../chat-money'
@@ -8,16 +8,15 @@ import { biometricName } from '../keys'
 import type { Said } from '../person-chat'
 import { fonts, useTheme } from '../theme'
 import { AmountPad, shownAmount } from './amount-pad'
-import { CardTop, cardWhen, Solid } from './agent-thread'
+import { cardWhen } from './agent-thread'
 import { HOME_MONEY } from './home'
 import { Icon, type IconName } from './icon'
 import { MoneyLabel } from './money-label'
 import { BottomSheet } from './pay-sheet'
 import { Press } from './press'
-import { when } from '../activity'
 import { Facts } from './approval-card'
-import { Money } from './money'
-import { Body, Button, Card, Chip } from './ui'
+import { Initials } from './pay-a-person'
+import { Body, Button, Chip } from './ui'
 
 // B68.31 — money in a chat with a person (CHAT-DESIGN.md section 8, screens 4 and 5; the reference's chatMoney, chatAmt,
 // payCard and reqCard): "Money with [name]" with Send, Request and Split, each asking one amount; the payment card drawn
@@ -33,6 +32,46 @@ export type MoneyKind = 'send' | 'ask' | 'split'
 /** What the sheet opens on: the three choices, or one of them with an amount already in it (paying a request). */
 export type MoneyStart = { kind: MoneyKind; typed?: string; ask?: string } | null
 
+/** B57.264 — the reference's .mcard: the page plane with its hairline and a soft shadow, 318 wide. */
+function MCard({ children, testID, done }: { children: ReactNode; testID: string; done?: boolean }) {
+  const { c } = useTheme()
+  return (
+    <View
+      testID={testID}
+      style={{
+        width: 318,
+        maxWidth: '100%',
+        borderRadius: 22,
+        backgroundColor: c.page,
+        boxShadow: `0 0 0 1px ${c.line}, 0 16px 32px -24px rgba(17,18,22,0.5)`,
+        overflow: 'hidden',
+        ...(done ? { paddingTop: 11, paddingHorizontal: 14, paddingBottom: 12, gap: 6 } : { paddingTop: 12, paddingHorizontal: 14, gap: 2 }),
+      }}>
+      {children}
+    </View>
+  )
+}
+
+type Tone = 'good' | 'bad' | 'wait'
+
+/** The card's top line (.mh): its mark and words in capitals, and the chip (22 tall) on the right. */
+function MHead({ icon, words, chip, tone, chipTestID }: { icon: IconName; words: string; chip: string; tone: Tone; chipTestID?: string }) {
+  const { c } = useTheme()
+  const [bg, fg] = { good: [c.success50, c.success], bad: [c.danger50, c.danger], wait: [c.tangerine50, c.tangerineInk] }[tone]
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
+        <Icon name={icon} size={16} color={c.ink2} />
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 12, letterSpacing: 0.48, color: c.ink2 }}>{words}</Text>
+      </View>
+      <View testID={chipTestID} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 22, paddingHorizontal: 9, borderRadius: 11, backgroundColor: bg }}>
+        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} />
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 12, color: fg }}>{chip}</Text>
+      </View>
+    </View>
+  )
+}
+
 /** A payment in the chat, drawn from Lens's record of it: YOU SENT and Delivered on my side, SENT TO YOU and Received on
  * theirs, the amount, the note, when, "Never hidden from Talyvor" and Receipt. */
 export function PaidCard({ record, mine }: { record: PaidRecord; mine: boolean }) {
@@ -41,12 +80,12 @@ export function PaidCard({ record, mine }: { record: PaidRecord; mine: boolean }
   const amount = formatMinor(Math.abs(line.amount_minor), record.currency)
   return (
     <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '100%' }}>
-      <Solid width={318} testID={mine ? 'pchat-paid-mine' : 'pchat-paid-theirs'}>
-        <CardTop icon={mine ? 'send' : 'arrowDown'} words={mine ? 'YOU SENT' : 'SENT TO YOU'} chip={mine ? 'Delivered' : 'Received'} tone="good" />
-        <Text style={{ fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.84, color: c.ink, fontVariant: ['tabular-nums'], marginTop: 4 }}>{amount}</Text>
+      <MCard testID={mine ? 'pchat-paid-mine' : 'pchat-paid-theirs'}>
+        <MHead icon={mine ? 'send' : 'arrowDown'} words={mine ? 'YOU SENT' : 'SENT TO YOU'} chip={mine ? 'Delivered' : 'Received'} tone="good" />
+        <Text style={{ fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.84, color: c.ink, fontVariant: ['tabular-nums'], marginTop: 7, marginBottom: 2 }}>{amount}</Text>
         {line.memo ? <Text style={{ fontFamily: fonts.ui, fontSize: 14.5, color: c.ink2 }}>{line.memo}</Text> : null}
         <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink3 }}>{cardWhen(line.at).replace(/^today/, 'Today').replace(/^yesterday/, 'Yesterday')}</Text>
-        <View style={{ borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: c.line, marginTop: 8, paddingTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: c.line, marginTop: 8, paddingTop: 8, paddingBottom: 9, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
           <Icon name="eye" size={16} color={c.ink2} />
           <Text style={{ flex: 1, fontFamily: fonts.uiMedium, fontSize: 13, color: c.ink2 }}>Never hidden from Talyvor</Text>
           <Press
@@ -60,7 +99,7 @@ export function PaidCard({ record, mine }: { record: PaidRecord; mine: boolean }
             <Icon name="chev" size={14} color={c.ink} />
           </Press>
         </View>
-      </Solid>
+      </MCard>
     </View>
   )
 }
@@ -70,15 +109,15 @@ export function PaidCard({ record, mine }: { record: PaidRecord; mine: boolean }
 export function AskCard({ said, mine, name, state, onPay }: { said: Extract<Said, { t: 'ask' }>; mine: boolean; name: string; state: 'wait' | 'paid' | 'declined'; onPay?: () => void }) {
   const { c } = useTheme()
   const n = first(name)
-  const [chip, tone] = { wait: ['Waiting', 'plain'], paid: ['Paid', 'good'], declined: ['Declined', 'bad'] }[state] as [string, 'plain' | 'good' | 'bad']
+  const [chip, tone] = { wait: ['Waiting', 'wait'], paid: ['Paid', 'good'], declined: ['Declined', 'bad'] }[state] as [string, Tone]
   const after = state === 'wait' ? `${mine ? n : 'You'} ${mine ? 'pays' : 'pay'} with ${biometricName}` : state === 'paid' && !mine ? `paid by you with ${biometricName}` : ''
   const line = [said.note, after].filter(Boolean).join(' · ')
   const card = (
-    <Solid width={300} testID={mine ? 'pchat-ask-mine' : 'pchat-ask-theirs'}>
-      <CardTop icon="arrowDown" words={mine ? `YOU ASKED ${n.toUpperCase()}` : `${n.toUpperCase()} ASKED YOU`} chip={chip} tone={tone} />
-      <Text style={{ fontFamily: fonts.display, fontSize: 26, color: c.ink, fontVariant: ['tabular-nums'], marginTop: 4 }}>{formatMinor(said.amount_minor, said.currency)}</Text>
+    <MCard done testID={mine ? 'pchat-ask-mine' : 'pchat-ask-theirs'}>
+      <MHead icon="arrowDown" words={mine ? `YOU ASKED ${n.toUpperCase()}` : `${n.toUpperCase()} ASKED YOU`} chip={chip} tone={tone} chipTestID="pchat-ask-chip" />
+      <Text style={{ fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.78, color: c.ink, fontVariant: ['tabular-nums'], marginTop: 4, marginBottom: 2 }}>{formatMinor(said.amount_minor, said.currency)}</Text>
       {line ? <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink3 }}>{line}</Text> : null}
-    </Solid>
+    </MCard>
   )
   return (
     <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '100%' }}>
@@ -93,10 +132,10 @@ export function AskCard({ said, mine, name, state, onPay }: { said: Extract<Said
   )
 }
 
-function Choice({ icon, words, sub, onPress, strong }: { icon: IconName; words: string; sub: string; onPress: () => void; strong?: boolean }) {
+function Choice({ icon, words, sub, onPress, strong, first: top }: { icon: IconName; words: string; sub: string; onPress: () => void; strong?: boolean; first?: boolean }) {
   const { c } = useTheme()
   return (
-    <Press kind="row" accessibilityRole="button" accessibilityLabel={words} onPress={onPress}>
+    <Press kind="row" accessibilityRole="button" accessibilityLabel={words} onPress={onPress} style={top ? undefined : { borderTopWidth: 1, borderTopColor: c.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
         <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: strong ? c.primary : c.cloud }}>
           <Icon name={icon} size={20} color={strong ? c.onPrimary : c.ink} />
@@ -188,8 +227,8 @@ export function ChatMoneySheet({
         <MoneyLabel capability={HOME_MONEY} />
       </View>
       {!kind ? (
-        <View>
-          <Choice icon="send" strong words="Send" sub={`${n} has it in seconds`} onPress={() => setKind('send')} />
+        <View testID="pchat-money-choices" style={{ borderRadius: 18, paddingHorizontal: 16, paddingVertical: 2, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
+          <Choice first icon="send" strong words="Send" sub={`${n} has it in seconds`} onPress={() => setKind('send')} />
           <Choice icon="arrowDown" words="Request" sub={`${n} pays with one look`} onPress={() => setKind('ask')} />
           <Choice icon="swap" words="Split" sub="Halve a bill between the two of you" onPress={() => setKind('split')} />
         </View>
@@ -243,29 +282,43 @@ export function ChatMoneySheet({
   )
 }
 
-/** A payment to or from a person as its receipt: Delivered or Received, the amount, who, the note and when, and that
- * it is never hidden from Talyvor. */
+/** A payment to or from a person as its receipt, drawn as the reference's Payment (PS.payment, B57.264): their initials,
+ * the amount signed, who, Completed, then When, How, Paid by, the note and People, that it is never hidden from Talyvor,
+ * and Something wrong?. */
 export function PersonPaymentReceipt({ line, currency }: { line: MoneyStatementLine; currency: string }) {
+  const { c } = useTheme()
   const out = line.amount_minor < 0
+  const who = line.counterparty || 'a person on Talyvor'
+  const amount = `${out ? '\u2212' : '+'}${formatMinor(Math.abs(line.amount_minor), currency)}`
   return (
-    <Card white>
-      <View testID="person-payment-receipt" style={{ gap: 14 }}>
-        <View style={{ flexDirection: 'row' }}>
-          <Chip tone="good">{out ? 'Delivered' : 'Received'}</Chip>
+    <View style={{ gap: 16 }}>
+      <View testID="person-payment-receipt" style={{ alignItems: 'center', gap: 6, paddingTop: 6, paddingBottom: 4 }}>
+        <Initials name={who} size={64} />
+        <Text accessibilityLabel={amount} style={{ marginTop: 8, fontFamily: fonts.display, fontSize: 40, letterSpacing: -1.2, color: c.ink, fontVariant: ['tabular-nums'] }}>
+          {amount}
+        </Text>
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 17, color: c.ink, textAlign: 'center' }}>{who}</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+          <Chip tone="good" dot>
+            Completed
+          </Chip>
         </View>
-        <View style={{ gap: 4 }}>
-          <Money minor={Math.abs(line.amount_minor)} currency={currency} size={44} />
-          <Body>{`${out ? 'to' : 'from'} ${line.counterparty || 'a person on Talyvor'}`}</Body>
-        </View>
-        <Facts
-          testID="person-payment-facts"
-          rows={[
-            ...(line.memo ? ([['Note', line.memo]] as [string, string][]) : []),
-            ['When', when(line.at)],
-          ]}
-        />
-        <Body muted>Never hidden from Talyvor</Body>
       </View>
-    </Card>
+      <Facts
+        testID="person-payment-facts"
+        rows={[
+          ['When', cardWhen(line.at).replace(/^today/, 'Today').replace(/^yesterday/, 'Yesterday')],
+          ['How', out ? 'Sent' : 'Received'],
+          ['Paid by', out ? 'You' : who],
+          ...(line.memo ? ([['Note', line.memo]] as [string, string][]) : []),
+          ['Category', 'People'],
+        ]}
+      />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+        <Icon name="eye" size={16} color={c.ink2} />
+        <Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: c.ink2 }}>Never hidden from Talyvor</Text>
+      </View>
+      <Button variant="ghost" label="Something wrong?" onPress={() => router.push('/help')} />
+    </View>
   )
 }
