@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { fonts, useTheme } from '../theme'
+import { ItsServices } from './agent-services'
 import { Face } from './face'
 import { HOME_MONEY } from './home'
 import { Icon, type IconName } from './icon'
@@ -147,6 +148,8 @@ export function AgentCardView({
 
       <SectionHead title="Its limits" change={{ label: `Change ${agent.name}’s limits`, onPress: () => router.navigate('/cards') }} />
       <Facts testID="acard-limits" rows={CARD_LIMITS.map(([f, label]) => ({ label, value: limit(f), words: limit(f) }))} />
+
+      <ItsServices agent={agent} />
 
       <SectionHead title="What it can and can’t do" />
       <Card testID="acard-rules">

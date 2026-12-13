@@ -10,6 +10,7 @@ import { STRIP_MAX } from '../plan-services'
 import { useSession } from '../session'
 import { fonts, useTheme } from '../theme'
 import { HeldReason } from './account-held'
+import { ServiceCard } from './agent-services'
 import { decideApproval, type DecideResult, expiresWords, Facts, type Fact, isCardCheck, subject, verb, WAITING_FOR_SECOND } from './approval-card'
 import { Face } from './face'
 import { HOME_MONEY } from './home'
@@ -426,11 +427,12 @@ export function Thread({
         if (p.kind === 'day') return <DayPill key={`day-${i}`} words={p.words} />
         if (p.kind === 'strip') return <OptionStrip key={`strip-${p.strip[0].item.id}-${i}`} strip={p.strip} onChanged={onChanged} />
         const it = p.item
-        const key = `${it.kind}-${it.message?.id ?? it.request?.approval_id ?? it.receipt?.id ?? it.plan?.id ?? i}-${i}`
+        const key = `${it.kind}-${it.message?.id ?? it.request?.approval_id ?? it.receipt?.id ?? it.plan?.id ?? it.service?.id ?? i}-${i}`
         return (
           <Fragment key={key}>
             {it.kind === 'message' && it.message ? <Bubble m={it.message} agentId={agent.id} /> : null}
             {it.kind === 'plan' && it.plan ? <PlanCard plan={it.plan} onShare={onShare} /> : null}
+            {it.kind === 'service' && it.service ? <ServiceCard s={it.service} agent={agent} onChanged={onChanged} /> : null}
             {it.kind === 'receipt' && it.receipt ? <Receipt r={it.receipt} at={it.at} agent={agent} peg={peg} /> : null}
             {it.kind === 'request' && it.request ? <Request q={it.request} a={approvals?.get(it.request.approval_id)} decided={decided[it.request.approval_id]} agent={agent} peg={peg} onDecided={onDecided} /> : null}
             {it.kind === 'decision' && it.request ? <Decision q={it.request} peg={peg} /> : null}
