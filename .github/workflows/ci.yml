@@ -24,6 +24,23 @@ jobs:
       - run: npm run typecheck
       - run: npm test -- --ci
 
+  # B57.271 — the app exported for the web and drawn in Chromium at 390, light and dark, as pocket-shots draws it, with no
+  # reference beside it: the layout check, and the round buttons' words measured whole above the next card on Wallets
+  # and an agent's screen.
+  pocket:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0 (node24)
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/pocket-shots.mjs B57.271 scripts/pocket/checks/B57.271.json
+        env:
+          POCKET_SHOTS_APP_ONLY: "1"
+
   # The native projects for each platform, generated from app.json, and the app's JavaScript bundled for it.
   build:
     runs-on: ubuntu-latest
