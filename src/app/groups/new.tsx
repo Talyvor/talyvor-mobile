@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { TitleBar } from '@/components/group-thread'
-import { Icon } from '@/components/icon'
+import { PickCard, PickRow } from '@/components/chat-list'
 import { initials } from '@/components/person-thread'
-import { Body, Button, Field, LoadState, Row, Screen } from '@/components/ui'
+import { Body, Button, Field, LoadState, Screen } from '@/components/ui'
 import { createGroup } from '@/group-chat'
 import { chatDeviceOn, chatsOnThisPhone } from '@/person-chat'
 import { useSession } from '@/session'
@@ -14,6 +14,7 @@ import { fonts, useTheme } from '@/theme'
 
 // B68.43 — New group, from New on the chat list: a name, sealed on the phone, and the people from the person's
 // contacts. The person who makes it is its first admin. An agent joins once its owner, in the group, adds it.
+// B57.272 — in Pocket: the contacts are the person picker's rows (SH.pickPerson) in one card, each with a check.
 
 export default function NewGroupScreen() {
   const { client } = useSession()
@@ -67,31 +68,24 @@ export default function NewGroupScreen() {
           <LoadState loading={!contacts} error={null} />
           {contacts && !contacts.length ? <Body muted>Add people to your contacts first. Scan their code from New.</Body> : null}
           {contacts?.length ? (
-            <View testID="new-group-people" style={{ borderRadius: 18, paddingHorizontal: 16, paddingVertical: 2, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
+            <PickCard testID="new-group-people">
               {contacts.map((p, i) => {
                 const shown = p.name || p.handle
-                const on = chosen.has(p.id)
+                const line = p.identity_checked ? 'Identity checked' : `@${p.handle}`
                 return (
-                  <Row
+                  <PickRow
                     key={p.id}
-                    first={i === 0}
-                    left={
-                      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
-                        <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink2 }}>{initials(shown)}</Text>
-                      </View>
-                    }
+                    picture={<Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink2 }}>{initials(shown)}</Text>}
                     title={shown}
-                    sub={p.identity_checked ? 'Identity checked' : `@${p.handle}`}
-                    right={
-                      <View accessibilityLabel={on ? 'Chosen' : 'Not chosen'} style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : 'transparent', borderWidth: 1.5, borderColor: on ? c.ink : c.control }}>
-                        {on ? <Icon name="check" size={14} color={c.page} /> : null}
-                      </View>
-                    }
+                    line={line}
+                    label={`${shown}, ${line}`}
+                    first={i === 0}
+                    checked={chosen.has(p.id)}
                     onPress={() => pick(p.id)}
                   />
                 )
               })}
-            </View>
+            </PickCard>
           ) : null}
           <Button primary label={chosen.size ? `Make the group with ${chosen.size}` : 'Make the group'} disabled={busy || !name.trim() || !chosen.size} onPress={() => void make()} />
           {error ? <Body style={{ color: c.danger }}>{error}</Body> : null}

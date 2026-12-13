@@ -4,13 +4,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { Share, Text, View } from 'react-native'
 
 import { REPLY_POLL_MS } from '@/components/agent-thread'
-import { KindLabel } from '@/components/chat-list'
+import { KindLabel, PickCard, PickRow } from '@/components/chat-list'
 import { Face } from '@/components/face'
-import { GroupComposer, GroupHeader, GroupThread, groupWho } from '@/components/group-thread'
+import { agentsIn, GroupComposer, GroupHeader, GroupThread, groupWho } from '@/components/group-thread'
 import { Icon } from '@/components/icon'
 import { BottomSheet } from '@/components/pay-sheet'
 import { initials } from '@/components/person-thread'
-import { Body, Button, LoadState, Row, Screen } from '@/components/ui'
+import { Body, Button, Eyebrow, LoadState, Screen } from '@/components/ui'
 import { addAsker, addMyAgent, addToGroup, type GroupView, inviteLink, markGroupRead, openGroupChat, removeFromGroup, sendGroupWords, setGroupRole } from '@/group-chat'
 import { thisChatDevice } from '@/chat-device'
 import { chatsOnThisPhone } from '@/person-chat'
@@ -21,6 +21,8 @@ import { fonts, useTheme } from '@/theme'
 // on the phone every few seconds while it is open, words encrypted on the phone before anything leaves it. The header
 // opens the group's people: an admin adds and removes people, makes them admin, shares an invite link through the phone's
 // share sheet and answers asks to join; only an agent's owner sees Add my agent. Lens decides who may: its no is shown.
+// B57.272 — in Pocket: the header's picture wears the group's agent's face, and the People sheet is drawn in the
+// person picker's rows.
 
 const said = (err: unknown) => (err instanceof BffError ? refusalText(err) : err instanceof Error ? err.message : 'Nothing changed. Check your connection and try again.')
 
@@ -76,7 +78,7 @@ export default function GroupChatScreen() {
     <Screen
       backdrop="calm"
       toEnd
-      header={<GroupHeader name={name} who={g ? groupWho(g) : ''} onPeople={g ? () => setPeople(true) : undefined} />}
+      header={<GroupHeader name={name} who={g ? groupWho(g) : ''} agent={g ? (agentsIn(g)[0] ?? null) : null} onPeople={g ? () => setPeople(true) : undefined} />}
       footer={g && g.you ? <GroupComposer name={name} text={text} onText={setText} sending={sending} onSend={() => void send()} /> : undefined}>
       {chatsOnThisPhone() ? null : <Body muted>Encrypted chats need the Talyvor app on a phone.</Body>}
       <LoadState loading={chatsOnThisPhone() && !g && !error} error={null} />
@@ -155,80 +157,105 @@ function PeopleSheet({ open, onClose, g, onChanged }: { open: boolean; onClose: 
     })
 
   const inGroup = new Set(g.people.flatMap((p) => (p.person ? [p.person] : [])))
-  const agentsIn = new Set(g.people.flatMap((p) => (p.agent ? [p.agent.id] : [])))
+  const agentIds = new Set(g.people.flatMap((p) => (p.agent ? [p.agent.id] : [])))
   // Add my agent: an agent of this person's own that is not in the group yet.
-  const mine = agents.filter((a) => !agentsIn.has(a.id))
+  const mine = agents.filter((a) => !agentIds.has(a.id))
   const nameOf = (p: ChatGroupPerson) => (p.agent ? p.agent.name : p.you ? 'You' : (p.person && g.names[p.person]) || 'Someone')
+  const addable = contacts.filter((p) => !inGroup.has(p.id))
+  const letters = (name: string) => <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink2 }}>{initials(name)}</Text>
+  const mark = (icon: 'share' | 'users' | 'link') => <Icon name={icon} size={20} color={c.ink} />
 
+  // B57.272 — in Pocket: the people are the person picker's rows in one card (SH.pickPerson), each with its role, and
+  // what an admin may do are rows of their own in a card, as the agent card's rows (acard).
   return (
     <BottomSheet visible={open} onClose={onClose} edge={false} testID="gchat-people">
       <View style={{ gap: 14 }}>
-        <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>
-          {g.name || 'Group'}
-        </Text>
-        <Body muted>{`${g.people.length} in this group`}</Body>
-        <View style={{ borderRadius: 18, paddingHorizontal: 16, paddingVertical: 2, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
-          {g.people.map((p, i) => (
-            <Row
-              key={p.agent?.id ?? p.person ?? `p${i}`}
-              first={i === 0}
-              left={
-                p.agent ? (
-                  <Face agent={{ id: p.agent.id, name: p.agent.name }} size={40} />
-                ) : (
-                  <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
-                    <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink2 }}>{initials(nameOf(p))}</Text>
-                  </View>
-                )
-              }
-              title={nameOf(p)}
-              sub={p.agent ? `${p.agent.owner_name || 'Its owner'}’s agent` : p.role === 'admin' ? 'Admin' : undefined}
-              right={p.agent ? <KindLabel kind="agent" /> : admin && !p.you ? <Icon name="chev" color={c.ink3} /> : undefined}
-              onPress={admin && !p.you ? () => setPicked(p) : undefined}
-            />
-          ))}
+        <View style={{ gap: 2 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>
+            {g.name || 'Group'}
+          </Text>
+          <Body muted>{`${g.people.length} in this group`}</Body>
         </View>
+        <PickCard testID="gchat-people-card">
+          {g.people.map((p, i) => {
+            const line = p.agent ? `${p.agent.owner_name || 'Its owner'}’s agent` : p.role === 'admin' ? 'Admin' : 'Member'
+            return (
+              <PickRow
+                key={p.agent?.id ?? p.person ?? `p${i}`}
+                first={i === 0}
+                picture={p.agent ? <Face agent={{ id: p.agent.id, name: p.agent.name }} size={40} /> : letters(nameOf(p))}
+                title={nameOf(p)}
+                line={line}
+                label={`${nameOf(p)}, ${line}`}
+                right={p.agent ? <KindLabel kind="agent" /> : undefined}
+                onPress={admin && !p.you ? () => setPicked(p) : undefined}
+              />
+            )
+          })}
+        </PickCard>
         {admin && asks.length ? (
           <View testID="gchat-asks" style={{ gap: 8 }}>
-            <Body>Asked to join</Body>
-            {asks.map((a) => (
-              <View key={a.id} style={{ gap: 6 }}>
-                <Body muted>{`${a.person.name || a.person.handle} · @${a.person.handle}`}</Body>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <View style={{ flex: 1 }}>
-                    <Button label="Decline" disabled={busy} onPress={() => void decline(a)} />
-                  </View>
-                  <View style={{ flex: 1.5 }}>
-                    <Button primary label="Add" disabled={busy} onPress={() => void run(() => addAsker(client, g.group, a.person.id))} />
-                  </View>
-                </View>
-              </View>
+            <Eyebrow>Asked to join</Eyebrow>
+            <PickCard testID="gchat-asks-card">
+              {asks.map((a, i) => (
+                <PickRow
+                  key={a.id}
+                  first={i === 0}
+                  picture={letters(a.person.name || a.person.handle)}
+                  title={a.person.name || a.person.handle}
+                  line={`@${a.person.handle}`}
+                  label={`${a.person.name || a.person.handle}, @${a.person.handle}`}
+                  right={
+                    <View style={{ flexDirection: 'row', gap: 6 }}>
+                      <Button small label="Decline" disabled={busy} onPress={() => void decline(a)} />
+                      <Button small primary label="Add" disabled={busy} onPress={() => void run(() => addAsker(client, g.group, a.person.id))} />
+                    </View>
+                  }
+                />
+              ))}
+            </PickCard>
+          </View>
+        ) : null}
+        {admin || mine.length ? (
+          <PickCard testID="gchat-people-actions">
+            {admin ? <PickRow first picture={mark('share')} title="Share an invite link" label="Share an invite link" disabled={busy} onPress={() => void share()} /> : null}
+            {admin
+              ? invites.map((v) => (
+                  <PickRow key={v.id} first={false} picture={mark('link')} title="Switch off a link" line={`${v.used} of ${v.uses} used`} label={`Switch off a link · ${v.used} of ${v.uses} used`} disabled={busy} onPress={() => void switchOff(v)} />
+                ))
+              : null}
+            {admin ? <PickRow first={false} picture={mark('users')} title="Add people" label="Add people" onPress={() => setAdding((a) => !a)} /> : null}
+            {adding
+              ? addable.length
+                ? addable.map((p) => (
+                    <PickRow
+                      key={p.id}
+                      first={false}
+                      picture={letters(p.name || p.handle)}
+                      title={p.name || p.handle}
+                      line={p.identity_checked ? 'Identity checked' : `@${p.handle}`}
+                      label={`Add ${p.name || p.handle}`}
+                      right={<Icon name="plus" size={16} color={c.ink} />}
+                      disabled={busy}
+                      onPress={() => void run(() => addToGroup(client, g.group, [p.id]))}
+                    />
+                  ))
+                : [<PickRow key="none" first={false} picture={mark('users')} title="Everyone in your contacts is here." label="Everyone in your contacts is here." />]
+              : null}
+            {mine.map((a, i) => (
+              <PickRow
+                key={a.id}
+                first={!admin && i === 0}
+                picture={<Face agent={{ id: a.id, name: a.name }} size={40} />}
+                title={`Add my agent ${a.name}`}
+                label={`Add my agent ${a.name}`}
+                right={<Icon name="plus" size={16} color={c.ink} />}
+                disabled={busy}
+                onPress={() => void run(() => addMyAgent(client, g.group, a.id))}
+              />
             ))}
-          </View>
+          </PickCard>
         ) : null}
-        {admin ? <Button primary icon="share" label="Share an invite link" disabled={busy} onPress={() => void share()} /> : null}
-        {admin && invites.length ? (
-          <View testID="gchat-invites" style={{ gap: 6 }}>
-            {invites.map((v) => (
-              <Button key={v.id} label={`Switch off a link · ${v.used} of ${v.uses} used`} disabled={busy} onPress={() => void switchOff(v)} />
-            ))}
-          </View>
-        ) : null}
-        {admin ? <Button label="Add people" disabled={busy} onPress={() => setAdding((a) => !a)} /> : null}
-        {adding ? (
-          <View testID="gchat-add-people" style={{ gap: 6 }}>
-            {contacts.filter((p) => !inGroup.has(p.id)).length ? (
-              contacts
-                .filter((p) => !inGroup.has(p.id))
-                .map((p) => <Button key={p.id} label={`Add ${p.name || p.handle}`} disabled={busy} onPress={() => void run(() => addToGroup(client, g.group, [p.id]))} />)
-            ) : (
-              <Body muted>Everyone in your contacts is here.</Body>
-            )}
-          </View>
-        ) : null}
-        {mine.map((a) => (
-          <Button key={a.id} icon="agents" label={`Add my agent ${a.name}`} disabled={busy} onPress={() => void run(() => addMyAgent(client, g.group, a.id))} />
-        ))}
         {note ? <Body style={{ color: c.ink2 }}>{note}</Body> : null}
       </View>
       <BottomSheet visible={!!picked} onClose={() => setPicked(null)} edge={false} testID="gchat-person">

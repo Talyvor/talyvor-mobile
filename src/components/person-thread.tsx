@@ -163,7 +163,7 @@ let playing: AudioPlayer | null = null
 const WAVE = [5, 9, 14, 8, 12, 17, 10, 6, 13, 16, 9, 5, 11, 15, 8, 12, 6, 10]
 
 /** The time under a bubble, and for mine the two ticks of a message sent (chat.css .bub .tm). */
-function Time({ at, mine, testID }: { at: string; mine: boolean; testID?: string }) {
+export function Time({ at, mine, testID }: { at: string; mine: boolean; testID?: string }) {
   const { c } = useTheme()
   const ink = mine ? c.page : c.ink3
   return (

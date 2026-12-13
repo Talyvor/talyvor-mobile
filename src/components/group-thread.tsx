@@ -7,12 +7,12 @@ import { agentOfIdentity, type GroupView, memberWords } from '../group-chat'
 import type { Line } from '../person-chat'
 import { fonts, useTheme } from '../theme'
 import { clock, DayPill, dayWords } from './agent-thread'
-import { KindLabel } from './chat-list'
+import { GroupPicture, KindLabel } from './chat-list'
 import { Face } from './face'
 import { HOME_MONEY } from './home'
 import { Icon } from './icon'
 import { MoneyLabel } from './money-label'
-import { firstName, initials } from './person-thread'
+import { firstName, Time } from './person-thread'
 import { Press } from './press'
 
 // B68.43 — a group on the phone (CHAT-DESIGN.md section 8, screen 6, without the pot): the header with the group's
@@ -58,18 +58,16 @@ export function TitleBar({ title }: { title: string }) {
   )
 }
 
-export function GroupHeader({ name, who, onPeople }: { name: string; who: string; onPeople?: () => void }) {
+export function GroupHeader({ name, who, agent, onPeople }: { name: string; who: string; agent?: { id: string; name: string } | null; onPeople?: () => void }) {
   const { c } = useTheme()
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 56 }}>
       <Press kind="round" accessibilityRole="button" accessibilityLabel="Back" hitSlop={6} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ width: 36, height: 44, marginLeft: -10, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="back" size={22} color={c.ink} />
       </Press>
-      <Press kind="row" accessibilityRole="button" accessibilityLabel={`${name}, ${who}. People in this group`} onPress={onPeople ?? (() => undefined)} disabled={!onPeople}>
+      <Press kind="row" accessibilityRole="button" accessibilityLabel={`${name}, ${who}. People in this group`} onPress={onPeople ?? (() => undefined)} disabled={!onPeople} style={{ flexShrink: 1, minWidth: 0 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
-            <Text style={{ fontFamily: fonts.display, fontSize: 15, color: c.ink2 }}>{initials(name)}</Text>
-          </View>
+          <GroupPicture name={name} agent={agent} testID="gchat-picture" />
           <View style={{ flexShrink: 1, minWidth: 0 }}>
             <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 18, color: c.ink }}>
               {name}
@@ -108,8 +106,9 @@ function MemberLine({ words }: { words: string }) {
   )
 }
 
-/** One line someone said: mine in ink on the right; theirs in glass on the left under their name, and an agent's under
- * its face, its name and its "AI agent" label, which nothing turns off. */
+/** One line someone said (chat.js logBody): mine in ink on the right with the two ticks; theirs in glass on the left
+ * with their first name inside it (.bub .by); an agent's with its face beside the bubble and its name and its "AI agent"
+ * label inside (.gag), which nothing turns off. */
 function Bubble({ line, g }: { line: Line; g: GroupView }) {
   const { c } = useTheme()
   const mine = line.from === 'me'
@@ -118,33 +117,44 @@ function Bubble({ line, g }: { line: Line; g: GroupView }) {
   // Lens's list of the group's devices says who is an agent; a device it has not listed yet is read from its own
   // credential, so an agent's label is drawn even before the list catches up. A device listed as a person never is.
   const agent = known ? (known.agent ?? null) : line.by ? agentOfIdentity(line.by) : null
-  const name = agent ? agent.name : (line.by && g.names[line.by]) || (known?.person && g.names[known.person]) || 'Someone'
+  const name = agent ? agent.name : firstName((line.by && g.names[line.by]) || (known?.person && g.names[known.person]) || 'Someone')
   const words = s.t === 'text' || s.t === 'paid' || s.t === 'plan' ? s.words : s.t === 'photo' ? 'Photo' : s.t === 'voice' ? 'Voice note' : s.t === 'file' ? s.name : 'This message needs a newer version of Talyvor.'
-  return (
-    <View testID={mine ? 'gchat-bubble-mine' : agent ? 'gchat-bubble-agent' : 'gchat-bubble-person'} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '84%', gap: 4 }}>
+  const bubble = (
+    <View
+      testID="gchat-bubble-body"
+      style={{
+        flexShrink: 1,
+        backgroundColor: mine ? c.ink : c.card,
+        boxShadow: mine ? undefined : `inset 0 0 0 1px ${c.frostLine === 'transparent' ? c.hairline : c.frostLine}`,
+        borderRadius: 20,
+        [mine ? 'borderBottomRightRadius' : 'borderBottomLeftRadius']: 6,
+        paddingHorizontal: 14,
+        paddingTop: 10,
+        paddingBottom: 8,
+        gap: 2,
+      }}>
       {mine ? null : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 4 }}>
-          {agent ? <Face agent={{ id: agent.id, name: agent.name }} size={22} /> : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
           <Text testID="gchat-sender" style={{ fontFamily: fonts.uiBold, fontSize: 12.5, color: c.ink2 }}>
             {name}
           </Text>
           {agent ? <KindLabel kind="agent" /> : null}
         </View>
       )}
-      <View
-        style={{
-          backgroundColor: mine ? c.ink : c.card,
-          boxShadow: mine ? undefined : `inset 0 0 0 1px ${c.frostLine === 'transparent' ? c.hairline : c.frostLine}`,
-          borderRadius: 20,
-          [mine ? 'borderBottomRightRadius' : 'borderBottomLeftRadius']: 6,
-          paddingHorizontal: 14,
-          paddingTop: 10,
-          paddingBottom: 8,
-          gap: 2,
-        }}>
-        <Text style={{ fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: mine ? c.page : c.ink }}>{words}</Text>
-        <Text style={{ alignSelf: 'flex-end', fontFamily: fonts.uiMedium, fontSize: 11, color: mine ? c.page : c.ink3, opacity: mine ? 0.74 : 1, fontVariant: ['tabular-nums'] }}>{clock(line.at)}</Text>
+      <Text style={{ fontFamily: fonts.ui, fontSize: 15, lineHeight: 21, color: mine ? c.page : c.ink }}>{words}</Text>
+      <Time at={line.at} mine={mine} />
+    </View>
+  )
+  if (agent)
+    return (
+      <View testID="gchat-bubble-agent" style={{ alignSelf: 'flex-start', maxWidth: '92%', flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+        <Face agent={{ id: agent.id, name: agent.name }} size={30} />
+        {bubble}
       </View>
+    )
+  return (
+    <View testID={mine ? 'gchat-bubble-mine' : 'gchat-bubble-person'} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '84%' }}>
+      {bubble}
     </View>
   )
 }

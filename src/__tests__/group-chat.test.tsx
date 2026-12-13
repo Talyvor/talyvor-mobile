@@ -313,7 +313,7 @@ test('an agent’s bubble always carries its face, its name and the AI agent lab
   const bubble = screen.getByTestId('gchat-bubble-agent')
   expect(bubble).toHaveTextContent(/Juno.*AI agent.*Lisbon Stay/)
   expect(screen.getByLabelText('Juno agent')).toBeTruthy()
-  expect(screen.getByTestId('gchat-bubble-person')).toHaveTextContent(/Alice Moreau.*find us a flat/)
+  expect(screen.getByTestId('gchat-bubble-person')).toHaveTextContent(/Alice.*find us a flat/)
   expect(screen.queryAllByTestId('chat-label-agent')).toHaveLength(1)
 })
 

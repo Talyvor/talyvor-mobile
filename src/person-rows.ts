@@ -20,7 +20,8 @@ const minutes = (ms: number) => {
 export type PersonChatRow = { kind: 'person'; id: string; name: string; handle: string; preview: string; icon: IconName | null; at: string | null; waiting: 0; unread: number }
 
 /** B68.43 — a group's row in the chat list, made on the phone from the group it decrypted. */
-export type GroupChatRow = { kind: 'group'; id: string; name: string; preview: string; icon: IconName | null; at: string | null; waiting: 0; unread: number }
+/** `agent`: the group's agent, whose face is its picture's badge (B57.272). */
+export type GroupChatRow = { kind: 'group'; id: string; name: string; preview: string; icon: IconName | null; at: string | null; waiting: 0; unread: number; agent?: { id: string; name: string } | null }
 
 /** Any row of the chat list: Lens's, or a person's or a group's made on the phone. */
 export type ListRow = ChatRow | PersonChatRow | GroupChatRow
@@ -37,7 +38,7 @@ export function groupRows(groups: readonly GroupSummary[]): GroupChatRow[] {
       preview = last.from === 'them' && last.name ? `${firstName(last.name)}: ${said.words}` : said.words
       icon = said.icon
     }
-    return { kind: 'group', id: g.group, name: g.name || 'Group', preview, icon, at: last?.at ?? null, waiting: 0, unread: g.unread }
+    return { kind: 'group', id: g.group, name: g.name || 'Group', preview, icon, at: last?.at ?? null, waiting: 0, unread: g.unread, agent: g.agent ?? null }
   })
 }
 
