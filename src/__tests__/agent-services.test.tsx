@@ -222,3 +222,52 @@ test('in the manage sheet less applies at once unsigned, more is signed, and Dis
   ])
   expect(mockSigned).toEqual([{ message: 'talyvor-device-v1:chal-1', reason: 'Give Juno more at Harbour Trips' }])
 })
+
+// B57.274 — screen 14 in Pocket: each service's tile wears an agent colour (a grey one while it is "Not yet"), the chips
+// are ink for "Search and book" and plain otherwise, the solid card is the reference's .mcard, the manage sheet's head
+// says what the agent holds there and "Not yet" is a sheet with the service's name over it and "Not yet" in its head.
+
+const tileOf = (el: Parameters<typeof within>[0]) => within(el).getByTestId('svc-tile')
+
+test('Pocket: in the chat the card is the reference’s solid card, and the tile is coloured', async () => {
+  await renderRouter('./src/app', { initialUrl: '/chats/ag_1' })
+  const card = await screen.findByTestId('thread-service')
+  expect(card).toHaveStyle({ width: 318, borderRadius: 22, paddingTop: 12, paddingHorizontal: 14, paddingBottom: 14, gap: 10 })
+  expect(within(card).getByText('Service')).toHaveStyle({ textTransform: 'uppercase' })
+  expect(tileOf(card)).toHaveStyle({ width: 42, height: 42, backgroundColor: expect.not.stringMatching(/^#ECEEF2$/i) })
+  expect(tileOf(card).props.style.boxShadow).toMatch(/^inset 0 0 0 1\.5px rgba\(/)
+})
+
+test('Pocket: Its services draws a coloured tile per live service and a grey one for Not yet, with the reference’s chips', async () => {
+  held = [conn(harbour, ['search', 'book']), conn(museums, ['search'])]
+  await renderRouter('./src/app', { initialUrl: '/agent-card/ag_1' })
+  const rows = await screen.findAllByTestId('svc-row')
+  const fills = rows.map((r) => String(tileOf(r).props.style.backgroundColor))
+  // A grey has its three channels within a few steps of each other; an agent colour at 18% does not.
+  const grey = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+    return Math.max(r, g, b) - Math.min(r, g, b) <= 6
+  }
+  expect(fills.map(grey)).toEqual([false, false, false, true]) // Blue Ferry is Not yet
+  const chip = (i: number) => within(rows[i]).getByTestId('svc-chip')
+  expect(chip(0)).toHaveStyle({ height: 24, backgroundColor: '#111216' })
+  expect(within(rows[0]).getByText('Search and book')).toHaveStyle({ fontSize: 12, color: '#FFFFFF' })
+  expect(chip(1)).toHaveStyle({ height: 24 })
+  expect(chip(1).props.style.backgroundColor).not.toBe('#111216')
+  expect(within(rows[3]).getByText('Not yet')).toHaveStyle({ color: '#4A5061' })
+})
+
+test('Pocket: the manage sheet’s head says what the agent holds there, and Not yet is a sheet with its name and Close', async () => {
+  held = [conn(harbour, ['search', 'book'])]
+  await renderRouter('./src/app', { initialUrl: '/agent-card/ag_1' })
+  await fireEvent.press((await screen.findAllByTestId('svc-row'))[0])
+  const manage = await screen.findByTestId('svc-manage')
+  expect(within(manage).getByRole('header', { name: 'Harbour Trips' })).toBeTruthy()
+  expect(within(manage).getByTestId('svc-head')).toHaveTextContent('HTSearch and bookStays · Through Talyvor')
+  await fireEvent.press(within(manage).getByText('Done'))
+  await fireEvent.press((await screen.findAllByTestId('svc-row'))[3])
+  const soon = await screen.findByTestId('svc-soon')
+  expect(within(soon).getByRole('header', { name: 'Blue Ferry' })).toBeTruthy()
+  expect(within(soon).getByTestId('svc-head')).toHaveTextContent(/^BFNot yet/)
+  expect(within(soon).getByText('Close')).toBeTruthy()
+})
