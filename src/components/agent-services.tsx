@@ -3,80 +3,75 @@ import { router } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 
-import { ABILITIES, changeService, initials, LIMIT_FIRST, LIMITS, serviceChip, serviceCurrency, serviceRefusal, serviceSub, widens } from '../agent-services'
+import { ABILITIES, changeService, initials, KIND_WORDS, LIMIT_FIRST, LIMITS, serviceChip, serviceCurrency, serviceRefusal, serviceSub, widens } from '../agent-services'
 import { clockAt } from '../plan-services'
 import { biometricName, phoneKey } from '../keys'
 import { useSession } from '../session'
 import { play } from '../sound'
-import { fonts, useTheme } from '../theme'
-import { HOME_MONEY } from './home'
+import { agentColours, alpha, fonts, over, useTheme } from '../theme'
 import { Icon, type IconName } from './icon'
-import { MoneyLabel } from './money-label'
 import { BottomSheet } from './pay-sheet'
 import { Press } from './press'
-import { OnSolid } from './thread-services'
-import { Body, Button, Card, Chip, Toggle } from './ui'
+import { OnSolid, RowCard, SheetRow, SheetTitle, SwitchRow } from './thread-services'
+import { Body, Button, Chip } from './ui'
 
 // agent-services.tsx — B69.31: connect a service and "Its services" on the phone (talyvor-chat CHAT-DESIGN.md section 10,
 // screen 14; Lens B69.1), as the web's B69.28. A service the agent showed its owner is a solid card in its chat, drawn from
 // Lens's list and the connection as it is now, never from the agent's words. The connect sheet has the approval sheet's
 // tangerine edge, since it is a yes; "Connect with Face ID" signs with this phone's key over Lens's challenge for exactly
 // that grant (changeService). In the manage sheet more is signed and less applies at once. Nothing here moves money.
+// B57.274 draws them in Pocket, as chat4.js and chat4.css draw screen 14: the service's tile in an agent colour, the
+// sheets' rows in one card, the manage and "Not yet" sheets' heads, the chips and the solid card's measures.
 
 type Who = Pick<Agent, 'id' | 'name' | 'wallet_kind' | 'fiat_currency'>
 
-/** A service's tile: its initials on a round tile. */
-export function ServiceTile({ name, size = 44 }: { name: string; size?: number }) {
+/** The colours a live service's tile takes, in the reference's order (chat4.js SERVICES). */
+const SERVICE_HUES = [agentColours.cobalt, agentColours.orchid, agentColours.rose, agentColours.mint, agentColours.sky, agentColours.lime]
+
+/** A service's colour: one of the agent colours, the same for it every time; grey while it is "Not yet". */
+function serviceHue(p: Pick<ServiceProvider, 'id' | 'status'>, grey: string): string {
+  if (p.status !== 'live') return grey
+  let h = 0
+  for (const ch of p.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return SERVICE_HUES[h % SERVICE_HUES.length]!
+}
+
+/** A service's line: its kind and door, or its kind alone while it has no door ("Not yet"). */
+const lineOf = (p: ServiceProvider) => (p.status === 'live' ? serviceSub(p) : (KIND_WORDS[p.kind] ?? ''))
+
+/** A service's tile: its initials on its colour at 18% with a ring of it (chat4.css .av.svct). */
+export function ServiceTile({ p }: { p: Pick<ServiceProvider, 'id' | 'name' | 'status'> }) {
   const { c } = useTheme()
+  const hue = serviceHue(p, c.ink3)
   return (
-    <View accessible={false} style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2, boxShadow: `inset 0 0 0 1px ${c.frostLine}` }}>
-      <Text style={{ fontFamily: fonts.uiBold, fontSize: size * 0.34, color: c.ink }}>{initials(name)}</Text>
+    <View testID="svc-tile" accessible={false} style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: over(hue, 0.18, c.page), boxShadow: `inset 0 0 0 1.5px ${alpha(hue, 0.55)}` }}>
+      <Text style={{ fontFamily: fonts.uiBold, fontSize: 13, letterSpacing: 0.13, color: c.ink }}>{initials(p.name)}</Text>
     </View>
   )
 }
 
-function SheetHead({ p }: { p: ServiceProvider }) {
+/** The tile, a bold line and the line under it, under a sheet's title: the service's name when connecting, what the agent
+ * holds there when managing, "Not yet" when it has no door. */
+function SheetHead({ p, bold, line }: { p: ServiceProvider; bold: string; line: string }) {
   const { c } = useTheme()
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <ServiceTile name={p.name} size={48} />
+    <View testID="svc-head" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <ServiceTile p={p} />
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.uiBold, fontSize: 17, color: c.ink }}>{p.name}</Text>
-        <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>{serviceSub(p)}</Text>
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 17, color: c.ink }}>{bold}</Text>
+        {line ? <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink2 }}>{line}</Text> : null}
       </View>
     </View>
   )
 }
 
+/** A section's title in a sheet (.sec-h h3). */
 function SubHead({ children }: { children: string }) {
   const { c } = useTheme()
   return (
-    <Text accessibilityRole="header" style={{ marginTop: 4, fontFamily: fonts.display, fontSize: 19, color: c.ink }}>
+    <Text accessibilityRole="header" style={{ marginTop: 6, fontFamily: fonts.display, fontSize: 19, letterSpacing: -0.38, color: c.ink }}>
       {children}
     </Text>
-  )
-}
-
-/** A row with its icon: its words, or (`toggle`) a switch carrying them, as a setting row draws one. */
-function FactRow({ icon, title, sub, right, toggle, first }: { icon: IconName; title: string; sub: string; right?: React.ReactNode; toggle?: { value: boolean; disabled: boolean; onValueChange: (on: boolean) => void }; first?: boolean }) {
-  const { c } = useTheme()
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: toggle ? 0 : 12, borderTopWidth: first ? 0 : 1, borderTopColor: c.line }}>
-      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
-        <Icon name={icon} size={18} color={c.ink2} />
-      </View>
-      {toggle ? (
-        <View style={{ flex: 1 }}>
-          <Toggle label={title} sub={sub} {...toggle} />
-        </View>
-      ) : (
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.uiMedium, fontSize: 15, color: c.ink }}>{title}</Text>
-          <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink3 }}>{sub}</Text>
-        </View>
-      )}
-      {right}
-    </View>
   )
 }
 
@@ -88,19 +83,15 @@ function Abilities({ agentName, p, book, disabled, onBook }: { agentName: string
   return (
     <>
       <SubHead>{`${agentName} can`}</SubHead>
-      <Card white tight testID="svc-abilities">
-        {shown.map((a, i) => (
-          <FactRow
-            key={a.key}
-            first={i === 0}
-            icon={ABILITY_ICON[a.key]}
-            title={a.title}
-            sub={a.sub}
-            right={a.key === 'search' ? <Chip>Always</Chip> : undefined}
-            toggle={a.key === 'search' ? undefined : { value: book, disabled, onValueChange: onBook }}
-          />
-        ))}
-      </Card>
+      <RowCard testID="svc-abilities">
+        {shown.map((a, i) =>
+          a.key === 'search' ? (
+            <SheetRow key={a.key} first={i === 0} icon={ABILITY_ICON[a.key]} title={a.title} line={a.sub} end={<Chip>Always</Chip>} />
+          ) : (
+            <SwitchRow key={a.key} first={i === 0} icon={ABILITY_ICON[a.key]} label={a.title} sub={a.sub} value={book} disabled={disabled} onValueChange={onBook} />
+          ),
+        )}
+      </RowCard>
     </>
   )
 }
@@ -112,7 +103,7 @@ function LimitPick({ currency, value, held, disabled, onPick }: { currency: stri
   return (
     <>
       <SubHead>The most for one booking</SubHead>
-      <View testID="svc-limit" accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 26, backgroundColor: c.cloud2 }}>
+      <View testID="svc-limit" accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 6, padding: 4, borderRadius: 26, backgroundColor: alpha(c.ink, 0.07) }}>
         {amounts.map((n) => {
           const on = value === n
           return (
@@ -123,8 +114,8 @@ function LimitPick({ currency, value, held, disabled, onPick }: { currency: stri
               disabled={disabled}
               onPress={() => onPick(n)}
               radius={22}
-              style={{ flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.primary : 'transparent', opacity: disabled ? 0.45 : 1 }}>
-              <Text style={{ fontFamily: fonts.uiMedium, fontSize: 15, color: on ? c.onPrimary : c.ink, fontVariant: ['tabular-nums'] }}>{formatMinor(n, currency)}</Text>
+              style={{ flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : 'transparent', opacity: disabled ? 0.45 : 1 }}>
+              <Text numberOfLines={1} style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: on ? c.page : c.ink, fontVariant: ['tabular-nums'] }}>{formatMinor(n, currency)}</Text>
             </Press>
           )
         })}
@@ -137,13 +128,13 @@ function GetsNeverGets({ p, agentName }: { p: ServiceProvider; agentName: string
   return (
     <>
       <SubHead>{`${p.name} gets`}</SubHead>
-      <Card white tight>
-        <FactRow first icon="user" title="Your name and traveller details" sub={`Only when ${agentName} books, sent straight from Talyvor`} />
-      </Card>
+      <RowCard>
+        <SheetRow first icon="user" title="Your name and traveller details" line={`Only when ${agentName} books, sent straight from Talyvor`} />
+      </RowCard>
       <SubHead>{`${p.name} never gets`}</SubHead>
-      <Card white tight>
-        <FactRow first icon="x" title={`Your balance, your other agents or your ${biometricName === 'Face ID' ? 'Face ID' : 'fingerprint'}`} sub="And nothing from your chats" />
-      </Card>
+      <RowCard>
+        <SheetRow first icon="x" title={`Your balance, your other agents or your ${biometricName === 'Face ID' ? 'Face ID' : 'fingerprint'}`} line="And nothing from your chats" />
+      </RowCard>
     </>
   )
 }
@@ -249,13 +240,8 @@ export function ServiceSheet({ agent, p, current, onClose, onChanged }: { agent:
     return (
       <BottomSheet visible edge={false} onClose={onClose} testID="svc-manage">
         <View style={{ gap: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>
-              {p.name}
-            </Text>
-            <MoneyLabel capability={HOME_MONEY} />
-          </View>
-          <SheetHead p={p} />
+          <SheetTitle>{p.name}</SheetTitle>
+          <SheetHead p={p} bold={serviceChip(p, current)} line={serviceSub(p)} />
           <Abilities
             agentName={agent.name}
             p={p}
@@ -264,7 +250,7 @@ export function ServiceSheet({ agent, p, current, onClose, onChanged }: { agent:
             onBook={(on) => apply(grantOf(current.limit_minor, on))}
           />
           <LimitPick currency={current.currency} value={current.limit_minor} held={current.limit_minor} disabled={ch.busy} onPick={(n) => n !== current.limit_minor && apply(grantOf(n, current.abilities.includes('book')))} />
-          <Body muted style={{ fontSize: 13 }}>{`More for ${agent.name} needs ${biometricName}. Less takes effect at once.`}</Body>
+          <Body muted style={{ fontSize: 13.5, paddingHorizontal: 4 }}>{`More for ${agent.name} needs ${biometricName}. Less takes effect at once.`}</Body>
           {keyOff}
           {failed}
           <Button variant="secondary" icon="x" label="Disconnect" disabled={ch.busy} testID="svc-disconnect" onPress={() => void ch.disconnect()} />
@@ -277,11 +263,8 @@ export function ServiceSheet({ agent, p, current, onClose, onChanged }: { agent:
   return (
     <BottomSheet visible onClose={onClose} testID="svc-connect">
       <View style={{ gap: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <Text accessibilityRole="header" style={{ flexShrink: 1, fontFamily: fonts.display, fontSize: 24, color: c.ink }}>{`Connect ${p.name}?`}</Text>
-          <MoneyLabel capability={HOME_MONEY} />
-        </View>
-        <SheetHead p={p} />
+        <SheetTitle>{`Connect ${p.name}?`}</SheetTitle>
+        <SheetHead p={p} bold={p.name} line={serviceSub(p)} />
         <Abilities agentName={agent.name} p={p} book={book} disabled={ch.busy} onBook={setBook} />
         <LimitPick currency={currency} value={limit} disabled={ch.busy} onPick={setLimit} />
         <GetsNeverGets p={p} agentName={agent.name} />
@@ -326,11 +309,11 @@ export function ServiceSoon({ agentName, p, onClose }: { agentName: string; p: S
   return (
     <BottomSheet visible edge={false} onClose={onClose} testID="svc-soon">
       <View style={{ gap: 12 }}>
-        <SheetHead p={p} />
-        <Chip>Not yet</Chip>
-        <Body>{`${p.name} has no door for agents yet. Talyvor only uses a service’s official door, so ${agentName} can’t search or book there.`}</Body>
+        <SheetTitle>{p.name}</SheetTitle>
+        <SheetHead p={p} bold="Not yet" line={lineOf(p)} />
+        <Body muted>{`${p.name} has no door for agents yet. Talyvor only uses a service’s official door, so ${agentName} can’t search or book there.`}</Body>
         {refusal ? <Body style={{ color: c.critical }}>{refusal}</Body> : null}
-        <Button primary={!told} variant={told ? 'secondary' : 'primary'} icon={told ? 'check' : 'bell'} label={told ? 'We tell you when it opens' : 'Tell me when'} disabled={told || busy} testID="svc-tell" onPress={() => void tell()} />
+        <Button variant={told ? 'secondary' : 'primary'} icon={told ? 'check' : 'bell'} label={told ? 'We tell you when it opens' : 'Tell me when'} disabled={told || busy} testID="svc-tell" onPress={() => void tell()} />
         <Button variant="secondary" label="Close" onPress={onClose} />
       </View>
     </BottomSheet>
@@ -354,25 +337,27 @@ export function ServiceCard({ s, agent, onChanged }: { s: ServiceSuggestion; age
   const p = s.service
   if (s.connection) {
     return (
-      <View testID="thread-service-connected" style={{ alignSelf: 'center', maxWidth: 340, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 14, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
-        <Icon name="link" size={14} color={c.ink2} />
-        <Text style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12.5, color: c.ink }}>{`You connected ${p.name} · ${serviceChip(p, s.connection)} · ${clockAt(s.connection.connected_at)}`}</Text>
+      <View testID="thread-service-connected" style={{ alignSelf: 'center', maxWidth: 320, flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: 2, borderRadius: 14, paddingVertical: 5, paddingHorizontal: 11, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
+        <Icon name="link" size={14} color={c.ink} />
+        <Text style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12, lineHeight: 16, color: c.ink }}>{`You connected ${p.name} · ${serviceChip(p, s.connection)} · ${clockAt(s.connection.connected_at)}`}</Text>
       </View>
     )
   }
   return (
     <OnSolid>
-      <View testID="thread-service" accessibilityLabel="A service to connect" style={{ alignSelf: 'flex-start', width: 340, maxWidth: '100%', borderRadius: 22, padding: 16, gap: 12, backgroundColor: c.page, boxShadow: '0 1px 2px rgba(17,18,22,0.06), 0 10px 28px rgba(17,18,22,0.07)' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Icon name="link" size={16} color={c.ink2} />
-          <Text style={{ flex: 1, fontFamily: fonts.uiBold, fontSize: 12, letterSpacing: 0.6, color: c.ink2 }}>SERVICE</Text>
+      <View testID="thread-service" accessibilityLabel="A service to connect" style={{ alignSelf: 'flex-start', width: 318, maxWidth: '100%', borderRadius: 22, paddingTop: 12, paddingHorizontal: 14, paddingBottom: 14, gap: 10, backgroundColor: c.page, boxShadow: `0 0 0 1px ${c.line}, 0 16px 32px -24px rgba(17,18,22,0.5)` }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Icon name="link" size={14} color={c.ink2} />
+            <Text style={{ fontFamily: fonts.uiBold, fontSize: 12, letterSpacing: 0.48, textTransform: 'uppercase', color: c.ink2 }}>Service</Text>
+          </View>
           <Chip dot>{p.status === 'live' ? 'Not connected' : 'Not yet'}</Chip>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <ServiceTile name={p.name} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <ServiceTile p={p} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{p.name}</Text>
-            <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>{serviceSub(p)}</Text>
+            <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink2 }}>{serviceSub(p)}</Text>
           </View>
         </View>
         <Button primary label="See what it asks" testID="thread-service-open" onPress={() => setOpen(true)} />
@@ -406,25 +391,27 @@ export function ItsServices({ agent }: { agent: Who }) {
         <Body muted>{`${agent.name}’s services could not be read just now.`}</Body>
       ) : list ? (
         <>
-          <Card white tight testID="acard-services">
+          <RowCard testID="acard-services">
             {list.services.map((p, i) => {
               const chip = serviceChip(p, connection(p.id))
               const ink = chip === 'Search and book'
               return (
-                <Press key={p.id} kind="row" testID="svc-row" accessibilityRole="button" accessibilityLabel={`${p.name}, ${chip}`} onPress={() => setOpen(p.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: c.line }}>
-                  <ServiceTile name={p.name} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ fontFamily: fonts.uiMedium, fontSize: 16, color: c.ink }}>{p.name}</Text>
-                    <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink3 }}>{serviceSub(p)}</Text>
-                  </View>
-                  <View testID="svc-chip" style={{ height: 28, justifyContent: 'center', borderRadius: 14, paddingHorizontal: 11, backgroundColor: ink ? c.primary : 'transparent', boxShadow: ink ? undefined : `inset 0 0 0 1px ${c.line}` }}>
-                    <Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: ink ? c.onPrimary : chip === 'Not yet' ? c.ink3 : c.ink }}>{chip}</Text>
+                <Press key={p.id} kind="row" testID="svc-row" accessibilityRole="button" accessibilityLabel={`${p.name}, ${chip}`} onPress={() => setOpen(p.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68 }}>
+                  <ServiceTile p={p} />
+                  <View style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: c.hairline }}>
+                    <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                      <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{p.name}</Text>
+                      {lineOf(p) ? <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink3 }}>{lineOf(p)}</Text> : null}
+                    </View>
+                    <View testID="svc-chip" style={{ height: 24, justifyContent: 'center', borderRadius: 12, paddingHorizontal: 10, backgroundColor: ink ? c.ink : c.cloud2, boxShadow: ink ? undefined : `inset 0 0 0 1px ${alpha(c.ink, 0.08)}` }}>
+                      <Text numberOfLines={1} style={{ fontFamily: fonts.uiMedium, fontSize: 12, color: ink ? c.page : c.ink2 }}>{chip}</Text>
+                    </View>
                   </View>
                 </Press>
               )
             })}
-          </Card>
-          <Body muted style={{ fontSize: 13 }}>{`${agent.name} can use a service only where it says so here. One tap disconnects.`}</Body>
+          </RowCard>
+          <Body muted style={{ fontSize: 13.5, paddingHorizontal: 4 }}>{`${agent.name} can use a service only where it says so here. One tap disconnects.`}</Body>
         </>
       ) : null}
       {opened ? <ServiceSheets agent={agent} p={opened} current={connection(opened.id)} onClose={() => setOpen(null)} onChanged={load} /> : null}

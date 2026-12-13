@@ -1,0 +1,2443 @@
+[
+ {
+  "route": "/chats/agt_research",
+  "screen": "b57-274",
+  "name": "card",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "61",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Can you book trains too?",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "62",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Not yet. For trains I can reach Tramline Rail. Connect it and I can search and book there, inside a limit you set.",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "service",
+      "at": "2026-10-22T08:43:00Z",
+      "service": {
+       "id": "sg_1",
+       "service": {
+        "id": "svc_tr",
+        "name": "Tramline Rail",
+        "kind": "flights",
+        "door": "talyvor",
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "mode": "test",
+        "status": "live",
+        "tell_me_when": false
+       },
+       "connection": null,
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR"
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b57-274",
+  "name": "card",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "61",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Can you book trains too?",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "62",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Not yet. For trains I can reach Tramline Rail. Connect it and I can search and book there, inside a limit you set.",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "service",
+      "at": "2026-10-22T08:43:00Z",
+      "service": {
+       "id": "sg_1",
+       "service": {
+        "id": "svc_tr",
+        "name": "Tramline Rail",
+        "kind": "flights",
+        "door": "talyvor",
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "mode": "test",
+        "status": "live",
+        "tell_me_when": false
+       },
+       "connection": null,
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR",
+  "dark": true
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b57-274",
+  "name": "connect",
+  "phoneKey": true,
+  "press": [
+   "See what it asks"
+  ],
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "61",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Can you book trains too?",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "62",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Not yet. For trains I can reach Tramline Rail. Connect it and I can search and book there, inside a limit you set.",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "service",
+      "at": "2026-10-22T08:43:00Z",
+      "service": {
+       "id": "sg_1",
+       "service": {
+        "id": "svc_tr",
+        "name": "Tramline Rail",
+        "kind": "flights",
+        "door": "talyvor",
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "mode": "test",
+        "status": "live",
+        "tell_me_when": false
+       },
+       "connection": null,
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR"
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b57-274",
+  "name": "connect",
+  "phoneKey": true,
+  "press": [
+   "See what it asks"
+  ],
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "61",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Can you book trains too?",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "62",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Not yet. For trains I can reach Tramline Rail. Connect it and I can search and book there, inside a limit you set.",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "service",
+      "at": "2026-10-22T08:43:00Z",
+      "service": {
+       "id": "sg_1",
+       "service": {
+        "id": "svc_tr",
+        "name": "Tramline Rail",
+        "kind": "flights",
+        "door": "talyvor",
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "mode": "test",
+        "status": "live",
+        "tell_me_when": false
+       },
+       "connection": null,
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR",
+  "dark": true
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b57-274",
+  "name": "connect-lower",
+  "phoneKey": true,
+  "press": [
+   "See what it asks"
+  ],
+  "scroll": "Not now",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "61",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Can you book trains too?",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "62",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Not yet. For trains I can reach Tramline Rail. Connect it and I can search and book there, inside a limit you set.",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "service",
+      "at": "2026-10-22T08:43:00Z",
+      "service": {
+       "id": "sg_1",
+       "service": {
+        "id": "svc_tr",
+        "name": "Tramline Rail",
+        "kind": "flights",
+        "door": "talyvor",
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "mode": "test",
+        "status": "live",
+        "tell_me_when": false
+       },
+       "connection": null,
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR"
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b57-274",
+  "name": "connect-lower",
+  "phoneKey": true,
+  "press": [
+   "See what it asks"
+  ],
+  "scroll": "Not now",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "61",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Can you book trains too?",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "62",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Not yet. For trains I can reach Tramline Rail. Connect it and I can search and book there, inside a limit you set.",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "service",
+      "at": "2026-10-22T08:43:00Z",
+      "service": {
+       "id": "sg_1",
+       "service": {
+        "id": "svc_tr",
+        "name": "Tramline Rail",
+        "kind": "flights",
+        "door": "talyvor",
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "mode": "test",
+        "status": "live",
+        "tell_me_when": false
+       },
+       "connection": null,
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR",
+  "dark": true
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b57-274",
+  "name": "connected",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "61",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Can you book trains too?",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "62",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Not yet. For trains I can reach Tramline Rail. Connect it and I can search and book there, inside a limit you set.",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "service",
+      "at": "2026-10-22T08:43:00Z",
+      "service": {
+       "id": "sg_1",
+       "service": {
+        "id": "svc_tr",
+        "name": "Tramline Rail",
+        "kind": "flights",
+        "door": "talyvor",
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "mode": "test",
+        "status": "live",
+        "tell_me_when": false
+       },
+       "connection": {
+        "service": {
+         "id": "svc_tr",
+         "name": "Tramline Rail",
+         "kind": "flights",
+         "door": "talyvor",
+         "abilities": [
+          "search",
+          "book"
+         ],
+         "mode": "test",
+         "status": "live",
+         "tell_me_when": false
+        },
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "limit_minor": 30000,
+        "currency": "USD",
+        "connected_at": "2026-10-22T08:44:00Z"
+       },
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:44:00Z",
+      "message": {
+       "id": "63",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Connected. I can search and book trains now, up to $300.00 a booking. Changes and cancellations stay with you.",
+       "created_at": "2026-10-22T08:44:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR"
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b57-274",
+  "name": "connected",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "61",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Can you book trains too?",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "62",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Not yet. For trains I can reach Tramline Rail. Connect it and I can search and book there, inside a limit you set.",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "service",
+      "at": "2026-10-22T08:43:00Z",
+      "service": {
+       "id": "sg_1",
+       "service": {
+        "id": "svc_tr",
+        "name": "Tramline Rail",
+        "kind": "flights",
+        "door": "talyvor",
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "mode": "test",
+        "status": "live",
+        "tell_me_when": false
+       },
+       "connection": {
+        "service": {
+         "id": "svc_tr",
+         "name": "Tramline Rail",
+         "kind": "flights",
+         "door": "talyvor",
+         "abilities": [
+          "search",
+          "book"
+         ],
+         "mode": "test",
+         "status": "live",
+         "tell_me_when": false
+        },
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "limit_minor": 30000,
+        "currency": "USD",
+        "connected_at": "2026-10-22T08:44:00Z"
+       },
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:44:00Z",
+      "message": {
+       "id": "63",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Connected. I can search and book trains now, up to $300.00 a booking. Changes and cancellations stay with you.",
+       "created_at": "2026-10-22T08:44:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR",
+  "dark": true
+ },
+ {
+  "route": "/agent-card/agt_research",
+  "screen": "b57-274",
+  "name": "its-services",
+  "phoneKey": true,
+  "scroll": "Its services",
+  "answers": {
+   "/api/services": {
+    "services": [
+     {
+      "id": "svc_ht",
+      "name": "Harbour Trips",
+      "kind": "stays",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ot",
+      "name": "Orbit Tickets",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_lt",
+      "name": "Lune Tables",
+      "kind": "tables",
+      "door": "own_account",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ac",
+      "name": "Atelier Clay",
+      "kind": "other",
+      "door": "business",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_cm",
+      "name": "City Museums",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_tr",
+      "name": "Tramline Rail",
+      "kind": "flights",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_bf",
+      "name": "Blue Ferry",
+      "kind": "other",
+      "door": "talyvor",
+      "abilities": [],
+      "mode": "test",
+      "status": "not_yet",
+      "tell_me_when": false
+     }
+    ]
+   },
+   "/api/agents/agt_research/services": {
+    "agent_id": "agt_research",
+    "services": [
+     {
+      "service": {
+       "id": "svc_ht",
+       "name": "Harbour Trips",
+       "kind": "stays",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ot",
+       "name": "Orbit Tickets",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_lt",
+       "name": "Lune Tables",
+       "kind": "tables",
+       "door": "own_account",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ac",
+       "name": "Atelier Clay",
+       "kind": "other",
+       "door": "business",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_cm",
+       "name": "City Museums",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search"
+      ],
+      "limit_minor": 10000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR"
+ },
+ {
+  "route": "/agent-card/agt_research",
+  "screen": "b57-274",
+  "name": "its-services-lower",
+  "phoneKey": true,
+  "scroll": "Research can use a service only where it says so here. One tap disconnects.",
+  "answers": {
+   "/api/services": {
+    "services": [
+     {
+      "id": "svc_ht",
+      "name": "Harbour Trips",
+      "kind": "stays",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ot",
+      "name": "Orbit Tickets",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_lt",
+      "name": "Lune Tables",
+      "kind": "tables",
+      "door": "own_account",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ac",
+      "name": "Atelier Clay",
+      "kind": "other",
+      "door": "business",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_cm",
+      "name": "City Museums",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_tr",
+      "name": "Tramline Rail",
+      "kind": "flights",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_bf",
+      "name": "Blue Ferry",
+      "kind": "other",
+      "door": "talyvor",
+      "abilities": [],
+      "mode": "test",
+      "status": "not_yet",
+      "tell_me_when": false
+     }
+    ]
+   },
+   "/api/agents/agt_research/services": {
+    "agent_id": "agt_research",
+    "services": [
+     {
+      "service": {
+       "id": "svc_ht",
+       "name": "Harbour Trips",
+       "kind": "stays",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ot",
+       "name": "Orbit Tickets",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_lt",
+       "name": "Lune Tables",
+       "kind": "tables",
+       "door": "own_account",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ac",
+       "name": "Atelier Clay",
+       "kind": "other",
+       "door": "business",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_cm",
+       "name": "City Museums",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search"
+      ],
+      "limit_minor": 10000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR"
+ },
+ {
+  "route": "/agent-card/agt_research",
+  "screen": "b57-274",
+  "name": "its-services",
+  "phoneKey": true,
+  "scroll": "Its services",
+  "answers": {
+   "/api/services": {
+    "services": [
+     {
+      "id": "svc_ht",
+      "name": "Harbour Trips",
+      "kind": "stays",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ot",
+      "name": "Orbit Tickets",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_lt",
+      "name": "Lune Tables",
+      "kind": "tables",
+      "door": "own_account",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ac",
+      "name": "Atelier Clay",
+      "kind": "other",
+      "door": "business",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_cm",
+      "name": "City Museums",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_tr",
+      "name": "Tramline Rail",
+      "kind": "flights",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_bf",
+      "name": "Blue Ferry",
+      "kind": "other",
+      "door": "talyvor",
+      "abilities": [],
+      "mode": "test",
+      "status": "not_yet",
+      "tell_me_when": false
+     }
+    ]
+   },
+   "/api/agents/agt_research/services": {
+    "agent_id": "agt_research",
+    "services": [
+     {
+      "service": {
+       "id": "svc_ht",
+       "name": "Harbour Trips",
+       "kind": "stays",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ot",
+       "name": "Orbit Tickets",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_lt",
+       "name": "Lune Tables",
+       "kind": "tables",
+       "door": "own_account",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ac",
+       "name": "Atelier Clay",
+       "kind": "other",
+       "door": "business",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_cm",
+       "name": "City Museums",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search"
+      ],
+      "limit_minor": 10000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR",
+  "dark": true
+ },
+ {
+  "route": "/agent-card/agt_research",
+  "screen": "b57-274",
+  "name": "its-services-lower",
+  "phoneKey": true,
+  "scroll": "Research can use a service only where it says so here. One tap disconnects.",
+  "answers": {
+   "/api/services": {
+    "services": [
+     {
+      "id": "svc_ht",
+      "name": "Harbour Trips",
+      "kind": "stays",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ot",
+      "name": "Orbit Tickets",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_lt",
+      "name": "Lune Tables",
+      "kind": "tables",
+      "door": "own_account",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ac",
+      "name": "Atelier Clay",
+      "kind": "other",
+      "door": "business",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_cm",
+      "name": "City Museums",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_tr",
+      "name": "Tramline Rail",
+      "kind": "flights",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_bf",
+      "name": "Blue Ferry",
+      "kind": "other",
+      "door": "talyvor",
+      "abilities": [],
+      "mode": "test",
+      "status": "not_yet",
+      "tell_me_when": false
+     }
+    ]
+   },
+   "/api/agents/agt_research/services": {
+    "agent_id": "agt_research",
+    "services": [
+     {
+      "service": {
+       "id": "svc_ht",
+       "name": "Harbour Trips",
+       "kind": "stays",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ot",
+       "name": "Orbit Tickets",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_lt",
+       "name": "Lune Tables",
+       "kind": "tables",
+       "door": "own_account",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ac",
+       "name": "Atelier Clay",
+       "kind": "other",
+       "door": "business",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_cm",
+       "name": "City Museums",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search"
+      ],
+      "limit_minor": 10000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR",
+  "dark": true
+ },
+ {
+  "route": "/agent-card/agt_research",
+  "screen": "b57-274",
+  "name": "manage",
+  "phoneKey": true,
+  "scroll": "Its services",
+  "press": [
+   "Harbour Trips, Search and book"
+  ],
+  "answers": {
+   "/api/services": {
+    "services": [
+     {
+      "id": "svc_ht",
+      "name": "Harbour Trips",
+      "kind": "stays",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ot",
+      "name": "Orbit Tickets",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_lt",
+      "name": "Lune Tables",
+      "kind": "tables",
+      "door": "own_account",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ac",
+      "name": "Atelier Clay",
+      "kind": "other",
+      "door": "business",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_cm",
+      "name": "City Museums",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_tr",
+      "name": "Tramline Rail",
+      "kind": "flights",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_bf",
+      "name": "Blue Ferry",
+      "kind": "other",
+      "door": "talyvor",
+      "abilities": [],
+      "mode": "test",
+      "status": "not_yet",
+      "tell_me_when": false
+     }
+    ]
+   },
+   "/api/agents/agt_research/services": {
+    "agent_id": "agt_research",
+    "services": [
+     {
+      "service": {
+       "id": "svc_ht",
+       "name": "Harbour Trips",
+       "kind": "stays",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ot",
+       "name": "Orbit Tickets",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_lt",
+       "name": "Lune Tables",
+       "kind": "tables",
+       "door": "own_account",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ac",
+       "name": "Atelier Clay",
+       "kind": "other",
+       "door": "business",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_cm",
+       "name": "City Museums",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search"
+      ],
+      "limit_minor": 10000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR"
+ },
+ {
+  "route": "/agent-card/agt_research",
+  "screen": "b57-274",
+  "name": "manage",
+  "phoneKey": true,
+  "scroll": "Its services",
+  "press": [
+   "Harbour Trips, Search and book"
+  ],
+  "answers": {
+   "/api/services": {
+    "services": [
+     {
+      "id": "svc_ht",
+      "name": "Harbour Trips",
+      "kind": "stays",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ot",
+      "name": "Orbit Tickets",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_lt",
+      "name": "Lune Tables",
+      "kind": "tables",
+      "door": "own_account",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ac",
+      "name": "Atelier Clay",
+      "kind": "other",
+      "door": "business",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_cm",
+      "name": "City Museums",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_tr",
+      "name": "Tramline Rail",
+      "kind": "flights",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_bf",
+      "name": "Blue Ferry",
+      "kind": "other",
+      "door": "talyvor",
+      "abilities": [],
+      "mode": "test",
+      "status": "not_yet",
+      "tell_me_when": false
+     }
+    ]
+   },
+   "/api/agents/agt_research/services": {
+    "agent_id": "agt_research",
+    "services": [
+     {
+      "service": {
+       "id": "svc_ht",
+       "name": "Harbour Trips",
+       "kind": "stays",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ot",
+       "name": "Orbit Tickets",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_lt",
+       "name": "Lune Tables",
+       "kind": "tables",
+       "door": "own_account",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ac",
+       "name": "Atelier Clay",
+       "kind": "other",
+       "door": "business",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_cm",
+       "name": "City Museums",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search"
+      ],
+      "limit_minor": 10000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR",
+  "dark": true
+ },
+ {
+  "route": "/agent-card/agt_research",
+  "screen": "b57-274",
+  "name": "not-yet",
+  "phoneKey": true,
+  "scroll": "Its services",
+  "press": [
+   "Blue Ferry, Not yet"
+  ],
+  "answers": {
+   "/api/services": {
+    "services": [
+     {
+      "id": "svc_ht",
+      "name": "Harbour Trips",
+      "kind": "stays",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ot",
+      "name": "Orbit Tickets",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_lt",
+      "name": "Lune Tables",
+      "kind": "tables",
+      "door": "own_account",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ac",
+      "name": "Atelier Clay",
+      "kind": "other",
+      "door": "business",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_cm",
+      "name": "City Museums",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_tr",
+      "name": "Tramline Rail",
+      "kind": "flights",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_bf",
+      "name": "Blue Ferry",
+      "kind": "other",
+      "door": "talyvor",
+      "abilities": [],
+      "mode": "test",
+      "status": "not_yet",
+      "tell_me_when": false
+     }
+    ]
+   },
+   "/api/agents/agt_research/services": {
+    "agent_id": "agt_research",
+    "services": [
+     {
+      "service": {
+       "id": "svc_ht",
+       "name": "Harbour Trips",
+       "kind": "stays",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ot",
+       "name": "Orbit Tickets",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_lt",
+       "name": "Lune Tables",
+       "kind": "tables",
+       "door": "own_account",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ac",
+       "name": "Atelier Clay",
+       "kind": "other",
+       "door": "business",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_cm",
+       "name": "City Museums",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search"
+      ],
+      "limit_minor": 10000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR"
+ },
+ {
+  "route": "/agent-card/agt_research",
+  "screen": "b57-274",
+  "name": "not-yet",
+  "phoneKey": true,
+  "scroll": "Its services",
+  "press": [
+   "Blue Ferry, Not yet"
+  ],
+  "answers": {
+   "/api/services": {
+    "services": [
+     {
+      "id": "svc_ht",
+      "name": "Harbour Trips",
+      "kind": "stays",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ot",
+      "name": "Orbit Tickets",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_lt",
+      "name": "Lune Tables",
+      "kind": "tables",
+      "door": "own_account",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_ac",
+      "name": "Atelier Clay",
+      "kind": "other",
+      "door": "business",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_cm",
+      "name": "City Museums",
+      "kind": "events",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_tr",
+      "name": "Tramline Rail",
+      "kind": "flights",
+      "door": "talyvor",
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "mode": "test",
+      "status": "live",
+      "tell_me_when": false
+     },
+     {
+      "id": "svc_bf",
+      "name": "Blue Ferry",
+      "kind": "other",
+      "door": "talyvor",
+      "abilities": [],
+      "mode": "test",
+      "status": "not_yet",
+      "tell_me_when": false
+     }
+    ]
+   },
+   "/api/agents/agt_research/services": {
+    "agent_id": "agt_research",
+    "services": [
+     {
+      "service": {
+       "id": "svc_ht",
+       "name": "Harbour Trips",
+       "kind": "stays",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ot",
+       "name": "Orbit Tickets",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_lt",
+       "name": "Lune Tables",
+       "kind": "tables",
+       "door": "own_account",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_ac",
+       "name": "Atelier Clay",
+       "kind": "other",
+       "door": "business",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search",
+       "book"
+      ],
+      "limit_minor": 30000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     },
+     {
+      "service": {
+       "id": "svc_cm",
+       "name": "City Museums",
+       "kind": "events",
+       "door": "talyvor",
+       "abilities": [
+        "search",
+        "book"
+       ],
+       "mode": "test",
+       "status": "live",
+       "tell_me_when": false
+      },
+      "abilities": [
+       "search"
+      ],
+      "limit_minor": 10000,
+      "currency": "USD",
+      "connected_at": "2026-10-22T08:44:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR",
+  "dark": true
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b57-274",
+  "name": "no-key",
+  "press": [
+   "See what it asks"
+  ],
+  "scroll": "Not now",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "61",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Can you book trains too?",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "62",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Not yet. For trains I can reach Tramline Rail. Connect it and I can search and book there, inside a limit you set.",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "service",
+      "at": "2026-10-22T08:43:00Z",
+      "service": {
+       "id": "sg_1",
+       "service": {
+        "id": "svc_tr",
+        "name": "Tramline Rail",
+        "kind": "flights",
+        "door": "talyvor",
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "mode": "test",
+        "status": "live",
+        "tell_me_when": false
+       },
+       "connection": null,
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR"
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b57-274",
+  "name": "no-key",
+  "press": [
+   "See what it asks"
+  ],
+  "scroll": "Not now",
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "61",
+       "author": "owner",
+       "author_id": "usr_maya",
+       "body": "Can you book trains too?",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T08:43:00Z",
+      "message": {
+       "id": "62",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "Not yet. For trains I can reach Tramline Rail. Connect it and I can search and book there, inside a limit you set.",
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     },
+     {
+      "kind": "service",
+      "at": "2026-10-22T08:43:00Z",
+      "service": {
+       "id": "sg_1",
+       "service": {
+        "id": "svc_tr",
+        "name": "Tramline Rail",
+        "kind": "flights",
+        "door": "talyvor",
+        "abilities": [
+         "search",
+         "book"
+        ],
+        "mode": "test",
+        "status": "live",
+        "tell_me_when": false
+       },
+       "connection": null,
+       "created_at": "2026-10-22T08:43:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 14 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-14-*), which this tool cannot drive; the approved drawings are on the PR",
+  "dark": true
+ }
+]

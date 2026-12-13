@@ -482,7 +482,7 @@ export function Attachments({ agentId, list, mine }: { agentId: string; list: re
 }
 
 /** A sheet's title with the Sandbox label at its end, as the reference's sheets draw it (B57.266). */
-function SheetTitle({ children }: { children: string }) {
+export function SheetTitle({ children }: { children: string }) {
   const { c } = useTheme()
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
@@ -495,7 +495,7 @@ function SheetTitle({ children }: { children: string }) {
 }
 
 /** A sheet's rows in one frosted card, as the reference's .card of rows (B57.265's PickCard). */
-function RowCard({ testID, children }: { testID?: string; children: ReactNode }) {
+export function RowCard({ testID, children }: { testID?: string; children: ReactNode }) {
   return (
     <Card tight testID={testID}>
       <View style={{ marginVertical: -10, marginHorizontal: -2 }}>{children}</View>
@@ -504,7 +504,7 @@ function RowCard({ testID, children }: { testID?: string; children: ReactNode })
 }
 
 /** The round tile at a row's start. */
-function RowTile({ icon }: { icon: IconName }) {
+export function RowTile({ icon }: { icon: IconName }) {
   const { c } = useTheme()
   return (
     <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
@@ -515,7 +515,7 @@ function RowTile({ icon }: { icon: IconName }) {
 
 /** One row of a sheet's card: its tile, the title and its line, and the chevron or what sits at its end, with a hairline
  * over every row but the first. */
-function SheetRow({ icon, tile, title, line, end, onPress, disabled, first, testID }: { icon: IconName; tile?: ReactNode; title: string; line: string; end?: ReactNode; onPress?: () => void; disabled?: boolean; first?: boolean; testID?: string }) {
+export function SheetRow({ icon, tile, title, line, end, onPress, disabled, first, testID }: { icon: IconName; tile?: ReactNode; title: string; line: string; end?: ReactNode; onPress?: () => void; disabled?: boolean; first?: boolean; testID?: string }) {
   const { c } = useTheme()
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, opacity: disabled ? 0.45 : 1 }}>
@@ -539,7 +539,7 @@ function SheetRow({ icon, tile, title, line, end, onPress, disabled, first, test
 }
 
 /** A switch on a sheet's card with its tile, as the reference's "What the page shows" rows. */
-function SwitchRow({ icon, first, ...toggle }: { icon: IconName; first?: boolean } & Parameters<typeof Toggle>[0]) {
+export function SwitchRow({ icon, first, ...toggle }: { icon: IconName; first?: boolean } & Parameters<typeof Toggle>[0]) {
   const { c } = useTheme()
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68 }}>
