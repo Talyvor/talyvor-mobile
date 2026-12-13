@@ -2,6 +2,7 @@ import { formatMinor, type ChatPerson, type ChatRow } from '@talyvor/bff-client'
 
 import type { PaidRecord } from './chat-money'
 import type { IconName } from './components/icon'
+import type { GroupSummary } from './group-chat'
 import type { Line, PersonChatSummary } from './person-chat'
 
 // B68.34 — people in the chat list (CHAT-DESIGN.md section 2). Lens's /api/chats has agents, Rooms and Talyvor Help; a
@@ -18,8 +19,27 @@ const minutes = (ms: number) => {
 /** A person's row in the chat list. */
 export type PersonChatRow = { kind: 'person'; id: string; name: string; handle: string; preview: string; icon: IconName | null; at: string | null; waiting: 0; unread: number }
 
-/** Any row of the chat list: Lens's, or a person's made on the phone. */
-export type ListRow = ChatRow | PersonChatRow
+/** B68.43 — a group's row in the chat list, made on the phone from the group it decrypted. */
+export type GroupChatRow = { kind: 'group'; id: string; name: string; preview: string; icon: IconName | null; at: string | null; waiting: 0; unread: number }
+
+/** Any row of the chat list: Lens's, or a person's or a group's made on the phone. */
+export type ListRow = ChatRow | PersonChatRow | GroupChatRow
+
+/** B68.43 — one row for each group this phone holds: its last line, with the sender's name before it. */
+export function groupRows(groups: readonly GroupSummary[]): GroupChatRow[] {
+  return groups.map((g) => {
+    const last = g.last
+    let preview = ''
+    let icon: IconName | null = null
+    if (last?.said.t === 'member') preview = last.words ?? ''
+    else if (last) {
+      const said = personPreview(last, last.name ?? '')
+      preview = last.from === 'them' && last.name ? `${firstName(last.name)}: ${said.words}` : said.words
+      icon = said.icon
+    }
+    return { kind: 'group', id: g.group, name: g.name || 'Group', preview, icon, at: last?.at ?? null, waiting: 0, unread: g.unread }
+  })
+}
 
 /** What a person's row says on its second line, and its icon (section 2's table). A payment is said from Lens's record
  * of it; until that is read, the line says only that there was one. */
@@ -68,7 +88,7 @@ export function personRows(contacts: readonly ChatPerson[], chats: Record<string
 
 /** Lens's rows with the people's in, in section 2's order: requests waiting first (Lens's own order), then the newest,
  * Talyvor Help last. A person's chat with nothing in it yet comes after every chat that has. */
-export function withPeople(rows: readonly ChatRow[], people: readonly PersonChatRow[]): ListRow[] {
+export function withPeople(rows: readonly ChatRow[], people: readonly (PersonChatRow | GroupChatRow)[]): ListRow[] {
   const time = (r: ListRow) => (r.at ? Date.parse(r.at) : -Infinity)
   const waiting = rows.filter((r) => r.waiting > 0)
   const help = rows.filter((r) => r.kind === 'help')
@@ -77,7 +97,7 @@ export function withPeople(rows: readonly ChatRow[], people: readonly PersonChat
   // than, so the people stay newest first among themselves.
   const out: ListRow[] = [...rest]
   for (const p of [...people].sort((a, b) => time(b) - time(a))) {
-    const i = out.findIndex((r) => r.kind !== 'person' && time(r) < time(p))
+    const i = out.findIndex((r) => r.kind !== 'person' && r.kind !== 'group' && time(r) < time(p))
     if (i < 0) out.push(p)
     else out.splice(i, 0, p)
   }

@@ -1,4 +1,4 @@
-import type { BffClient } from '@talyvor/bff-client'
+import type { BffClient, ChatGroupEvent } from '@talyvor/bff-client'
 import { aesDecryptAsync, aesEncryptAsync, AESEncryptionKey, AESSealedData, CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto'
 import { File, Paths } from 'expo-file-system'
 
@@ -38,15 +38,27 @@ export type Said =
   // B69.38 — a shared plan. The message carries only the plan's link: the card is drawn from Lens's read of that link
   // (B69.4), never from the message, and `words` is the link as it came, shown as text when it reads as no plan.
   | { t: 'plan'; token: string; words: string }
+  // B68.43 — a group's key and name, sent by an admin's phone after it adds people; never a line of the chat. And a
+  // membership change, Lens's event drawn as a centred line.
+  | { t: 'group'; key: string; name: string }
+  | { t: 'member'; event: ChatGroupEvent }
 
 export type MediaSaid = Extract<Said, { media: Media }>
 
-export type Line = { key: string; at: string; from: 'me' | 'them' | 'talyvor'; said: Said }
+/** `by`: in a group, the identity of the device that sent it (B68.43). */
+export type Line = { key: string; at: string; from: 'me' | 'them' | 'talyvor'; said: Said; by?: string }
+
+/** B68.43 — a group as this phone holds it (group-chat.ts): its lines, what was read, the last membership event drawn, and
+ * the key its name is sealed under, from the group's own message. */
+export type GroupChatHeld = { group: string; after: number; lines: Line[]; read: number; events: number; key?: string; name?: string; names?: Record<string, string>; me?: string }
 
 type PersonChat = { group: string; after: number; lines: Line[]; read: number; devices: string[] }
 /** `plans`: the plan links this phone has read as a live plan (B69.38). One of them that later reads as no plan was
  * switched off ("No longer shared"); a link never read as a plan was never one, and stays text. */
-type Store = { v: 1; welcomes: number; groups: Record<string, string[]>; people: Record<string, PersonChat>; plans?: string[] }
+type Store = { v: 1; welcomes: number; groups: Record<string, string[]>; people: Record<string, PersonChat>; plans?: string[]; chats?: Record<string, GroupChatHeld> }
+
+/** B68.43 — the chat history this phone holds, for group-chat.ts: groups keep theirs under `chats`, by group id. */
+export type ChatStore = Store
 
 const utf8 = (s: string) => toBase64url(new TextEncoder().encode(s))
 
@@ -67,7 +79,7 @@ async function device(): Promise<string> {
   return id
 }
 
-async function load(): Promise<Store> {
+export async function load(): Promise<Store> {
   const raw = await loadChatStore()
   if (raw) {
     const s = JSON.parse(raw) as Store
@@ -78,7 +90,7 @@ async function load(): Promise<Store> {
 
 // One change to the history at a time: a send and a read of the chat may overlap.
 let queue: Promise<unknown> = Promise.resolve()
-function locked<T>(f: () => Promise<T>): Promise<T> {
+export function locked<T>(f: () => Promise<T>): Promise<T> {
   const next = queue.then(f, f)
   queue = next.catch(() => undefined)
   return next
@@ -140,6 +152,7 @@ export function readSaid(words: string): { said: Said; at: string | null } {
   )
     return { said: { t: 'ask', id: o.id, amount_minor: o.amount_minor as number, currency: o.currency, note: typeof o.note === 'string' ? o.note.slice(0, 140) : '' }, at }
   if (o.t === 'decline' && typeof o.ask === 'string' && ID.test(o.ask)) return { said: { t: 'decline', ask: o.ask }, at }
+  if (o.t === 'group' && typeof o.key === 'string' && KEY.test(o.key) && typeof o.name === 'string') return { said: { t: 'group', key: o.key, name: o.name.slice(0, 100) }, at }
   if (o.t === 'plan') {
     const link = typeof o.link === 'string' ? o.link.slice(0, 4000) : words
     const token = planToken(link)
@@ -160,7 +173,7 @@ async function trustTheirs(client: BffClient, personId: string) {
 }
 
 /** The identities of this person's own live chat devices, this phone's among them. */
-async function trustMine(client: BffClient) {
+export async function trustMine(client: BffClient) {
   const identities = new Set<string>()
   for (const d of await client.chatDevices()) if (!d.revoked_at) identities.add((await mls().call(Op.trust, [d.credential, d.signature_key]))[0])
   return identities
@@ -185,6 +198,18 @@ async function addTheirNewDevices(client: BffClient, personId: string, chat: Per
   return packages.length
 }
 
+/** B68.43 — a chat joined that has a name at Lens is a group, never a person's chat: kept with the groups. */
+export async function noteGroups(client: BffClient, me: string, store: Store, groups: readonly string[]) {
+  for (const g of groups) {
+    if (store.chats?.[g]) continue
+    // A chat that can't be read as a group now is read again on the next look; until then it is nobody's.
+    const info = await Promise.resolve()
+      .then(() => client.chatGroup(me, g))
+      .catch(() => null)
+    if (info?.name) (store.chats ??= {})[g] = { group: g, after: 0, lines: [], read: 0, events: 0 }
+  }
+}
+
 /** The chat with the person as this phone holds it. */
 export type PersonChatView = { lines: Line[]; unread: number }
 
@@ -207,10 +232,12 @@ export function openPersonChat(client: BffClient, personId: string): Promise<Per
     const joined = await joinChats(client, store.welcomes)
     store.welcomes = joined.last
     for (const g of joined.groups) store.groups[g] = await native.call(Op.members, [g])
+    await noteGroups(client, me, store, joined.groups)
 
     let chat = store.people[personId]
     if (!chat) {
-      const taken = new Set(Object.values(store.people).map((p) => p.group))
+      // B68.43 — a group is never a person's chat.
+      const taken = new Set([...Object.values(store.people).map((p) => p.group), ...Object.keys(store.chats ?? {})])
       // A chat is theirs only when they are in it and nobody else is: every member is one of their devices or mine.
       const theirGroup = Object.keys(store.groups).find(
         (g) => !taken.has(g) && store.groups[g].some((m) => theirs.identities.has(m)) && store.groups[g].every((m) => theirs.identities.has(m) || mine.has(m)),

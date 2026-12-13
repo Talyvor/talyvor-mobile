@@ -1,7 +1,7 @@
 import { type ChatPerson } from '@talyvor/bff-client'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { useAccount } from '@/account'
 import { type PaidRecord, paymentRecords } from '@/chat-money'
@@ -15,8 +15,9 @@ import { PhoneKeyCard } from '@/components/phone-key-card'
 import { PreparedPaymentCard, decidedPrepared, pendingPrepared } from '@/components/prepared-payment-card'
 import { EveryAgentPausedStrip, StartEveryAgentSheet, useSigns } from '@/components/start-every-agent'
 import { LoadState, Screen, useLoad } from '@/components/ui'
+import { catchUpGroups, groupSummaries } from '@/group-chat'
 import { catchUpPersonChats, type PersonChatSummary, personChatSummaries } from '@/person-chat'
-import { personRows, withPeople, type PersonChatRow } from '@/person-rows'
+import { groupRows, personRows, withPeople, type GroupChatRow, type PersonChatRow } from '@/person-rows'
 import { withPlans } from '@/plan-services'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
@@ -40,7 +41,7 @@ export default function ChatsScreen() {
   // B57.69 — a key_enrolment push names the waiting key whose sheet opens.
   const params = useLocalSearchParams<{ filter?: string; enrolment?: string }>()
   // The filter a link asked for, until you pick another; a new link asks again.
-  const asked: ChatFilter = params.filter === 'people' || params.filter === 'agents' || params.filter === 'rooms' ? params.filter : 'all'
+  const asked: ChatFilter = params.filter === 'people' || params.filter === 'agents' || params.filter === 'groups' || params.filter === 'rooms' ? params.filter : 'all'
   const [picked, setPicked] = useState<{ asked: ChatFilter; filter: ChatFilter }>({ asked, filter: asked })
   const filter = picked.asked === asked ? picked.filter : asked
   const setFilter = (f: ChatFilter) => setPicked({ asked, filter: f })
@@ -66,7 +67,7 @@ export default function ChatsScreen() {
   const { data, error, loading, reload } = useLoad(load)
   // People's chats never hold up the list: no contacts, or a chat that can't be read, draws no person's row.
   const [contacts, setContacts] = useState<ChatPerson[] | null>(null)
-  const [people, setPeople] = useState<PersonChatRow[]>([])
+  const [people, setPeople] = useState<(PersonChatRow | GroupChatRow)[]>([])
   const readPeople = useCallback(async () => {
     const got = (await client.chatContacts().catch(() => null))?.contacts ?? []
     setContacts(got)
@@ -78,7 +79,8 @@ export default function ChatsScreen() {
         const last = chats[p.id]?.last
         if (last?.said.t === 'paid') paid[p.id] = (await paymentRecords(client, [last]).catch((): Record<string, PaidRecord> => ({})))[last.key]
       }
-      setPeople(personRows(got, chats, paid))
+      // B68.43 — and each group this phone holds.
+      setPeople([...personRows(got, chats, paid), ...groupRows(await groupSummaries().catch(() => []))])
     }
     await draw()
     if (got.length) {
@@ -86,8 +88,9 @@ export default function ChatsScreen() {
         client,
         got.map((p) => p.id),
       ).catch(() => undefined)
-      await draw()
     }
+    await catchUpGroups(client).catch(() => undefined)
+    await draw()
   }, [client])
   useEffect(() => {
     const first = setTimeout(() => void readPeople(), 0)
@@ -174,7 +177,7 @@ export default function ChatsScreen() {
 function Filters({ on, onPick }: { on: ChatFilter; onPick: (f: ChatFilter) => void }) {
   const { c } = useTheme()
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 8 }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={{ marginHorizontal: -18, flexGrow: 0 }} contentContainerStyle={{ flexDirection: 'row', gap: 8, paddingHorizontal: 18 }}>
       {CHAT_FILTERS.map((f) => {
         const selected = f.id === on
         return (
@@ -189,6 +192,6 @@ function Filters({ on, onPick }: { on: ChatFilter; onPick: (f: ChatFilter) => vo
           </Pressable>
         )
       })}
-    </View>
+    </ScrollView>
   )
 }

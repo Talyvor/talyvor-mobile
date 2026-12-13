@@ -24,18 +24,19 @@ import { fonts, useTheme } from '@/theme'
 // B68.34 — people's chats in the list too (person-rows.ts: made on the phone from the chat it decrypted), the People
 // filter, and New's New chat and Scan a code.
 
-export type ChatFilter = 'all' | 'people' | 'agents' | 'rooms'
+export type ChatFilter = 'all' | 'people' | 'agents' | 'groups' | 'rooms'
 export const CHAT_FILTERS: { id: ChatFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'people', label: 'People' },
   { id: 'agents', label: 'Agents' },
+  { id: 'groups', label: 'Groups' },
   { id: 'rooms', label: 'Rooms' },
 ]
 
 /** The rows a filter and a search show, in Lens's order: a filter keeps its kind, a search keeps the names it is in. */
 export function shownChats(rows: readonly ListRow[], filter: ChatFilter, search: string): ListRow[] {
   const q = search.trim().toLowerCase()
-  const kind = { people: 'person', agents: 'agent', rooms: 'room' } as const
+  const kind = { people: 'person', agents: 'agent', groups: 'group', rooms: 'room' } as const
   return rows
     .filter((r) => filter === 'all' || r.kind === kind[filter])
     .filter((r) => !q || r.name.toLowerCase().includes(q))
@@ -45,6 +46,7 @@ export function shownChats(rows: readonly ListRow[], filter: ChatFilter, search:
 export function emptyWords(filter: ChatFilter, search: string): string {
   if (search.trim()) return 'No chat with that name.'
   if (filter === 'people') return 'No chats with people yet. Press the plus to start one.'
+  if (filter === 'groups') return 'No groups yet. Press the plus to make one.'
   return filter === 'agents' ? 'No agents yet. Press the plus to make one.' : 'Nothing here yet.'
 }
 
@@ -82,7 +84,7 @@ export function MoneyStrip({ shows, accounts }: { shows: Shows; accounts: readon
 /** The second line's icon for what the row is about; a message the agent wrote, and Help's line, have none. A person's
  * row brings its own (person-rows.ts). */
 function lineIcon(r: ListRow): IconName | null {
-  if (r.kind === 'person') return r.icon
+  if (r.kind === 'person' || r.kind === 'group') return r.icon
   switch (r.line) {
     case 'request':
       return 'approvals'
@@ -143,6 +145,7 @@ function Picture({ row }: { row: ListRow }) {
 /** Where a row opens: an agent's chat (B68.16), a person's (B68.30), Talyvor Help's chat, or a Room's screen (B68.19). */
 function opens(row: ListRow): () => void {
   if (row.kind === 'person') return () => router.push({ pathname: '/people/[id]', params: { id: row.id } })
+  if (row.kind === 'group') return () => router.push({ pathname: '/groups/[id]', params: { id: row.id } })
   if (row.kind === 'agent') return () => router.push({ pathname: '/chats/[id]', params: { id: row.id } })
   if (row.kind === 'help') return () => router.push('/help')
   return () => router.push({ pathname: '/rooms/[id]', params: { id: row.id } })
@@ -154,7 +157,7 @@ export function ChatListRow({ row, first }: { row: ListRow; first: boolean }) {
   const count = row.waiting > 0 ? row.waiting : row.unread
   const loud = count > 0
   const icon = lineIcon(row)
-  const iconTone = row.kind !== 'person' && row.line === 'request' ? c.tangerineInk : c.ink3
+  const iconTone = row.kind !== 'person' && row.kind !== 'group' && row.line === 'request' ? c.tangerineInk : c.ink3
   const time = row.kind === 'help' || !row.at ? null : chatWhen(row.at)
   const open = opens(row)
   const label = row.kind === 'agent' ? 'AI agent' : row.kind === 'help' ? 'AI' : row.kind === 'room' ? 'Room' : null
@@ -167,7 +170,7 @@ export function ChatListRow({ row, first }: { row: ListRow; first: boolean }) {
           <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: loud ? fonts.uiHeavy : fonts.uiBold, fontSize: 16, color: c.ink }}>
             {row.name}
           </Text>
-          {row.kind === 'person' ? null : <KindLabel kind={row.kind} />}
+          {row.kind === 'person' || row.kind === 'group' ? null : <KindLabel kind={row.kind} />}
           <View style={{ flex: 1 }} />
           {time ? <Text style={{ fontFamily: loud ? fonts.uiMedium : fonts.ui, fontSize: 12.5, color: loud ? c.ink : c.ink3, fontVariant: ['tabular-nums'] }}>{time}</Text> : null}
         </View>
@@ -312,6 +315,7 @@ export function NewSheet({ open, onClose, people }: { open: boolean; onClose: ()
         <PickCard testID="new-sheet-card">
           <PickRow picture={mark('agents')} title="New agent" line="Its own account, card and limits" label="New agent" first onPress={() => go('/agents/new')} />
           <PickRow picture={mark('chats')} title="New chat" line="With someone on Talyvor" label="New chat" first={false} onPress={() => setPicking(true)} />
+          <PickRow picture={mark('users')} title="New group" line="People and agents" label="New group" first={false} onPress={() => go('/groups/new')} />
           {scan(false)}
         </PickCard>
       )}

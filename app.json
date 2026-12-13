@@ -97,7 +97,10 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "data": [{ "scheme": "https", "host": "app.talyvor.com", "pathPrefix": "/agents/" }],
+          "data": [
+            { "scheme": "https", "host": "app.talyvor.com", "pathPrefix": "/agents/" },
+            { "scheme": "https", "host": "app.talyvor.com", "path": "/join-chat" }
+          ],
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ]
