@@ -13,8 +13,9 @@ import { askStates, type PaidRecord, paymentRecords, payPersonSigned } from '@/c
 import { REPLY_POLL_MS } from '@/components/agent-thread'
 import { ChatMoneySheet, type MoneyStart } from '@/components/chat-money'
 import { BottomSheet } from '@/components/pay-sheet'
+import { checkKeptCode, keysChecked, mismatchText } from '@/chat-code'
 import { PersonComposer, PersonHeader, PersonThread } from '@/components/person-thread'
-import { Body, Button, LoadState, Screen } from '@/components/ui'
+import { Body, Button, LoadState, Note, Screen } from '@/components/ui'
 import { moneyMoved } from '@/effects'
 import { forgetThisPhone, keyGone, keyGoneText, keysAvailable, phoneKey } from '@/keys'
 import { chatDeviceOn, chatsOnThisPhone, type Line, markPersonChatRead, openPersonChat, sendAsk, sendDecline, sendMedia, sendPaid, sendWords } from '@/person-chat'
@@ -37,6 +38,8 @@ export default function PersonChatScreen() {
   const { c } = useTheme()
   // Who they are comes from Lens only, never from the address that opened the chat.
   const [who, setWho] = useState<{ name: string; checked: boolean; blocked?: boolean } | null>(null)
+  // B68.32 — their keys as a scan of their code checked them, and a code that no longer matches.
+  const [keys, setKeys] = useState<'checked' | 'mismatch' | null>(null)
   const [state, setState] = useState<'phone' | 'off' | 'on' | null>(() => (chatsOnThisPhone() ? null : 'phone'))
   const [lines, setLines] = useState<Line[] | null>(null)
   const [error, setError] = useState('')
@@ -63,6 +66,11 @@ export default function PersonChatScreen() {
         const p = (c.contacts ?? []).find((p) => p.id === id)
         const blocked = (c.blocked ?? []).find((p) => p.id === id)
         setWho(p ? { name: p.name || p.handle, checked: p.identity_checked } : blocked ? { name: blocked.name || blocked.handle, checked: false, blocked: true } : { name: '', checked: false })
+        if (p && chatsOnThisPhone())
+          void (async () => {
+            const kept = await checkKeptCode(client, p)
+            setKeys(kept === 'mismatch' ? 'mismatch' : (await keysChecked(client, p.id)) ? 'checked' : null)
+          })().catch(() => undefined)
       })
       .catch(() => setWho({ name: '', checked: false }))
     if (chatsOnThisPhone()) void chatDeviceOn().then((on) => setState(on ? 'on' : 'off'))
@@ -208,7 +216,7 @@ export default function PersonChatScreen() {
     <Screen
       backdrop="calm"
       toEnd
-      header={<PersonHeader name={name} checked={!!who?.checked} />}
+      header={<PersonHeader name={name} checked={!!who?.checked} keys={keys === 'checked'} />}
       footer={
         state === 'on' && lines ? (
           <PersonComposer
@@ -227,6 +235,11 @@ export default function PersonChatScreen() {
         ) : undefined
       }>
       {who && !who.name ? <Body muted>You can chat with your contacts on Talyvor. This person is not one of them.</Body> : null}
+      {keys === 'mismatch' ? (
+        <Note icon="x" tone="warn" testID="pchat-keys-mismatch">
+          {mismatchText(name)}
+        </Note>
+      ) : null}
       {who?.blocked ? <Body muted>You blocked {name}. Nothing they send reaches you.</Body> : null}
       {state === 'phone' ? <Body muted>Encrypted chats need the Talyvor app on a phone.</Body> : null}
       {state === 'off' ? (

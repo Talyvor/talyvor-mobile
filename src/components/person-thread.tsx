@@ -45,14 +45,14 @@ const minutes = (ms: number) => {
 const size = (bytes: number) => (bytes < 1024 ? `${bytes} B` : bytes < 1 << 20 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / (1 << 20)).toFixed(1)} MB`)
 
 /** The header: back, their initials, their name and "Identity checked", and the Sandbox label. */
-export function PersonHeader({ name, checked }: { name: string; checked: boolean }) {
+export function PersonHeader({ name, checked, keys }: { name: string; checked: boolean; /** B68.32: a scan of their code checked their keys */ keys?: boolean }) {
   const { c } = useTheme()
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 56 }}>
       <Press kind="round" accessibilityRole="button" accessibilityLabel="Back" hitSlop={6} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ width: 36, height: 44, marginLeft: -10, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="back" size={22} color={c.ink} />
       </Press>
-      <View accessible accessibilityLabel={checked ? `${name}, identity checked` : name} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <View accessible accessibilityLabel={[name, checked ? 'identity checked' : '', keys ? 'keys checked' : ''].filter(Boolean).join(', ')} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud }}>
           <Text style={{ fontFamily: fonts.display, fontSize: 15, color: c.ink2 }}>{initials(name)}</Text>
         </View>
@@ -60,10 +60,19 @@ export function PersonHeader({ name, checked }: { name: string; checked: boolean
           <Text numberOfLines={1} style={{ fontFamily: fonts.display, fontSize: 18, color: c.ink }}>
             {name}
           </Text>
-          {checked ? (
-            <View testID="pchat-checked" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          {checked || keys ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Icon name="shield" size={14} color={c.ink2} />
-              <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>Identity checked</Text>
+              {checked ? (
+                <Text testID="pchat-checked" style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>
+                  Identity checked
+                </Text>
+              ) : null}
+              {keys ? (
+                <Text testID="pchat-keys-checked" style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>
+                  {checked ? ' · Keys checked' : 'Keys checked'}
+                </Text>
+              ) : null}
             </View>
           ) : null}
         </View>

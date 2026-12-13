@@ -37,6 +37,9 @@ const STATE_VERSION: u8 = 1;
 /// B68.29 — what a device signs to approve another (Lens's ChatDeviceApprovalMessage), before the
 /// challenge, a colon and the new device's key in base64url.
 const APPROVAL_PREFIX: &[u8] = b"talyvor-chat-device-v1:";
+/// B68.32 — what a device signs for its person's code (screen 7), before the handle, a colon and the
+/// fingerprint of the person's device keys in base64url.
+const CODE_PREFIX: &[u8] = b"talyvor-chat-code-v1:";
 const BACKUP_MAGIC: &[u8; 6] = b"TLVBAK";
 const BACKUP_VERSION: u8 = 1;
 const BACKUP_INFO: &[u8] = b"talyvor-chat-backup-v1";
@@ -480,6 +483,15 @@ impl Device {
             .map_err(|_| Error::Mls("signature"))
     }
 
+    /// B68.32 — this device's signature over its person's code: their handle and the fingerprint of
+    /// their devices' keys as Lens lists them. It signs nothing else: a handle is 1 to 30 letters,
+    /// digits, dots or underscores and a fingerprint 32 bytes, so the message is only ever a code.
+    pub fn sign_code(&self, handle: &[u8], fingerprint: &[u8]) -> Result<Vec<u8>> {
+        self.signer
+            .sign(&code_message(handle, fingerprint)?)
+            .map_err(|_| Error::Mls("signature"))
+    }
+
     /// B68.29 — the secret this device's backups are sealed under: the bytes of the person's recovery
     /// code (or, later, a passkey's PRF output). Kept in the device's state, so it stays under the
     /// phone's key store with the keys.
@@ -708,6 +720,45 @@ fn backup_key(crypto: &RustCrypto, salt: &[u8], secret: &[u8]) -> Result<Vec<u8>
 }
 
 /// Base64url without padding, as Lens writes a key into an approval.
+/// B68.32 — whether signature is the device with the Ed25519 key signature_key's over the code of
+/// handle and fingerprint. Needs no device of its own.
+pub fn verify_code(
+    signature_key: &[u8],
+    handle: &[u8],
+    fingerprint: &[u8],
+    signature: &[u8],
+) -> bool {
+    use openmls_traits::crypto::OpenMlsCrypto as _;
+    let Ok(message) = code_message(handle, fingerprint) else {
+        return false;
+    };
+    signature_key.len() == 32
+        && RustCrypto::default()
+            .verify_signature(
+                openmls_traits::types::SignatureScheme::ED25519,
+                &message,
+                signature_key,
+                signature,
+            )
+            .is_ok()
+}
+
+fn code_message(handle: &[u8], fingerprint: &[u8]) -> Result<Vec<u8>> {
+    let allowed = |c: &u8| c.is_ascii_alphanumeric() || *c == b'.' || *c == b'_';
+    if handle.is_empty()
+        || handle.len() > 30
+        || !handle.iter().all(allowed)
+        || fingerprint.len() != 32
+    {
+        return Err(Error::BadCall);
+    }
+    let mut message = CODE_PREFIX.to_vec();
+    message.extend_from_slice(handle);
+    message.push(b':');
+    message.extend_from_slice(encode_base64url(fingerprint).as_bytes());
+    Ok(message)
+}
+
 fn encode_base64url(bytes: &[u8]) -> String {
     const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
