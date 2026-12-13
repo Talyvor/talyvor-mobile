@@ -1,0 +1,175 @@
+[
+  {
+    "route": "/people/cp_dana",
+    "screen": "b68-53",
+    "name": "sharing",
+    "live": "P.S.phase = 'p1'",
+    "words": "report",
+    "why": "the reference draws no screen sharing, and Pocket Live no longer has its call or chat screens, so its Home stands beside the app's call: the bar and Share screen are the item's words, listed to confirm; the call is pushed over the chat at the moment Dana joins (00:00)",
+    "dark": false,
+    "chatDevice": true,
+    "press": [
+      "Call Dana Reyes",
+      "Voice call End-to-end encrypted",
+      "Share screen"
+    ],
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/chat/devices/dev_pocket_shots/session/challenge": {
+        "challenge": "pocket-shots"
+      },
+      "/api/chat/devices/dev_pocket_shots/session": {
+        "token": "pocket-shots",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/api/chat/calls": {
+        "call": {
+          "call_id": "call_shots",
+          "started_at": "2026-10-22T09:29:00Z",
+          "ended_at": null,
+          "answered": false
+        },
+        "url": "wss://calls.pocket-shots.invalid",
+        "token": "pocket-shots",
+        "expires_at": "2026-10-22T09:31:00Z"
+      },
+      "/api/chat/groups/g_dana/calls": {
+        "calls": [
+          {
+            "call_id": "call_m",
+            "started_at": "2026-10-21T18:02:00Z",
+            "ended_at": "2026-10-21T18:03:00Z",
+            "answered": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "/people/cp_dana",
+    "screen": "b68-53",
+    "name": "sharing",
+    "live": "P.S.phase = 'p1'",
+    "words": "report",
+    "why": "the reference draws no screen sharing, and Pocket Live no longer has its call or chat screens, so its Home stands beside the app's call: the bar and Share screen are the item's words, listed to confirm; the call is pushed over the chat at the moment Dana joins (00:00)",
+    "dark": true,
+    "chatDevice": true,
+    "press": [
+      "Call Dana Reyes",
+      "Voice call End-to-end encrypted",
+      "Share screen"
+    ],
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/chat/devices/dev_pocket_shots/session/challenge": {
+        "challenge": "pocket-shots"
+      },
+      "/api/chat/devices/dev_pocket_shots/session": {
+        "token": "pocket-shots",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/api/chat/calls": {
+        "call": {
+          "call_id": "call_shots",
+          "started_at": "2026-10-22T09:29:00Z",
+          "ended_at": null,
+          "answered": false
+        },
+        "url": "wss://calls.pocket-shots.invalid",
+        "token": "pocket-shots",
+        "expires_at": "2026-10-22T09:31:00Z"
+      },
+      "/api/chat/groups/g_dana/calls": {
+        "calls": [
+          {
+            "call_id": "call_m",
+            "started_at": "2026-10-21T18:02:00Z",
+            "ended_at": "2026-10-21T18:03:00Z",
+            "answered": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "/people/cp_dana",
+    "screen": "b68-53",
+    "name": "share",
+    "live": "P.S.phase = 'p1'",
+    "words": "report",
+    "why": "the reference draws no screen sharing, and Pocket Live no longer has its call or chat screens, so its Home stands beside the app's call: Share screen under the call's status is listed to confirm; the call is pushed over the chat at the moment Dana joins (00:00)",
+    "dark": false,
+    "chatDevice": true,
+    "press": [
+      "Call Dana Reyes",
+      "Voice call End-to-end encrypted"
+    ],
+    "answers": {
+      "/api/chat/contacts": {
+        "contacts": [
+          {
+            "id": "cp_dana",
+            "name": "Dana Reyes",
+            "handle": "dana",
+            "identity_checked": true
+          }
+        ],
+        "asked_me": [],
+        "asked": [],
+        "blocked": []
+      },
+      "/api/chat/devices/dev_pocket_shots/session/challenge": {
+        "challenge": "pocket-shots"
+      },
+      "/api/chat/devices/dev_pocket_shots/session": {
+        "token": "pocket-shots",
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "/api/chat/calls": {
+        "call": {
+          "call_id": "call_shots",
+          "started_at": "2026-10-22T09:29:00Z",
+          "ended_at": null,
+          "answered": false
+        },
+        "url": "wss://calls.pocket-shots.invalid",
+        "token": "pocket-shots",
+        "expires_at": "2026-10-22T09:31:00Z"
+      },
+      "/api/chat/groups/g_dana/calls": {
+        "calls": [
+          {
+            "call_id": "call_m",
+            "started_at": "2026-10-21T18:02:00Z",
+            "ended_at": "2026-10-21T18:03:00Z",
+            "answered": false
+          }
+        ]
+      }
+    }
+  }
+]

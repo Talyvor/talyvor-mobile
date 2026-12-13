@@ -21,7 +21,7 @@ export const RoomEvent = {
   EncryptionError: 'encryptionError',
   ParticipantEncryptionStatusChanged: 'participantEncryptionStatusChanged',
 }
-export const Track = { Source: { Camera: 'camera' } }
+export const Track = { Source: { Camera: 'camera', ScreenShare: 'screen_share' } }
 
 class Emitter {
   handlers = new Map()
@@ -48,6 +48,11 @@ export class Room extends Emitter {
       if (on) this.pubs.set('camera', { isMuted: false, videoTrack: null })
       else this.pubs.delete('camera')
     },
+    // B68.53 — the phone's screen, shared.
+    setScreenShareEnabled: async function (on) {
+      if (on) this.pubs.set('screen_share', { isMuted: false, videoTrack: null })
+      else this.pubs.delete('screen_share')
+    },
     getTrackPublication(source) {
       return this.pubs.get(source)
     },
@@ -67,3 +72,4 @@ export class Room extends Emitter {
 export const registerGlobals = () => undefined
 export const AudioSession = { startAudioSession: async () => undefined, stopAudioSession: async () => undefined, selectAudioOutput: async () => undefined }
 export const VideoView = () => <View />
+export const ScreenCapturePickerView = () => <View />

@@ -15,6 +15,7 @@ if (process.env.POCKET_SHOTS === '1') {
   // B68.32: and my code, which only the phone's own module signs, as a sample code.
   const chatCode = path.join(__dirname, 'scripts/pocket/chat-code.js')
   // B68.52: and a call, whose media and encryption run only in the phone's own modules, and the chat device it rings from.
+  // B68.53: and its screen sharing (LiveKit's WebRTC module).
   const call = path.join(__dirname, 'scripts/pocket/call.js')
   const chatDevice = path.join(__dirname, 'scripts/pocket/chat-device.js')
   const next = config.resolver.resolveRequest
@@ -27,7 +28,7 @@ if (process.env.POCKET_SHOTS === '1') {
           ? { type: 'sourceFile', filePath: personChat }
           : platform === 'web' && /(^@|\.)\/chat-code$/.test(name)
             ? { type: 'sourceFile', filePath: chatCode }
-            : platform === 'web' && (/(^@|\.)\/call-encryption$/.test(name) || name === 'livekit-client' || name === '@livekit/react-native')
+            : platform === 'web' && (/(^@|\.)\/call-encryption$/.test(name) || name === 'livekit-client' || name === '@livekit/react-native' || name === '@livekit/react-native-webrtc')
               ? { type: 'sourceFile', filePath: call }
               : platform === 'web' && /(^@|\.)\/chat-device$/.test(name)
                 ? { type: 'sourceFile', filePath: chatDevice }

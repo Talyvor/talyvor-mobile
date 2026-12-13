@@ -1,7 +1,8 @@
 import { VideoView } from '@livekit/react-native'
+import { ScreenCapturePickerView } from '@livekit/react-native-webrtc'
 import { router } from 'expo-router'
-import { useEffect, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { findNodeHandle, NativeModules, Platform, StyleSheet, Text, View } from 'react-native'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 
 import { type CallView, callStatus, currentCall } from '@/call'
@@ -22,6 +23,8 @@ import { alpha, fonts, over, useTheme } from '@/theme'
 // Video or Camera, End (danger fill, the only one).
 // B57.267 — in Pocket: their tile is the account's two colours over the dark tile, the chip has its outline, and the
 // initials sit on glass (the reference's .vid, .chip and .av.xl).
+// B68.53 — Share screen under the status, once the call is encrypted; while this phone's screen is shared, a bar at the
+// top says "You’re sharing your screen" with Stop. Their shared screen takes the large tile in place of their camera.
 
 const DARK_TILE = '#17181C'
 
@@ -46,6 +49,48 @@ function Control({ icon, label, on, end, onPress }: { icon: IconName; label: str
       </View>
       <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.5, color: c.ink }}>{label}</Text>
     </Press>
+  )
+}
+
+/** The bar while this phone's screen is shared: what is happening, and Stop. */
+function SharingBar({ onStop }: { onStop: () => void }) {
+  const { c } = useTheme()
+  return (
+    <View testID="call-sharing" accessibilityRole="alert" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingLeft: 16, paddingRight: 6, borderRadius: 24, backgroundColor: c.danger, marginBottom: 12 }}>
+      <Icon name="screen" size={18} color={c.page} />
+      <Text style={{ flex: 1, fontFamily: fonts.uiMedium, fontSize: 15, color: c.page }}>You’re sharing your screen</Text>
+      <Press accessibilityRole="button" accessibilityLabel="Stop" onPress={onStop} style={{ height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: c.page, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontFamily: fonts.uiMedium, fontSize: 14, color: c.danger }}>Stop</Text>
+      </Press>
+    </View>
+  )
+}
+
+/** Share screen, as a pill under the call's status. On an iPhone it opens the phone's own broadcast start through the
+ * picker it holds (LiveKit's ScreenCapturePickerView, named to the extension by plugins/with-screen-share.js). */
+function ShareScreen({ onShare }: { onShare: (pick?: () => Promise<void>) => void }) {
+  const { c } = useTheme()
+  const picker = useRef(null)
+  const pick = async () => {
+    const tag = findNodeHandle(picker.current)
+    if (tag != null) await NativeModules.LKRNScreenCapturePickerViewManager?.show(tag)
+  }
+  return (
+    <View style={{ alignItems: 'center', marginTop: 14 }}>
+      <Press
+        accessibilityRole="button"
+        accessibilityLabel="Share screen"
+        onPress={() => onShare(Platform.OS === 'ios' ? pick : undefined)}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: c.cloud, boxShadow: `inset 0 0 0 1px ${c.frostLine}` }}>
+        <Icon name="screen" size={18} color={c.ink} />
+        <Text style={{ fontFamily: fonts.uiMedium, fontSize: 14, color: c.ink }}>Share screen</Text>
+      </Press>
+      {Platform.OS === 'ios' ? (
+        <View pointerEvents="none" style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}>
+          <ScreenCapturePickerView ref={picker} />
+        </View>
+      ) : null}
+    </View>
   )
 }
 
@@ -108,6 +153,8 @@ export default function CallScreen() {
   const video = view.camera || view.theirs != null
   const who = name || 'Talyvor'
   const status = callStatus(video ? 'video' : 'voice', view.since, now)
+  const tile = `${firstName(who)}’s ${view.theirScreen ? 'screen' : 'camera'}`
+  const share = view.encrypted && !view.sharing ? <ShareScreen onShare={(pick) => void session.share(pick)} /> : null
 
   return (
     <Screen
@@ -138,6 +185,7 @@ export default function CallScreen() {
           </View>
         )
       }>
+      {view.sharing ? <SharingBar onStop={() => void session.stopSharing()} /> : null}
       {view.ended && view.error ? (
         <View style={{ flex: 1, justifyContent: 'center', gap: 16 }}>
           <Body>{view.error}</Body>
@@ -145,11 +193,11 @@ export default function CallScreen() {
         </View>
       ) : video ? (
         <View style={{ flex: 1, gap: 6 }}>
-          <View accessible accessibilityRole="image" accessibilityLabel={`${firstName(who)}’s camera`} style={{ flex: 1, minHeight: 360, borderRadius: 30, overflow: 'hidden', backgroundColor: DARK_TILE, alignItems: 'center', justifyContent: 'center', marginBottom: 10 }}>
+          <View accessible accessibilityRole="image" accessibilityLabel={tile} style={{ flex: 1, minHeight: 360, borderRadius: 30, overflow: 'hidden', backgroundColor: DARK_TILE, alignItems: 'center', justifyContent: 'center', marginBottom: 10 }}>
             <VideoWash />
-            {view.theirs ? <VideoView videoTrack={view.theirs} objectFit="cover" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} /> : <Face name={who} />}
+            {view.theirs ? <VideoView videoTrack={view.theirs} objectFit={view.theirScreen ? 'contain' : 'cover'} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} /> : <Face name={who} />}
             <View style={{ position: 'absolute', left: 14, bottom: 12, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: 'rgba(17,18,22,0.62)' }}>
-              <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.5, color: '#FFFFFF' }}>{`${firstName(who)}’s camera`}</Text>
+              <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.5, color: '#FFFFFF' }}>{tile}</Text>
             </View>
             <View testID="call-you" style={{ position: 'absolute', right: 12, top: 12, width: 84, height: 118, borderRadius: 18, overflow: 'hidden', backgroundColor: DARK_TILE, boxShadow: '0 0 0 2px rgba(255,255,255,0.5)', alignItems: 'center', justifyContent: 'center' }}>
               {view.mine ? <VideoView videoTrack={view.mine} objectFit="cover" mirror={view.front} zOrder={1} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} /> : null}
@@ -160,6 +208,7 @@ export default function CallScreen() {
           <Text testID="call-status" style={{ fontFamily: fonts.ui, fontSize: 15, color: c.ink, textAlign: 'center' }}>
             {status}
           </Text>
+          {share}
         </View>
       ) : (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
@@ -170,6 +219,7 @@ export default function CallScreen() {
           <Text testID="call-status" style={{ fontFamily: fonts.ui, fontSize: 15, color: c.ink, textAlign: 'center' }}>
             {status}
           </Text>
+          {share}
         </View>
       )}
     </Screen>
