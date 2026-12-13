@@ -245,6 +245,12 @@ export async function personChatSummaries(): Promise<Record<string, PersonChatSu
   return out
 }
 
+/** B68.51 — each person's chat this phone holds, by the chat's MLS group id: whose call rings is found from these. */
+export async function personChatGroups(): Promise<{ person: string; group: string }[]> {
+  if (!chatsOnThisPhone()) return []
+  return Object.entries((await load()).people).map(([person, chat]) => ({ person, group: chat.group }))
+}
+
 /** Reads what is new in each chat this phone already holds with one of contacts (never someone blocked or removed), one
  * after another. It never starts a chat; one that can't be read now is read on the next try. */
 export async function catchUpPersonChats(client: BffClient, contacts: readonly string[]): Promise<void> {

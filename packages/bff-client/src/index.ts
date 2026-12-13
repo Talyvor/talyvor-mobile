@@ -1586,6 +1586,23 @@ export interface ChatContacts {
   blocked: ChatPerson[] | null
 }
 
+/** B68.51 — a call in one of the person's chats (Lens B68.49): its id, when it started and ended, whether anyone
+ * answered. Lens keeps nothing more: not who called, not the chat's name. */
+export interface ChatCall {
+  call_id: string
+  started_at: string
+  ended_at: string | null
+  answered: boolean
+}
+
+/** B68.51 — a call joined: the media server and the device's token for the call's one room, good for 60 seconds. */
+export interface ChatCallJoin {
+  call: ChatCall
+  url: string
+  token: string
+  expires_at: string
+}
+
 /** B68.28 — one MLS message from a group, as the delivery service (Lens B68.22) stored it, base64url. */
 export interface ChatGroupMessage {
   seq: number
@@ -2372,6 +2389,20 @@ export function createBffClient(
     findChatPerson: async (handle: string) => (await call<{ people: ChatPerson[] | null }>('POST', '/api/chat/people/find', { handle })).people?.[0] ?? null,
     /** B68.32 — asks them to be a contact, or accepts when they asked first. */
     askChatContact: (personId: string) => call<{ status: string }>('POST', '/api/chat/contacts', { person: personId }),
+    /** B68.51 — the chat's last 100 calls, newest first (Lens B68.49). */
+    chatGroupCalls: async (deviceId: string, groupId: string) =>
+      (await deviceCall<{ calls: ChatCall[] | null }>(deviceId, 'GET', `/api/chat/groups/${e(groupId)}/calls?device_id=${e(deviceId)}`)).calls ?? [],
+    /** B68.51 — answers a call that rings this device: Lens marks it answered and gives the device its token. Ended or
+     * rung out: 410. */
+    joinChatCall: (deviceId: string, callId: string) => deviceCall<ChatCallJoin>(deviceId, 'POST', `/api/chat/calls/${e(callId)}/join`, { device_id: deviceId }),
+    /** B68.51 — ends a call: declined, or rung out on this phone. */
+    endChatCall: (deviceId: string, callId: string) => deviceCall<ChatCall>(deviceId, 'POST', `/api/chat/calls/${e(callId)}/end`, { device_id: deviceId }),
+    /** B68.51 — an iPhone's PushKit VoIP token, which its calls ring on; "" removes it. */
+    setChatVoipToken: (deviceId: string, token: string) => deviceCall<{ has_token: boolean }>(deviceId, 'PUT', `/api/chat/devices/${e(deviceId)}/voip`, { token }),
+    /** B68.51 — an Android phone's push token for its chat device (Lens B68.26), which its calls ring on; `off` keeps
+     * new-message pushes off. */
+    setChatDevicePush: (deviceId: string, platform: 'ios' | 'android', token: string, off: boolean) =>
+      deviceCall<{ platform: string; has_token: boolean; on: boolean }>(deviceId, 'PUT', `/api/chat/devices/${e(deviceId)}/push`, { platform, token, off }),
     /** B68.19 — a Room, its members and who this workspace is in it. */
     room: (id: string) => call<RoomDetail>('GET', `/api/rooms/${e(id)}`),
     /** B68.19 — a Room's tasks board. */

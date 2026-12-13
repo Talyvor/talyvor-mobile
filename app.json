@@ -12,6 +12,9 @@
       "bundleIdentifier": "com.talyvor.app",
       "supportsTablet": false,
       "associatedDomains": ["applinks:app.talyvor.com"],
+      "infoPlist": {
+        "UIBackgroundModes": ["voip", "audio"]
+      },
       "entitlements": {
         "com.apple.developer.devicecheck.appattest-environment": "production"
       },

@@ -1,0 +1,19 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.talyvor.calls'
+version = '1.0.0'
+
+android {
+  namespace "com.talyvor.calls"
+}
+
+dependencies {
+  implementation 'com.facebook.react:react-android'
+  // B68.51 — a call's push is taken from expo-notifications' Firebase service, which keeps every other push.
+  implementation project(':expo-notifications')
+  implementation 'com.google.firebase:firebase-messaging:25.0.1'
+  implementation 'androidx.core:core:1.17.0'
+}

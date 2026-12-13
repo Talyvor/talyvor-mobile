@@ -60,6 +60,15 @@ interface Session {
 
 const SessionContext = createContext<Session | null>(null)
 
+/** B68.51 — a client on the session the phone keeps, for what happens with no screen open (a call ringing); null while
+ * signed out or still signing up. */
+export async function storedSessionClient(): Promise<BffClient | null> {
+  const stored = await SecureStore.getItemAsync(KEY)
+  const s = stored ? (JSON.parse(stored) as Stored) : null
+  if (!s || s.joining || Date.parse(s.expires_at) <= Date.now()) return null
+  return createBffClient(config.bffUrl, () => s.token, ((input, init) => fetch(input, init)) as typeof fetch, undefined, signChatDeviceSession)
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
