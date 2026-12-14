@@ -213,3 +213,24 @@ test('a forged drop card shows as text: no record, another chat’s drop, or som
   expect(screen.queryByTestId('gchat-gift')).toBeNull()
   expect(screen.queryByText(/^Claim €/)).toBeNull()
 })
+
+// B57.284 — the gift drop in Pocket, as the nearest screens draw the same things: the pot's Add sheet (its choices as
+// one row of 48-high pills on the sheet's tint) and the person chat's payment card (its dashed foot saying the payment
+// is never hidden). Without a pot the money button wears the gift's own mark, not a currency sign.
+test('the gift drop is drawn in Pocket: the gift mark on the money button, the sheet’s pills and steppers, and the card’s foot', async () => {
+  drops.gd_1 = drop({})
+  mockLines = [giftLine('r1', 'gd_1', 'them', 'Gift drop: €20.00 in 4 shares')]
+  await open()
+  const money = await screen.findByLabelText('Gift drop')
+  expect(within(money).getByTestId('icon-gift', { includeHiddenElements: true })).toBeTruthy()
+
+  const card = await screen.findByTestId('gchat-gift')
+  expect(within(card).getByText('Never hidden from Talyvor')).toBeTruthy()
+  expect(within(card).getByRole('button', { name: 'Claim €5.00' })).toHaveStyle({ alignSelf: 'stretch' })
+
+  await fireEvent.press(money)
+  const sheet = await screen.findByTestId('gchat-gift-sheet')
+  const fewer = within(sheet).getByRole('button', { name: 'One share fewer' })
+  expect(within(fewer).getByTestId('icon-minus', { includeHiddenElements: true })).toBeTruthy()
+  for (const r of within(within(sheet).getByTestId('gchat-gift-until')).getAllByRole('radio')) expect(r).toHaveStyle({ height: 48 })
+})

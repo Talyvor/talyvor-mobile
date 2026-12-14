@@ -127,6 +127,8 @@ const ICONS = {
     </>
   ),
   plus: <Path d="M12 5v14M5 12h14" />,
+  // B57.284 — one fewer, beside plus on a stepper.
+  minus: <Path d="M5 12h14" />,
   chev: <Path d="M10 7l5 5-5 5" />,
   back: <Path d="M15 5 8 12l7 7" />,
   sliders: (
