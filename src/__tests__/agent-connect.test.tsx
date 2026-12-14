@@ -138,11 +138,17 @@ test('the scan shows the agent, exactly what it asks for and never gets, and wha
   expect(mockFace.signed).toEqual([])
 })
 
-test('a code that asks for more than the four kinds opens no sheet', async () => {
-  view = { ...VIEW, asks: [...VIEW.asks, { kind: 'balance' }] }
-  await scan(CODE)
-  expect(await screen.findByText('This agent asks for more than an agent can have. Nothing was connected.')).toBeTruthy()
-  expect(screen.queryByTestId('connect-sheet')).toBeNull()
+test('a read the sheet can’t show whole opens no sheet: another kind, a kind twice, or a pay ask without its amount', async () => {
+  for (const asks of [
+    [...VIEW.asks, { kind: 'balance' }],
+    [...VIEW.asks, { kind: 'pay', currency: 'USD', up_to_minor: 999_999 }],
+    [{ kind: 'account' }, { kind: 'pay', currency: 'USD' }],
+  ]) {
+    view = { ...VIEW, asks }
+    await scan(CODE)
+    expect(await screen.findByText('This agent asks for more than an agent can have. Nothing was connected.')).toBeTruthy()
+    expect(screen.queryByTestId('connect-sheet')).toBeNull()
+  }
 })
 
 test('nothing connects without Face ID; with it the phone signs exactly Lens’s challenge, and the agent’s card opens', async () => {
