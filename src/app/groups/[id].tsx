@@ -7,6 +7,7 @@ import { Share, Text, View } from 'react-native'
 import { REPLY_POLL_MS } from '@/components/agent-thread'
 import { KindLabel, PickCard, PickRow } from '@/components/chat-list'
 import { Face } from '@/components/face'
+import { AgentAsk } from '@/components/group-agent-ask'
 import { type GiftAsk, GiftSheet } from '@/components/gift-drop'
 import { type CallKind, callInProgress, GROUP_CALL_VIDEO_MAX, joinGroupCall, placeGroupCall } from '@/call'
 import { PotCard, type PotPayee, PotSheet, type PotStep } from '@/components/group-pot'
@@ -15,7 +16,7 @@ import { Icon } from '@/components/icon'
 import { BottomSheet } from '@/components/pay-sheet'
 import { initials } from '@/components/person-thread'
 import { Body, Button, Eyebrow, LoadState, Row, Screen } from '@/components/ui'
-import { addAsker, addMyAgent, addToGroup, type GroupView, inviteLink, leaveGroup, markGroupRead, openGroupChat, removeFromGroup, sendGroupGift, sendGroupWords, setGroupRole } from '@/group-chat'
+import { addAsker, addMyAgent, addToGroup, type GroupView, inviteLink, leaveGroup, markGroupRead, openGroupChat, removeFromGroup, sendGroupGift, sendGroupWords, setGroupRole, whoMayAskWords } from '@/group-chat'
 import { dropGiftSigned, giftCard, giftExpiry, giftWords } from '@/gift-drop'
 import { thisChatDevice } from '@/chat-device'
 import { chatsOnThisPhone } from '@/person-chat'
@@ -33,6 +34,8 @@ import { fonts, useTheme } from '@/theme'
 // B57.272 — in Pocket: the header's picture wears the group's agent's face, and the People sheet is drawn in the
 // person picker's rows.
 // B68.86 — anyone in the group, admin or member, leaves it from the People sheet; the phone then keeps only "You left".
+// B68.104 — each agent's row says who may ask it, "Waiting for an admin" until an admin approves it (Lens B68.102); an
+// admin opens the agent's row to approve it for everyone or only its owner, and to change that any time.
 // B68.83 — Call in the header opens Voice or Video (Video while the group has up to 8 people) and rings everyone in the
 // group; a call that rings or is on there is a centred line "Call in progress" with Join, from Lens's call record.
 // B68.44 — the pot (screen 6), when the group's Room has one: under the header, and "The pot" from the money button. Add
@@ -431,6 +434,9 @@ function PeopleSheet({ open, onClose, g, onChanged }: { open: boolean; onClose: 
   // Add my agent: an agent of this person's own that is not in the group yet.
   const mine = agents.filter((a) => !agentIds.has(a.id))
   const nameOf = (p: ChatGroupPerson) => (p.agent ? p.agent.name : p.you ? 'You' : (p.person && g.names[p.person]) || 'Someone')
+  const ownerOf = (a: NonNullable<ChatGroupPerson['agent']>) => (g.you?.person && a.owner === g.you.person ? 'you' : a.owner_name || 'its owner')
+  // The picked agent as the group was last read, so a change shows at once.
+  const pickedAgent = picked?.agent ? (g.people.find((p) => p.agent?.id === picked.agent!.id)?.agent ?? picked.agent) : null
   const addable = contacts.filter((p) => !inGroup.has(p.id))
   const letters = (name: string) => <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink2 }}>{initials(name)}</Text>
   const mark = (icon: 'share' | 'users' | 'link') => <Icon name={icon} size={20} color={c.ink} />
@@ -448,7 +454,7 @@ function PeopleSheet({ open, onClose, g, onChanged }: { open: boolean; onClose: 
         </View>
         <PickCard testID="gchat-people-card">
           {g.people.map((p, i) => {
-            const line = p.agent ? `${p.agent.owner_name || 'Its owner'}’s agent` : p.role === 'admin' ? 'Admin' : 'Member'
+            const line = p.agent ? `${p.agent.owner_name || 'Its owner'}’s agent · ${whoMayAskWords(p.agent.who_may_ask, ownerOf(p.agent))}` : p.role === 'admin' ? 'Admin' : 'Member'
             return (
               <PickRow
                 key={p.agent?.id ?? p.person ?? `p${i}`}
@@ -553,6 +559,7 @@ function PeopleSheet({ open, onClose, g, onChanged }: { open: boolean; onClose: 
                 <Button label="Make admin" disabled={busy} onPress={() => void run(() => setGroupRole(client, g.group, picked.person!, 'admin'))} />
               )
             ) : null}
+            {pickedAgent ? <AgentAsk client={client} group={g.group} agent={pickedAgent} owner={ownerOf(pickedAgent)} admin={admin} onChanged={onChanged} /> : null}
             <Button
               variant="danger"
               label="Remove from the group"

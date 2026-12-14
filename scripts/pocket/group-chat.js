@@ -63,6 +63,12 @@ export const addToGroup = async () => undefined
 export const addMyAgent = async () => juno
 export const removeFromGroup = async () => undefined
 export const setGroupRole = async () => undefined
+export const setWhoMayAsk = async () => undefined
+export function whoMayAskWords(who, owner) {
+  if (who === 'everyone') return 'Everyone here can ask it'
+  if (who === 'owner') return `Only ${owner} can ask it`
+  return 'Waiting for an admin'
+}
 export const openGroupChat = async () => view()
 export const markGroupRead = async () => undefined
 export const sendGroupWords = async (_client, _group, words) => ({ key: `s${Date.now()}`, at: new Date().toISOString(), from: 'me', said: { t: 'text', words } })
