@@ -1,20 +1,26 @@
-import { BffError, refusalText, type ChatWebPairing, type SignInAsk } from '@talyvor/bff-client'
+import { BffError, refusalText, type AgentConnected, type AgentConnectView, type ChatWebPairing, type SignInAsk } from '@talyvor/bff-client'
 import { useRef, useState } from 'react'
-import { View } from 'react-native'
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native'
+
+import { askRows, builtWords, connectAgent } from '../agent-connect'
 
 import { biometricName } from '../keys'
 import { askedWords, canSignIn, cancelSignIn, linkComputer, signIn, whereWords, type LinkCode } from '../link-and-sign-in'
 import { useSession } from '../session'
+import { fonts, useTheme } from '../theme'
 import { SubHead } from './agent-services'
 import { Facts } from './approval-card'
+import { KindLabel } from './chat-list'
+import type { IconName } from './icon'
 import { BottomSheet } from './pay-sheet'
-import { RowCard, SheetRow, SheetTitle } from './thread-services'
+import { RowCard, RowTile, SheetRow, SheetTitle } from './thread-services'
 import { Body, Button, Note } from './ui'
 
 // link-sheets.tsx — B68.59: screen 9's two sheets (CHAT-DESIGN.md section 8; texts-light.json sheet:linkDevice and
 // sheet:signin), each with the approval sheet's tangerine edge, since each is a yes. Device, Where and Asked are what Lens
 // saw of the asking device. Only the Face ID button signs (link-and-sign-in.ts); Not now closes and sends nothing.
 // B57.276 — in Pocket: Device, Where and Asked in the rows' frosted card, and the first row's ringed tick (chat2.js).
+// B68.61 — screen 10's sheet, Connect this agent? (texts-light.json sheet:connectAgent), from a scanned agent's code.
 
 const problemOf = (err: unknown) => (err instanceof BffError ? refusalText(err) : err instanceof Error ? err.message : 'Something went wrong. Nothing changed.')
 const faceIcon = biometricName === 'Face ID' ? 'faceid' : 'key'
@@ -155,6 +161,63 @@ export function SignInSheet({ ask, onClose, onDone }: { ask: SignInAsk; onClose:
           }
         />
       </View>
+    </BottomSheet>
+  )
+}
+
+const ASK_ICONS: Record<AgentConnectView['asks'][number]['kind'], IconName> = { account: 'wallet', card: 'card', pay: 'sliders', read_chats: 'chat' }
+
+/** Connect this agent?: the agent with its label, who built it and what runs it, exactly what it asks for and never gets,
+ * what its builder learns, and Connect with Face ID, which signs exactly Lens's challenge for this code. */
+export function ConnectAgentSheet({ code, view, onClose, onConnected }: { code: string; view: AgentConnectView; onClose: () => void; onConnected: (out: AgentConnected) => void }) {
+  const { client } = useSession()
+  const { c } = useTheme()
+  const once = useOnce()
+  // The sheet scrolls inside the window on a short phone, so its title and Close stay on screen.
+  const { height } = useWindowDimensions()
+  return (
+    <BottomSheet visible onClose={onClose} testID="connect-sheet">
+      <ScrollView style={{ maxHeight: height - 96 }} contentContainerStyle={{ gap: 12 }}>
+        <SheetTitle>Connect this agent?</SheetTitle>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <RowTile icon="agents" />
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={{ flexShrink: 1, fontFamily: fonts.uiBold, fontSize: 17, color: c.ink }}>{view.name}</Text>
+              <KindLabel kind="agent" />
+            </View>
+            <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink3 }}>{builtWords(view)}</Text>
+          </View>
+        </View>
+        <SubHead>It asks for</SubHead>
+        <RowCard testID="connect-asks">
+          {askRows(view.asks).map((r, i) => (
+            <SheetRow key={r.kind} first={i === 0} icon={ASK_ICONS[r.kind]} title={r.title} line={r.line} />
+          ))}
+        </RowCard>
+        <SubHead>It never gets</SubHead>
+        <RowCard testID="connect-never">
+          <SheetRow first icon="x" title={`Your own balance, your other agents or your ${biometricName === 'Face ID' ? 'Face ID' : 'fingerprint'}`} line="It becomes your agent. It takes money instructions only from you" />
+        </RowCard>
+        {view.builder_sees.includes('account_name') && view.built_by ? (
+          <Body muted style={{ fontSize: 13.5 }}>{`${view.built_by} sees your account’s name when it takes ${view.name}’s key.`}</Body>
+        ) : null}
+        {once.problem ? (
+          <Note icon="x" tone="warn" testID="connect-problem">
+            {once.problem}
+          </Note>
+        ) : null}
+        <Button
+          primary
+          icon={faceIcon}
+          label={`Connect with ${biometricName}`}
+          disabled={once.busy}
+          hint="Connecting…"
+          testID="connect-yes"
+          onPress={() => void once.run(async () => onConnected(await connectAgent(client, code, view)))}
+        />
+        <Button variant="secondary" label="Not now" disabled={once.busy} testID="connect-not-now" onPress={onClose} />
+      </ScrollView>
     </BottomSheet>
   )
 }

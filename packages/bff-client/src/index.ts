@@ -1821,6 +1821,43 @@ export interface SignInAsk {
   gets: { name: string; checked_adult: boolean }
 }
 
+/** B68.61 — one thing a scanned agent asks for (Lens B68.60's economy.AgentAsk): its own account, its own card, to pay
+ * up to an amount on its own (`pay`, with its currency and amount) or to read the chats it is added to. */
+export interface AgentAsk {
+  kind: 'account' | 'card' | 'pay' | 'read_chats'
+  currency?: string
+  up_to_minor?: number
+}
+
+/** B68.61 — a scanned agent's code as Lens reads it (economy.AgentConnectView): what to show before the owner signs, and
+ * the challenge their signature answers. Nothing is created by reading it. */
+export interface AgentConnectView {
+  request: string
+  name: string
+  label: string
+  built_by: string
+  runs_on: string
+  asks: AgentAsk[]
+  never_gets: string[]
+  /** What the agent's builder learns of the owner when it takes the agent's key: `account_name`. */
+  builder_sees: string[]
+  expires_at: string
+  challenge: string
+  allow_credentials: string[]
+}
+
+/** B68.61 — the agent a signed code connected (economy.AgentConnected), with the rules it was given. */
+export interface AgentConnected {
+  request: string
+  agent: Agent
+  label: string
+  built_by: string
+  runs_on: string
+  asks: AgentAsk[]
+  rules: AgentRules
+  card_detail?: string
+}
+
 /** B68.28 — someone's live chat devices (Lens economy.ChatDirectoryEntry); a claim hands one key package per device. */
 export interface ChatPeople {
   user_id: string
@@ -2680,6 +2717,10 @@ export function createBffClient(
       call<{ status: 'approved' }>('POST', `/api/signin/requests/${e(requestId)}/approve`, approval),
     /** B68.59 — Cancel: the browser goes back to the site told no. */
     refuseSignIn: (requestId: string) => call<{ status: 'refused' }>('POST', `/api/signin/requests/${e(requestId)}/refuse`, {}),
+    /** B68.61 — reads a scanned agent's code (Lens B68.60): what it is and asks for, and the challenge to sign. */
+    readAgentConnect: (code: string) => call<AgentConnectView>('POST', '/api/agent-connects/read', { code }),
+    /** B68.61 — connects it: the same code and this phone's signature over the read's challenge. */
+    connectAgent: (code: string, assertion: DeviceAssertion) => call<AgentConnected>('POST', '/api/agent-connects', { code, assertion }),
     /** Keeps MLS key packages for this phone's device; answers how many unclaimed ones Lens holds. */
     uploadChatKeyPackages: (deviceId: string, keyPackages: string[]) =>
       call<{ held: number }>('POST', `/api/chat/devices/${e(deviceId)}/key-packages`, { key_packages: keyPackages }),

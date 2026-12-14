@@ -1,4 +1,4 @@
-import { BffError, refusalText, type ChatPerson, type ChatProfile, type ChatWebPairing, type SignInAsk } from '@talyvor/bff-client'
+import { BffError, refusalText, type AgentConnectView, type ChatPerson, type ChatProfile, type ChatWebPairing, type SignInAsk } from '@talyvor/bff-client'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { File, Paths } from 'expo-file-system'
 import { Asset, requestPermissionsAsync } from 'expo-media-library'
@@ -9,9 +9,10 @@ import { Platform, Pressable, Text, View } from 'react-native'
 import Svg, { Defs, Image as SvgImage, Path, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { encode } from 'uqr'
 
+import { openAgentConnect, readAgentCode } from '@/agent-connect'
 import { chatsOn, checkKeptCode, keepCode, mismatchText, myCode, readPersonCode, scanPersonCode, type PersonCode, type Scanned } from '@/chat-code'
 import { Icon } from '@/components/icon'
-import { LinkSheet, SignInSheet } from '@/components/link-sheets'
+import { ConnectAgentSheet, LinkSheet, SignInSheet } from '@/components/link-sheets'
 import { MoneyLabel } from '@/components/money-label'
 import { BottomSheet } from '@/components/pay-sheet'
 import { initials } from '@/components/person-thread'
@@ -311,6 +312,8 @@ function Scan({ on }: { on: boolean }) {
   // B68.59 — a computer's code or a site's sign-in code opens its sheet (screen 9); the scan only reads.
   const [link, setLink] = useState<{ code: LinkCode; pairing: ChatWebPairing } | null>(null)
   const [signInAsk, setSignInAsk] = useState<SignInAsk | null>(null)
+  // B68.61 — an agent's code opens Connect this agent? (screen 10); the scan only reads.
+  const [agent, setAgent] = useState<{ code: string; view: AgentConnectView } | null>(null)
   const [said, setSaid] = useState('')
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
@@ -325,16 +328,18 @@ function Scan({ on }: { on: boolean }) {
   }, [on, permission, askPermission])
 
   const onScanned = async (text: string) => {
-    if (reading.current || found || link || signInAsk || text === last.current) return
+    if (reading.current || found || link || signInAsk || agent || text === last.current) return
     last.current = text
     setSaid('')
     setProblem('')
     const linkCode = readLinkCode(text)
     const signInId = readSignInCode(text)
-    if (linkCode || signInId) {
+    const agentCode = readAgentCode(text)
+    if (linkCode || signInId || agentCode) {
       reading.current = true
       try {
         if (linkCode) setLink({ code: linkCode, pairing: await openLink(client, linkCode) })
+        else if (agentCode) setAgent({ code: agentCode, view: await openAgentConnect(client, agentCode) })
         else setSignInAsk(await openSignIn(client, signInId!))
       } catch (err) {
         setProblem(problemOf(err))
@@ -367,6 +372,7 @@ function Scan({ on }: { on: boolean }) {
     setFound(null)
     setLink(null)
     setSignInAsk(null)
+    setAgent(null)
     last.current = ''
   }
 
@@ -429,6 +435,17 @@ function Scan({ on }: { on: boolean }) {
           onDone={(words) => {
             close()
             setSaid(words)
+          }}
+        />
+      ) : null}
+      {agent ? (
+        <ConnectAgentSheet
+          code={agent.code}
+          view={agent.view}
+          onClose={close}
+          onConnected={(out) => {
+            close()
+            router.push(`/agent-card/${out.agent.id}`)
           }}
         />
       ) : null}
