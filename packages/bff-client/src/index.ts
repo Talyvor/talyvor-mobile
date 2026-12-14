@@ -1405,6 +1405,53 @@ export interface RoomPotPay {
   idempotency_key: string
 }
 
+/** B68.46 — a gift drop as its sender asks for it (Lens B68.42 economy.GiftDropDraft): a total in equal shares, open until
+ * expires_at (at most 24 hours), paid from account_id when a share is claimed. The challenge and the drop carry it the same. */
+export interface GiftDropDraft {
+  total_minor: number
+  currency: string
+  shares: number
+  expires_at: string
+  account_id: string
+  note: string
+  idempotency_key: string
+}
+
+/** B68.46 — a gift drop as one of its chat's people reads it (Lens economy.GiftDrop): what the card in the thread draws. */
+export interface GiftDrop {
+  id: string
+  /** the chat's group id, base64url */
+  group_id: string
+  /** the sender's shown name */
+  from: string
+  total_minor: number
+  currency: string
+  shares: number
+  share_minor: number
+  shares_left: number
+  funding: string
+  note?: string
+  expires_at: string
+  expired: boolean
+  /** the reader dropped it */
+  mine: boolean
+  /** the reader claimed their share */
+  claimed: boolean
+  /** the reader may claim a share now */
+  may_claim: boolean
+  created_at: string
+}
+
+/** B68.46 — one claimed share (Lens economy.GiftClaim). */
+export interface GiftClaim {
+  share: number
+  amount_minor: number
+  currency: string
+  funding: string
+  entry_id: string
+  created_at: string
+}
+
 /** B68.19 — a task on a Room's board (Lens rooms.Task, B41.52): sized from the rate card, taken by a member or not yet. */
 export interface RoomTask {
   id: string
@@ -2711,6 +2758,16 @@ export function createBffClient(
       call<{ payment: PersonPayment; split_line: string }>('POST', `/api/rooms/${e(id)}/pot/add`, assertion ? { ...body, assertion } : body),
     /** B68.44 — pays a person from the pot: the owner, or a member the owner lets spend, under the wallet's rules. */
     payFromRoomPot: (id: string, body: RoomPotPay) => call<PersonPayment>('POST', `/api/rooms/${e(id)}/pot/pay`, body),
+    /** B68.46 — the challenge a gift drop is signed over (Lens B68.42): the group, the total, the currency, the shares and
+     * the expiry, with the account, the note and the key. */
+    giftDropChallenge: (group: string, draft: GiftDropDraft) =>
+      call<{ challenge: string; allow_credentials: string[] | null }>('POST', `/api/chat/groups/${e(group)}/gifts/challenge`, draft),
+    /** B68.46 — drops a gift in the group, signed once over its challenge. Nothing moves until a share is claimed. */
+    dropGift: (group: string, draft: GiftDropDraft, assertion: DeviceAssertion) => call<GiftDrop>('POST', `/api/chat/groups/${e(group)}/gifts`, { ...draft, assertion }),
+    /** B68.46 — a gift drop as Lens records it, for the card in the thread. */
+    giftDrop: (id: string) => call<GiftDrop>('GET', `/api/chat/gifts/${e(id)}`),
+    /** B68.46 — claims one share: a payment from the sender to this person. The claimer receives money, so nothing is signed. */
+    claimGiftDrop: (id: string) => call<{ claim: GiftClaim; gift: GiftDrop }>('POST', `/api/chat/gifts/${e(id)}/claim`),
     /** B68.19 — a Room's tasks board. */
     roomTasks: async (id: string) => (await call<RoomTask[] | null>('GET', `/api/rooms/${e(id)}/tasks`)) ?? [],
     /** B68.19 — the payouts the workspace made or was paid, newest first. */

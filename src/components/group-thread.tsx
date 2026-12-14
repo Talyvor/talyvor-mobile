@@ -1,4 +1,4 @@
-import type { ChatGroupAgent } from '@talyvor/bff-client'
+import type { ChatGroupAgent, GiftDrop } from '@talyvor/bff-client'
 import { router } from 'expo-router'
 import { Fragment } from 'react'
 import { Text, TextInput, View } from 'react-native'
@@ -9,6 +9,7 @@ import { fonts, useTheme } from '../theme'
 import { clock, currencySign, DayPill, dayWords } from './agent-thread'
 import { GroupPicture, KindLabel } from './chat-list'
 import { Face } from './face'
+import { GiftCard } from './gift-drop'
 import { PotLine } from './group-pot'
 import { HOME_MONEY } from './home'
 import { Icon } from './icon'
@@ -140,7 +141,7 @@ function Bubble({ line, g }: { line: Line; g: GroupView }) {
   // credential, so an agent's label is drawn even before the list catches up. A device listed as a person never is.
   const agent = known ? (known.agent ?? null) : line.by ? agentOfIdentity(line.by) : null
   const name = agent ? agent.name : firstName((line.by && g.names[line.by]) || (known?.person && g.names[known.person]) || 'Someone')
-  const words = s.t === 'text' || s.t === 'paid' || s.t === 'plan' ? s.words : s.t === 'photo' ? 'Photo' : s.t === 'voice' ? 'Voice note' : s.t === 'file' ? s.name : 'This message needs a newer version of Talyvor.'
+  const words = s.t === 'text' || s.t === 'paid' || s.t === 'plan' || s.t === 'gift' ? s.words : s.t === 'photo' ? 'Photo' : s.t === 'voice' ? 'Voice note' : s.t === 'file' ? s.name : 'This message needs a newer version of Talyvor.'
   const bubble = (
     <View
       testID="gchat-bubble-body"
@@ -185,8 +186,19 @@ function Bubble({ line, g }: { line: Line; g: GroupView }) {
 export type PotMove = { key: string; at: string; words: string }
 
 /** The group as drawn: the first line, then what was said, each change and each move of the pot, oldest first, a day
- * pill before each day. */
-export function GroupThread({ g, moves = [] }: { g: GroupView; moves?: readonly PotMove[] }) {
+ * pill before each day. B68.46 — gifts: Lens's record of each gift drop the thread can draw as a card, by line; a gift
+ * line without one is drawn as its words. */
+export function GroupThread({
+  g,
+  moves = [],
+  gifts = {},
+  onClaim = async () => undefined,
+}: {
+  g: GroupView
+  moves?: readonly PotMove[]
+  gifts?: Readonly<Record<string, GiftDrop>>
+  onClaim?: (id: string) => Promise<string | void>
+}) {
   const agents = agentsIn(g).map((a) => a.name)
   const all: ({ line: Line } | { move: PotMove })[] = [...g.lines.map((line) => ({ line })), ...moves.map((move) => ({ move }))]
   const at = (x: (typeof all)[number]) => Date.parse('line' in x ? x.line.at : x.move.at)
@@ -210,7 +222,13 @@ export function GroupThread({ g, moves = [] }: { g: GroupView; moves?: readonly 
         return (
           <Fragment key={l.key}>
             {pill}
-            {l.said.t === 'member' ? <MemberLine words={`${memberWords(l.said.event, g.names, g.you?.person ?? g.me)} · ${clock(l.at)}`} /> : <Bubble line={l} g={g} />}
+            {l.said.t === 'member' ? (
+              <MemberLine words={`${memberWords(l.said.event, g.names, g.you?.person ?? g.me)} · ${clock(l.at)}`} />
+            ) : l.said.t === 'gift' && gifts[l.key] ? (
+              <GiftCard drop={gifts[l.key]!} onClaim={onClaim} />
+            ) : (
+              <Bubble line={l} g={g} />
+            )}
           </Fragment>
         )
       })}
@@ -219,7 +237,7 @@ export function GroupThread({ g, moves = [] }: { g: GroupView; moves?: readonly 
 }
 
 /** The composer: the message box and Send. B68.44 — with a pot, the money button first, in the pot's currency sign,
- * opening "The pot". */
+ * opening "The pot". B68.46 — without one, it opens Gift drop. */
 export function GroupComposer({
   name,
   text,
@@ -228,6 +246,7 @@ export function GroupComposer({
   onSend,
   currency,
   onMoney,
+  moneyLabel = 'The pot: add, pay or split',
 }: {
   name: string
   text: string
@@ -236,12 +255,14 @@ export function GroupComposer({
   onSend: () => void
   currency?: string
   onMoney?: () => void
+  /** B68.46 — what the money button opens: "The pot" with a pot, "Gift drop" without one */
+  moneyLabel?: string
 }) {
   const { c } = useTheme()
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       {onMoney ? (
-        <Press kind="round" accessibilityRole="button" accessibilityLabel="The pot: add, pay or split" onPress={onMoney} radius={26}>
+        <Press kind="round" accessibilityRole="button" accessibilityLabel={moneyLabel} onPress={onMoney} radius={26}>
           <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: c.page, borderWidth: 1.5, borderColor: c.control }}>
             <Text style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>{currencySign(currency ?? null)}</Text>
           </View>

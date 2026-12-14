@@ -1,4 +1,4 @@
-import { type Agent, BffError, type ChatCall, type ChatGroupInvite, type ChatGroupPerson, type ChatJoinRequest, type ChatPerson, type CurrencyAccount, formatMinor, refusalText, type RoomPotAdd } from '@talyvor/bff-client'
+import { type Agent, BffError, type ChatCall, type ChatGroupInvite, type ChatGroupPerson, type ChatJoinRequest, type ChatPerson, type CurrencyAccount, formatMinor, type GiftDrop, type GiftDropDraft, refusalText, type RoomPotAdd } from '@talyvor/bff-client'
 import * as Crypto from 'expo-crypto'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -7,6 +7,7 @@ import { Share, Text, View } from 'react-native'
 import { REPLY_POLL_MS } from '@/components/agent-thread'
 import { KindLabel, PickCard, PickRow } from '@/components/chat-list'
 import { Face } from '@/components/face'
+import { type GiftAsk, GiftSheet } from '@/components/gift-drop'
 import { type CallKind, callInProgress, GROUP_CALL_VIDEO_MAX, joinGroupCall, placeGroupCall } from '@/call'
 import { PotCard, type PotPayee, PotSheet, type PotStep } from '@/components/group-pot'
 import { agentsIn, CallInProgress, GroupComposer, GroupHeader, GroupThread, groupWho } from '@/components/group-thread'
@@ -14,7 +15,8 @@ import { Icon } from '@/components/icon'
 import { BottomSheet } from '@/components/pay-sheet'
 import { initials } from '@/components/person-thread'
 import { Body, Button, Eyebrow, LoadState, Row, Screen } from '@/components/ui'
-import { addAsker, addMyAgent, addToGroup, type GroupView, inviteLink, leaveGroup, markGroupRead, openGroupChat, removeFromGroup, sendGroupWords, setGroupRole } from '@/group-chat'
+import { addAsker, addMyAgent, addToGroup, type GroupView, inviteLink, leaveGroup, markGroupRead, openGroupChat, removeFromGroup, sendGroupGift, sendGroupWords, setGroupRole } from '@/group-chat'
+import { dropGiftSigned, giftCard, giftExpiry, giftWords } from '@/gift-drop'
 import { thisChatDevice } from '@/chat-device'
 import { chatsOnThisPhone } from '@/person-chat'
 import { moneyMoved } from '@/effects'
@@ -36,6 +38,10 @@ import { fonts, useTheme } from '@/theme'
 // B68.44 — the pot (screen 6), when the group's Room has one: under the header, and "The pot" from the money button. Add
 // is signed on this phone after Face ID exactly as pay-a-person is, one key per add kept for its retry; Pay from the pot
 // is the wallet's own payment; Split a cost is a message. Each move of the pot is a centred line from Lens's record.
+// B68.46 — Gift drop, from the money button (in "The pot" when the group has one): a total in equal shares, signed once
+// on this phone after Face ID over exactly Lens's challenge for it, one key per drop kept for its retry. The group is
+// told the drop's id; each gift line is a card drawn from Lens's record, or its words when Lens has none here. Claim
+// signs nothing: the claimer receives money.
 
 const said = (err: unknown) => (err instanceof BffError ? refusalText(err) : err instanceof Error ? err.message : 'Nothing changed. Check your connection and try again.')
 
@@ -56,8 +62,11 @@ export default function GroupChatScreen() {
   const [canSign, setCanSign] = useState(false)
   const addKey = useRef<{ for: string; key: string } | null>(null)
   const payKey = useRef<{ for: string; key: string } | null>(null)
+  const [giftOpen, setGiftOpen] = useState(false)
+  const [gifts, setGifts] = useState<Record<string, GiftDrop>>({})
+  const giftKey = useRef<{ for: string; draft: GiftDropDraft } | null>(null)
 
-  // The accounts an add may leave and whether this phone signs are read only for a group with a pot.
+  // The accounts an add to the pot or a gift drop may leave, and whether this phone signs.
   const readMoney = useCallback(() => {
     void (async () => {
       const a = await client.moneyAccounts()
@@ -66,14 +75,46 @@ export default function GroupChatScreen() {
     void phoneKey(client).then((k) => setCanSign(!!k?.here && keysAvailable()), () => setCanSign(false))
   }, [client])
   const readPot = useCallback(() => {
-    void readGroupPot(client, id).then((got) => {
-      setPot(got)
-      if (got) readMoney()
-    }, () => undefined)
-  }, [client, id, readMoney])
+    void readGroupPot(client, id).then(setPot, () => undefined)
+  }, [client, id])
   useEffect(() => {
-    if (chatsOnThisPhone()) readPot()
-  }, [readPot])
+    if (!chatsOnThisPhone()) return
+    readPot()
+    readMoney()
+  }, [readPot, readMoney])
+
+  // Lens's record of each gift line, read again with the thread so the shares left stay current. A line Lens has no
+  // drop for here is drawn as its words.
+  const giftLines = (g?.lines ?? []).filter((l) => l.said.t === 'gift').slice(-30)
+  const giftsRead = giftLines.map((l) => l.key).join(' ')
+  useEffect(() => {
+    if (!giftLines.length) return
+    for (const l of giftLines) {
+      if (l.said.t !== 'gift') continue
+      const drop = l.said.drop
+      void client.giftDrop(drop).then(
+        (record) => {
+          const card = giftCard(record, id, l)
+          setGifts((now) => {
+            const next = { ...now }
+            if (card) next[l.key] = card
+            else delete next[l.key]
+            return next
+          })
+        },
+        (err) => {
+          if (err instanceof BffError && err.status === 404)
+            setGifts((now) => {
+              const next = { ...now }
+              delete next[l.key]
+              return next
+            })
+        },
+      )
+    }
+    // Read again on each read of the thread (g), for the gift lines it holds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [client, id, g, giftsRead])
 
   const read = useCallback(async () => {
     try {
@@ -180,6 +221,60 @@ export default function GroupChatScreen() {
     }
     setPotStep(null)
   }
+  /** Gift drop: the drop as asked, signed on this phone after Face ID over Lens's challenge for exactly it, then the
+   * group told its id. One key per drop, kept with the whole draft for a retry of the same one, so Lens drops it once. */
+  const dropGift = async (ask: GiftAsk): Promise<string | void> => {
+    const { account } = ask
+    const target = `${account.id} ${ask.total_minor} ${ask.shares} ${ask.ms} ${ask.note}`
+    if (giftKey.current?.for !== target)
+      giftKey.current = {
+        for: target,
+        draft: { total_minor: ask.total_minor, currency: account.currency, shares: ask.shares, expires_at: giftExpiry(ask.ms), account_id: account.id, note: ask.note, idempotency_key: Crypto.randomUUID() },
+      }
+    const { draft } = giftKey.current
+    let dropped
+    try {
+      dropped = await dropGiftSigned(client, id, draft, `Drop ${formatMinor(draft.total_minor, draft.currency)} as a gift`)
+    } catch (err) {
+      if (keyGone(err)) {
+        await forgetThisPhone().catch(() => undefined)
+        return keyGoneText
+      }
+      if (err instanceof BffError) outcome('refused')
+      return err instanceof BffError ? refusalText(err) : 'Nothing was dropped.'
+    }
+    if (!dropped) {
+      readMoney()
+      return 'Turn on Approve with Face ID on this phone first.'
+    }
+    try {
+      const line = await sendGroupGift(client, id, dropped.id, giftWords(draft))
+      setG((now) => (now ? { ...now, lines: [...now.lines, line] } : now))
+      const card = giftCard(dropped, id, line)
+      if (card) setGifts((now) => ({ ...now, [line.key]: card }))
+    } catch (err) {
+      return `Your gift is dropped, but the group wasn’t told: ${said(err)}`
+    }
+    giftKey.current = null
+    outcome('sent')
+    setGiftOpen(false)
+  }
+
+  /** Claim a share: a payment from the sender to this person. Nothing is signed: the claimer receives money. */
+  const claimGift = async (drop: string): Promise<string | void> => {
+    let got
+    try {
+      got = await client.claimGiftDrop(drop)
+    } catch (err) {
+      if (err instanceof BffError) outcome('refused')
+      return err instanceof BffError ? refusalText(err) : 'Nothing was claimed.'
+    }
+    setGifts((now) => Object.fromEntries(Object.entries(now).map(([k, v]) => [k, v.id === drop ? { ...got.gift, mine: v.mine } : v])))
+    outcome('moneyin')
+    moneyMoved('in')
+  }
+  const others = g ? g.people.filter((p) => p.person && !p.agent && !p.you).length : 0
+
   const live = callInProgress(calls)
   // The group's people, agents aside: video is for a call of up to GROUP_CALL_VIDEO_MAX.
   const callers = g ? g.people.filter((p) => p.person && !p.agent).length : 0
@@ -210,19 +305,32 @@ export default function GroupChatScreen() {
       }
       footer={
         g && g.you ? (
-          <GroupComposer name={name} text={text} onText={setText} sending={sending} onSend={() => void send()} currency={pot?.view.pot.currency} onMoney={pot ? () => setPotStep('choose') : undefined} />
+          <GroupComposer
+            name={name}
+            text={text}
+            onText={setText}
+            sending={sending}
+            onSend={() => void send()}
+            currency={pot?.view.pot.currency ?? accounts[0]?.currency}
+            onMoney={chatsOnThisPhone() ? () => (pot ? setPotStep('choose') : setGiftOpen(true)) : undefined}
+            moneyLabel={pot ? undefined : 'Gift drop'}
+          />
         ) : undefined
       }>
       {chatsOnThisPhone() ? null : <Body muted>Encrypted chats need the Talyvor app on a phone.</Body>}
       <LoadState loading={chatsOnThisPhone() && !g && !error} error={null} />
-      {g ? <GroupThread g={g} moves={moves} /> : null}
+      {g ? <GroupThread g={g} moves={moves} gifts={gifts} onClaim={claimGift} /> : null}
       {g?.you && live ? <CallInProgress onJoin={() => join(live.call_id)} /> : null}
       {g && !g.you ? <Body muted>You are not in this group any more.</Body> : null}
       {error ? <Body style={{ color: c.danger }}>{error}</Body> : null}
       {g ? <PeopleSheet open={people} onClose={() => setPeople(false)} g={g} onChanged={() => void read()} /> : null}
       {pot ? (
-        <PotSheet step={potStep} onStep={setPotStep} g={pot} title={name} account={potAccount} canSign={canSign} payees={payees} onAdd={addToPot} onPay={payFromPot} onSplit={splitInPot} />
+        <PotSheet step={potStep} onStep={setPotStep} g={pot} title={name} account={potAccount} canSign={canSign} payees={payees} onAdd={addToPot} onPay={payFromPot} onSplit={splitInPot} onGift={() => {
+            setPotStep(null)
+            setGiftOpen(true)
+          }} />
       ) : null}
+      <GiftSheet open={giftOpen} onClose={() => setGiftOpen(false)} accounts={accounts} currency={pot?.view.pot.currency} others={others} canSign={canSign} onDrop={dropGift} />
       <BottomSheet visible={calling} onClose={() => setCalling(false)} edge={false} testID="gchat-call">
         <View style={{ gap: 12 }}>
           <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>

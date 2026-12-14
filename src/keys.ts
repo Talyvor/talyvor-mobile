@@ -1,4 +1,4 @@
-import { BffError, refusalText, type BffClient, type CryptoSend, type CryptoSendChallenge, type CryptoSendQuote, type CryptoSendRequest, type DeviceAssertion, type DeviceKey, type KeyEnrolment, type OutsidePaymentRequest, type PersonPaymentRequest, type RoomPotAdd, type AgentSchedule, type ScheduleChallenge, type ScheduleEdit, type ScheduleRequest, scheduleEditLoosens, type SecondApproverLine, type SpendPermission, type SpendPermissionTerms, type WalletMove } from '@talyvor/bff-client'
+import { BffError, refusalText, type BffClient, type CryptoSend, type CryptoSendChallenge, type CryptoSendQuote, type CryptoSendRequest, type DeviceAssertion, type DeviceKey, type GiftDropDraft, type KeyEnrolment, type OutsidePaymentRequest, type PersonPaymentRequest, type RoomPotAdd, type AgentSchedule, type ScheduleChallenge, type ScheduleEdit, type ScheduleRequest, scheduleEditLoosens, type SecondApproverLine, type SpendPermission, type SpendPermissionTerms, type WalletMove } from '@talyvor/bff-client'
 import * as Crypto from 'expo-crypto'
 import * as SecureStore from 'expo-secure-store'
 import { Platform } from 'react-native'
@@ -292,6 +292,16 @@ export async function signPotAdd(client: BffClient, roomId: string, add: RoomPot
   const key = await phoneKey(client)
   if (!TalyvorKeys || !key?.here) return null
   const { challenge } = await client.roomPotAddChallenge(roomId, add)
+  return { device_id: key.id, challenge, signature: await TalyvorKeys.sign(ALIAS, deviceMessage(challenge), reason) }
+}
+
+/** B68.46 — a gift drop from this phone: signed once, as signPersonPayment signs, over exactly the challenge Lens gives for
+ * this drop (B68.42: the group, the total, the currency, the shares and the expiry, with the account, the note and the
+ * key). null when approving on this phone is off for this workspace. */
+export async function signGiftDrop(client: BffClient, group: string, draft: GiftDropDraft, reason: string): Promise<DeviceAssertion | null> {
+  const key = await phoneKey(client)
+  if (!TalyvorKeys || !key?.here) return null
+  const { challenge } = await client.giftDropChallenge(group, draft)
   return { device_id: key.id, challenge, signature: await TalyvorKeys.sign(ALIAS, deviceMessage(challenge), reason) }
 }
 

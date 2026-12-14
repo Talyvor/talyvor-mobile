@@ -37,6 +37,8 @@ const lines = [
   { key: 's3', at: at(1, 20, 52), from: 'me', said: { t: 'text', words: 'Juno, find us a flat in Alfama for three nights.' } },
   { key: 's4', at: at(1, 20, 58), from: 'them', said: { t: 'text', words: 'Lisbon Stay, 3 nights, €412.00.' }, by: 'id_juno' },
   lucaLine,
+  // B68.46 — Dana's gift drop: the card is Lens's record of gd_dana, as the BFF gives it; without one it is these words.
+  { key: 's6', at: at(1, 21, 10), from: 'them', said: { t: 'gift', drop: 'gd_dana', words: 'Gift drop: €30.00 in 3 shares' }, by: 'id_dana' },
 ]
 
 const view = () => ({ group: GROUP, name: 'Lisbon trip', people, you: people[2], who, lines, unread: 0, names })
@@ -64,6 +66,8 @@ export const setGroupRole = async () => undefined
 export const openGroupChat = async () => view()
 export const markGroupRead = async () => undefined
 export const sendGroupWords = async (_client, _group, words) => ({ key: `s${Date.now()}`, at: new Date().toISOString(), from: 'me', said: { t: 'text', words } })
+
+export const sendGroupGift = async (_client, _group, drop, words) => ({ key: `s${Date.now()}`, at: new Date().toISOString(), from: 'me', said: { t: 'gift', drop, words } })
 
 export function memberWords(e, names, me) {
   const named = (id) => (id && id === me ? 'you' : (id && names[id]) || 'Someone')

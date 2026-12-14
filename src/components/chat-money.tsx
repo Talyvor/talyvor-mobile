@@ -33,7 +33,7 @@ export type MoneyKind = 'send' | 'ask' | 'split'
 export type MoneyStart = { kind: MoneyKind; typed?: string; ask?: string } | null
 
 /** B57.264 — the reference's .mcard: the page plane with its hairline and a soft shadow, 318 wide. */
-function MCard({ children, testID, done }: { children: ReactNode; testID: string; done?: boolean }) {
+export function MCard({ children, testID, done }: { children: ReactNode; testID: string; done?: boolean }) {
   const { c } = useTheme()
   return (
     <View
@@ -55,7 +55,7 @@ function MCard({ children, testID, done }: { children: ReactNode; testID: string
 type Tone = 'good' | 'bad' | 'wait'
 
 /** The card's top line (.mh): its mark and words in capitals, and the chip (22 tall) on the right. */
-function MHead({ icon, words, chip, tone, chipTestID }: { icon: IconName; words: string; chip: string; tone: Tone; chipTestID?: string }) {
+export function MHead({ icon, words, chip, tone, chipTestID }: { icon: IconName; words: string; chip: string; tone: Tone; chipTestID?: string }) {
   const { c } = useTheme()
   const [bg, fg] = { good: [c.success50, c.success], bad: [c.danger50, c.danger], wait: [c.tangerine50, c.tangerineInk] }[tone]
   return (

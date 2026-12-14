@@ -1,0 +1,181 @@
+[
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b68-46",
+  "words": "report",
+  "why": "the app's group is the shots stand-in's sample (scripts/pocket/group-chat.js); the drop is Lens's B68.42 record as the BFF relays it; the reference draws no gift drop yet",
+  "dark": false,
+  "phoneKey": true,
+  "name": "card",
+  "answers": {
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_eur",
+      "currency": "EUR",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 125000,
+      "test_minor": 0,
+      "live_minor": 125000
+     },
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     }
+    ]
+   },
+   "/api/rooms": {
+    "rooms": [],
+    "joined": [],
+    "invited": []
+   },
+   "/api/chat/gifts/gd_dana": {
+    "id": "gd_dana",
+    "group_id": "g_lisbon",
+    "from": "Dana Reyes",
+    "total_minor": 3000,
+    "currency": "EUR",
+    "shares": 3,
+    "share_minor": 1000,
+    "shares_left": 2,
+    "funding": "test",
+    "note": "Coffee on me tomorrow",
+    "expires_at": "2099-01-01T18:40:00Z",
+    "expired": false,
+    "mine": false,
+    "claimed": false,
+    "may_claim": true,
+    "created_at": "2026-12-13T21:10:00Z"
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b68-46",
+  "words": "report",
+  "why": "the app's group is the shots stand-in's sample (scripts/pocket/group-chat.js); the drop is Lens's B68.42 record as the BFF relays it; the reference draws no gift drop yet",
+  "dark": true,
+  "phoneKey": true,
+  "name": "card",
+  "answers": {
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_eur",
+      "currency": "EUR",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 125000,
+      "test_minor": 0,
+      "live_minor": 125000
+     },
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     }
+    ]
+   },
+   "/api/rooms": {
+    "rooms": [],
+    "joined": [],
+    "invited": []
+   },
+   "/api/chat/gifts/gd_dana": {
+    "id": "gd_dana",
+    "group_id": "g_lisbon",
+    "from": "Dana Reyes",
+    "total_minor": 3000,
+    "currency": "EUR",
+    "shares": 3,
+    "share_minor": 1000,
+    "shares_left": 2,
+    "funding": "test",
+    "note": "Coffee on me tomorrow",
+    "expires_at": "2099-01-01T18:40:00Z",
+    "expired": false,
+    "mine": false,
+    "claimed": false,
+    "may_claim": true,
+    "created_at": "2026-12-13T21:10:00Z"
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b68-46",
+  "words": "report",
+  "why": "the app's group is the shots stand-in's sample (scripts/pocket/group-chat.js); the drop is Lens's B68.42 record as the BFF relays it; the reference draws no gift drop yet",
+  "dark": false,
+  "phoneKey": true,
+  "name": "drop",
+  "press": [
+   "Gift drop",
+   "3",
+   "0"
+  ],
+  "answers": {
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_eur",
+      "currency": "EUR",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 125000,
+      "test_minor": 0,
+      "live_minor": 125000
+     },
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     }
+    ]
+   },
+   "/api/rooms": {
+    "rooms": [],
+    "joined": [],
+    "invited": []
+   },
+   "/api/chat/gifts/gd_dana": {
+    "id": "gd_dana",
+    "group_id": "g_lisbon",
+    "from": "Dana Reyes",
+    "total_minor": 3000,
+    "currency": "EUR",
+    "shares": 3,
+    "share_minor": 1000,
+    "shares_left": 2,
+    "funding": "test",
+    "note": "Coffee on me tomorrow",
+    "expires_at": "2099-01-01T18:40:00Z",
+    "expired": false,
+    "mine": false,
+    "claimed": false,
+    "may_claim": true,
+    "created_at": "2026-12-13T21:10:00Z"
+   }
+  }
+ }
+]
