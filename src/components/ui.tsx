@@ -418,7 +418,7 @@ export function Note({ icon, children, tone, link, testID = 'note' }: {
 /** A list row: something on the left, a title over a line, something on the right. A rule above every row but the first.
  * `subTone` colours the line, for one that warns (B57.208, a stopped approval's). */
 /** B57.222 — `under` draws chips on the sub line, under the title, as the account switcher draws a role. */
-export function Row({ left, title, sub, subTone, under, underTestID, right, first, onPress }: { left?: ReactNode; title: string; sub?: string; subTone?: string; under?: ReactNode; underTestID?: string; right?: ReactNode; first?: boolean; onPress?: () => void }) {
+export function Row({ left, title, sub, subTone, under, underTestID, right, first, onPress, accessibilityLabel }: { left?: ReactNode; title: string; sub?: string; subTone?: string; under?: ReactNode; underTestID?: string; right?: ReactNode; first?: boolean; onPress?: () => void; accessibilityLabel?: string }) {
   const { c } = useTheme()
   const subText = sub ? <Text style={[styles.sub, { color: subTone ?? c.ink3 }]}>{sub}</Text> : null
   const body = (
@@ -440,7 +440,7 @@ export function Row({ left, title, sub, subTone, under, underTestID, right, firs
   )
   const style = [styles.row, !first && { borderTopWidth: 1, borderTopColor: c.line }]
   return onPress ? (
-    <Press kind="row" accessibilityRole="button" onPress={onPress} style={style}>
+    <Press kind="row" accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={style}>
       {body}
     </Press>
   ) : (

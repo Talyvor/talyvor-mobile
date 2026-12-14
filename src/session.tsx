@@ -8,6 +8,7 @@ import { config } from './config'
 import { forgetThisPhone, recheckPhoneKey, unlockWithFaceID } from './keys'
 import { endLiveActivities } from './live-activity'
 import { forgetPushToken } from './push'
+import { eraseTickets } from './ticket-store'
 import { clearWidget } from './widget-sync'
 
 const KEY = 'talyvor.session'
@@ -134,6 +135,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await SecureStore.deleteItemAsync(KEY)
     await clearWidget()
+    // B69.35 — the tickets and booking codes kept on this phone go with the session.
+    await eraseTickets().catch(() => undefined)
     await endLiveActivities()
     newPasscode.current = null
     setLocked(false)
