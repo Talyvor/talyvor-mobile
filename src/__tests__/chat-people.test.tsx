@@ -169,6 +169,12 @@ test('B68.59 — You’s chat card has its third row, Link a computer, which ope
   expect(screen).toHaveSearchParams({ tab: 'scan' })
 })
 
+test('B57.276 — in Pocket, You’s Link a computer row wears the reference’s link mark (chatYouRows)', async () => {
+  await renderRouter('./src/app', { initialUrl: '/settings' })
+  const card = within(await screen.findByTestId('you-chat-card'))
+  expect(card.getByTestId('icon-link', { includeHiddenElements: true })).toBeTruthy()
+})
+
 // B57.265 — the same screens in Pocket (texts-light.json "ph home", "ph sheet:newChat", "ph sheet:pickPerson", "ph you"
 // and "ph privacy"): Scan a code wears the reference's scan mark (corners round a code) on the money strip, New and You;
 // New's rows and New chat's people sit in one card, as SH.newChat and SH.pickPerson draw them; Who can read what marks a

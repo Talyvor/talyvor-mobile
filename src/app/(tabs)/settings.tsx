@@ -140,7 +140,7 @@ export default function SettingsScreen() {
             <Row
               left={
                 <View style={tile}>
-                  <Icon name="screen" size={18} color={c.ink} />
+                  <Icon name="link" size={18} color={c.ink} />
                 </View>
               }
               title="Link a computer"
