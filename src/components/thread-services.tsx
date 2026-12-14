@@ -253,6 +253,32 @@ function FactLine({ term, children, first, testID }: { term: string; children: R
   )
 }
 
+/** B69.35 — "Tickets and booking codes · <n> items · kept in this plan", the row on a booked plan's card (screen 18's way
+ * in, as the web's suite B69.33). */
+export const ticketsLine = (n: number) => `${n} item${n === 1 ? '' : 's'} · kept in this plan`
+
+function TicketsRow({ plan }: { plan: Plan }) {
+  const { c } = useTheme()
+  const n = (plan.items ?? []).filter((i) => i.state === 'booked').length
+  if (!n) return null
+  return (
+    <Press
+      kind="row"
+      testID="plan-tickets"
+      accessibilityRole="link"
+      accessibilityLabel={`Tickets and booking codes, ${ticketsLine(n)}`}
+      onPress={() => router.push({ pathname: '/plans/[id]/tickets', params: { id: plan.id } })}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: c.cloud }}>
+      <Icon name="ticket" size={18} color={c.ink} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.ink }}>Tickets and booking codes</Text>
+        <Text style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>{ticketsLine(n)}</Text>
+      </View>
+      <Icon name="chev" size={16} color={c.ink3} />
+    </Press>
+  )
+}
+
 /** The plan card (CHAT-DESIGN.md section 9): "Plan" and its chip, the title, its dates and people, each day with what is
  * chosen for it, the total with taxes and fees in, each person's part, how long the prices hold, and "Share this plan". */
 export function PlanCard(props: { plan: Plan; onShare?: (plan: Plan) => void; agentName?: string }) {
@@ -361,6 +387,7 @@ function PlanCardBody({ plan, onShare, agentName }: { plan: Plan; onShare?: (pla
           <Text style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>{`These prices hold until ${clockAt(holds)}.`}</Text>
         </View>
       ) : null}
+      <TicketsRow plan={plan} />
       {onShare && plan.status !== 'cancelled' ? (
         <ButtonsOnCard>
           <Button variant="secondary" icon="share" label="Share this plan" onPress={() => onShare(plan)} />

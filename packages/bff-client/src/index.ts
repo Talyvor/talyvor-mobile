@@ -1636,6 +1636,66 @@ export interface PublicPlan {
   updated_at: string
 }
 
+/** B69.35 — one ticket of a booked item, whose it is and its file (Lens economy.BookingTicket, B69.8). */
+export interface BookingTicket {
+  id: string
+  /** the first name of the traveller the ticket is in */
+  holder: string
+  file_name: string
+  content_type: string
+  size: number
+  created_at: string
+}
+
+/** B69.35 — a booked item of a plan with its booking code and its tickets, the owner's only (Lens economy.PlanBooking). */
+export interface PlanBooking {
+  id: string
+  item_id: string
+  service: string
+  service_name: string
+  kind: string
+  title: string
+  price: ServiceMoney | null
+  booking_code: string
+  tickets: BookingTicket[] | null
+  test: boolean
+  booked_at: string
+}
+
+/** B69.35 — a traveller as the owner reads them, masked (Lens economy.Traveller, B69.7). */
+export interface Traveller {
+  id: string
+  first_name: string
+  /** "Passport on file, ends 42", or absent when none is kept */
+  passport?: string
+  /** each detail kept, as "On file" */
+  fields: Record<string, string> | null
+  created_at: string
+}
+
+/** B69.35 — a traveller's details (Lens partners.TravellerDetails): typed once and kept sealed by Lens, or shown once
+ * after Face ID (Lens B69.48). Never kept on the phone. */
+export interface TravellerDetails {
+  given_names: string
+  surname: string
+  date_of_birth?: string
+  nationality?: string
+  passport_number?: string
+  passport_expiry?: string
+  loyalty?: { programme: string; number: string }[] | null
+}
+
+/** B69.35 — which service received whose details, for which plan, and when (Lens economy.TravellerSend). */
+export interface TravellerSend {
+  traveller_id: string
+  traveller: string
+  service_id: string
+  service: string
+  plan_id: string
+  plan: string
+  sent_at: string
+}
+
 /** B69.31 — one service on Lens's list (Lens economy.ServiceProvider, B69.1), and whether this workspace asked to be told
  * when it opens. */
 export interface ServiceProvider {
@@ -2898,6 +2958,26 @@ export function createBffClient(
     sharePlan: (plan: string, shows: PlanShareShows) => call<PlanShare>('POST', `/api/plans/${e(plan)}/shares`, shows),
     /** B69.30 — switches the link off: its page is gone. */
     unsharePlan: async (plan: string) => void (await send('DELETE', `/api/plans/${e(plan)}/shares`, undefined, { Accept: 'application/json' })),
+    /** B69.35 — a plan's booked items with their booking codes and tickets (suite B69.33): the owner's only. */
+    planBookings: async (plan: string) => (await call<{ bookings: PlanBooking[] | null }>('GET', `/api/plans/${e(plan)}/bookings`)).bookings ?? [],
+    /** B69.35 — a ticket's file, in the type Lens read from its bytes. */
+    ticketFile: async (plan: string, booking: string, ticket: string) => {
+      const res = await send('GET', `/api/plans/${e(plan)}/bookings/${e(booking)}/tickets/${e(ticket)}`, undefined, { Accept: '*/*' })
+      return { bytes: new Uint8Array(await res.arrayBuffer()), type: res.headers.get('Content-Type') ?? '' }
+    },
+    /** B69.35 — the workspace's travellers, masked (Lens B69.7). */
+    travellers: async () => (await call<{ travellers: Traveller[] | null }>('GET', '/api/travellers')).travellers ?? [],
+    /** B69.35 — keeps a traveller; Lens answers them masked. */
+    addTraveller: (t: TravellerDetails) => call<Traveller>('POST', '/api/travellers', t),
+    /** B69.35 — deletes a traveller and their details. */
+    removeTraveller: async (id: string) => void (await send('DELETE', `/api/travellers/${e(id)}`, undefined, { Accept: 'application/json' })),
+    /** B69.35 — "Who received them": each send of a traveller's details to a service. */
+    travellerSends: async () => (await call<{ sends: TravellerSend[] | null }>('GET', '/api/traveller-sends')).sends ?? [],
+    /** B69.35 — a challenge naming one traveller, for this phone's key to sign (Lens B69.48, through suite B69.50). */
+    travellerShowChallenge: (id: string) => call<{ challenge: string }>('POST', `/api/travellers/${e(id)}/show/challenge`),
+    /** B69.35 — that traveller's details, once, for a signature over their show challenge. */
+    showTraveller: async (id: string, assertion: DeviceAssertion) =>
+      (await call<{ traveller_id: string; details: TravellerDetails }>('POST', `/api/travellers/${e(id)}/show`, { assertion })).details,
     /** B69.31 — Lens's list of services (B69.1). */
     services: async () => (await call<{ services: ServiceProvider[] | null }>('GET', '/api/services')).services ?? [],
     /** B69.31 — an agent's connections in force. */

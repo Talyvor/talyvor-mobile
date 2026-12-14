@@ -8,6 +8,7 @@ import { config } from './config'
 import { forgetThisPhone, recheckPhoneKey, unlockWithFaceID } from './keys'
 import { endLiveActivities } from './live-activity'
 import { forgetPushToken } from './push'
+import { eraseTickets } from './ticket-store'
 import { clearWidget } from './widget-sync'
 
 const KEY = 'talyvor.session'
@@ -134,6 +135,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await SecureStore.deleteItemAsync(KEY)
     await clearWidget()
+    // B69.35 — the tickets and booking codes kept on this phone go with the session.
+    await eraseTickets().catch(() => undefined)
     await endLiveActivities()
     newPasscode.current = null
     setLocked(false)
@@ -163,6 +166,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const joins = !!s.signup_unfinished
       newPasscode.current = joins ? (passcode ?? null) : null
       if (!joins) await recheckPhoneKey(createBffClient(config.bffUrl, () => s.token)).catch((err) => console.warn('device: not checked', err))
+      await eraseTickets().catch(() => undefined)
       setLocked(false)
       await keep({ token: s.token, expires_at: s.expires_at, person: true, joining: joins })
     },
@@ -205,6 +209,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (!m.token) return
       await clearWidget()
       await endLiveActivities()
+      // B69.35 — one account's kept tickets never open in another's.
+      await eraseTickets().catch(() => undefined)
       await keep({ token: m.token, expires_at: m.expires_at, person })
     },
     [keep, person],

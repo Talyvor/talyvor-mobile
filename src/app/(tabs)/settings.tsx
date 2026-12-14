@@ -66,6 +66,9 @@ export default function SettingsScreen() {
   const loadPlan = useCallback(() => client.plan().then((p) => p.name ?? null, () => null), [client])
   const plan = useLoad(loadPlan).data
   const areas = useAreas(client)
+  // B69.35 — Traveller details (screen 20): nothing at all for a role Lens refuses.
+  const loadTravellers = useCallback(() => client.travellers().then((t) => t.length, () => null), [client])
+  const travellers = useLoad(loadTravellers).data
   const helpRows = areas?.has('chat') ? [HELP_ROWS[0], ASK_ROW, ...HELP_ROWS.slice(1)] : HELP_ROWS
   const tile = { width: 36, height: 36, borderRadius: 18, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: c.cloud2 }
 
@@ -148,6 +151,19 @@ export default function SettingsScreen() {
               right={<Icon name="chev" size={16} color={c.ink3} />}
               onPress={() => router.push('/code?tab=scan')}
             />
+            {travellers != null ? (
+              <Row
+                left={
+                  <View style={tile}>
+                    <Icon name="lock" size={18} color={c.ink} />
+                  </View>
+                }
+                title="Traveller details"
+                sub={`Passports, kept locked · ${travellers} traveller${travellers === 1 ? '' : 's'}`}
+                right={<Icon name="chev" size={16} color={c.ink3} />}
+                onPress={() => router.push('/settings/travellers')}
+              />
+            ) : null}
           </Card>
           <FindMeSettings />
 

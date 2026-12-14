@@ -128,6 +128,13 @@
       "expo-image",
       "expo-sharing",
       [
+        "expo-calendar",
+        {
+          "writeOnlyAccess": true,
+          "writeOnlyCalendarPermission": "Talyvor adds a booking to your calendar only when you press Add to calendar."
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "Talyvor uses the camera to scan a code, such as the one your new phone shows to link it to your chats, and to take a photo you send in a chat.",
