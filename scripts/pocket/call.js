@@ -21,7 +21,27 @@ export const RoomEvent = {
   EncryptionError: 'encryptionError',
   ParticipantEncryptionStatusChanged: 'participantEncryptionStatusChanged',
 }
-export const Track = { Source: { Camera: 'camera', ScreenShare: 'screen_share' } }
+export const Track = { Source: { Camera: 'camera', ScreenShare: 'screen_share' }, Kind: { Audio: 'audio', Video: 'video' } }
+
+// B57.275 — a group call's people, in the call whose address ends /group: Dana with her camera on, Luca on voice alone;
+// in one ending /big-group, nine people on voice, past video's 8. Their devices are the ones the check's answer for the
+// group's devices lists, so the app hears and draws them.
+const GROUP_CALLS = {
+  group: [
+    ['dev_dana', ['microphone', 'camera']],
+    ['dev_luca', ['microphone']],
+  ],
+  'big-group': Array.from({ length: 9 }, (_, i) => [`dev_p${i + 1}`, ['microphone']]),
+}
+const person = (identity, sources) => {
+  const pubs = new Map(
+    sources.map((source) => {
+      const pub = { kind: source === 'microphone' ? 'audio' : 'video', isSubscribed: false, isMuted: false, videoTrack: {}, setSubscribed: (on) => void (pub.isSubscribed = on) }
+      return [source, pub]
+    }),
+  )
+  return { identity, trackPublications: pubs, getTrackPublication: (source) => pubs.get(source) }
+}
 
 class Emitter {
   handlers = new Map()
@@ -56,6 +76,7 @@ export class Room extends Emitter {
     getTrackPublication(source) {
       return this.pubs.get(source)
     },
+    setTrackSubscriptionPermissions: () => undefined,
   }
   async setE2EEEnabled() {}
   // B57.269 — a call whose address ends /their-screen is one where the other person shares their screen.
@@ -63,6 +84,17 @@ export class Room extends Emitter {
     this.isE2EEEnabled = true
     this.emit(RoomEvent.ParticipantEncryptionStatusChanged, true, this.localParticipant)
     const screen = String(url).endsWith('/their-screen') ? { isSubscribed: true, isMuted: false, videoTrack: {} } : undefined
+    const group = GROUP_CALLS[String(url).split('/').pop()]
+    if (group) {
+      setTimeout(() => {
+        for (const [identity, sources] of group) {
+          const p = person(identity, sources)
+          this.remoteParticipants.set(identity, p)
+          this.emit(RoomEvent.ParticipantConnected, p)
+        }
+      }, 0)
+      return
+    }
     setTimeout(() => {
       this.remoteParticipants.set('them', { getTrackPublication: (source) => (source === Track.Source.ScreenShare ? screen : undefined) })
       this.emit(RoomEvent.ParticipantConnected)

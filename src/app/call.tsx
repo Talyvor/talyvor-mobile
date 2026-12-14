@@ -32,6 +32,8 @@ import { alpha, fonts, over, useTheme } from '@/theme'
 // B68.83 — a group call: the group's name, and a grid of tiles in place of the two-person view, one for this phone and
 // one for each of the group's people in the call, each their camera or shared screen, or their initials. Past 8 people
 // the call is voice alone: Video and Share screen go, and a line says why.
+// B57.275 — in Pocket: each tile is the call's own tile at half the width (.vid): the account's two colours, the first
+// name in the call's caption (.cap), and with no camera the initials on the call's glass (.av.xl) at 64.
 
 const DARK_TILE = '#17181C'
 
@@ -102,11 +104,23 @@ function ShareScreen({ onShare }: { onShare: (pick?: () => Promise<void>) => voi
   )
 }
 
-function Face({ name }: { name: string }) {
+/** Their initials on the call's glass (.av.xl), 128 wide on the call and 64 on a group call's tile. */
+function Face({ name, words, size = 128 }: { name: string; words?: string; size?: number }) {
   const { c, dark } = useTheme()
   return (
-    <View style={{ width: 128, height: 128, borderRadius: 64, backgroundColor: alpha(c.page, dark ? 0.74 : 0.78), boxShadow: `inset 0 0 0 1px ${c.line}`, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: fonts.display, fontSize: 42, color: c.ink }}>{initials(name)}</Text>
+    <View testID="call-face" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: alpha(c.page, dark ? 0.74 : 0.78), boxShadow: `inset 0 0 0 1px ${c.line}`, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ fontFamily: fonts.display, fontSize: Math.round((size * 42) / 128), color: c.ink }}>{words ?? initials(name)}</Text>
+    </View>
+  )
+}
+
+/** A tile's caption (.vid .cap): white words on a dark pill at the tile's lower left. */
+function Caption({ words }: { words: string }) {
+  return (
+    <View testID="call-cap" style={{ position: 'absolute', left: 14, bottom: 12, maxWidth: '80%', paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: 'rgba(17,18,22,0.62)' }}>
+      <Text numberOfLines={1} style={{ fontFamily: fonts.uiMedium, fontSize: 12.5, color: '#FFFFFF' }}>
+        {words}
+      </Text>
     </View>
   )
 }
@@ -129,7 +143,6 @@ function VideoWash() {
 
 /** One tile of a group call: their camera or shared screen, or their initials, under their name. */
 function Tile({ name, track, screen, mine, front }: { name: string; track: CallTile['track']; screen?: boolean; mine?: boolean; front?: boolean }) {
-  const { c } = useTheme()
   return (
     <View
       testID="call-tile"
@@ -141,15 +154,9 @@ function Tile({ name, track, screen, mine, front }: { name: string; track: CallT
       {track ? (
         <VideoView videoTrack={track} objectFit={screen ? 'contain' : 'cover'} mirror={mine && front} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
       ) : (
-        <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: alpha(c.page, 0.78), alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>{mine ? 'You' : initials(name)}</Text>
-        </View>
+        <Face name={name} words={mine ? 'You' : undefined} size={64} />
       )}
-      <View style={{ position: 'absolute', left: 10, bottom: 10, paddingVertical: 3, paddingHorizontal: 9, borderRadius: 999, backgroundColor: 'rgba(17,18,22,0.62)' }}>
-        <Text numberOfLines={1} style={{ fontFamily: fonts.uiMedium, fontSize: 12, color: '#FFFFFF' }}>
-          {mine ? 'You' : firstName(name)}
-        </Text>
-      </View>
+      <Caption words={mine ? 'You' : firstName(name)} />
     </View>
   )
 }
@@ -263,9 +270,7 @@ export default function CallScreen() {
           <View accessible accessibilityRole="image" accessibilityLabel={tile} style={{ flex: 1, minHeight: 360, borderRadius: 30, overflow: 'hidden', backgroundColor: DARK_TILE, alignItems: 'center', justifyContent: 'center', marginBottom: 10 }}>
             <VideoWash />
             {view.theirs ? <VideoView videoTrack={view.theirs} objectFit={view.theirScreen ? 'contain' : 'cover'} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} /> : <Face name={who} />}
-            <View style={{ position: 'absolute', left: 14, bottom: 12, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: 'rgba(17,18,22,0.62)' }}>
-              <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12.5, color: '#FFFFFF' }}>{tile}</Text>
-            </View>
+            <Caption words={tile} />
             <View testID="call-you" style={{ position: 'absolute', right: 12, top: 12, width: 84, height: 118, borderRadius: 18, overflow: 'hidden', backgroundColor: DARK_TILE, boxShadow: '0 0 0 2px rgba(255,255,255,0.5)', alignItems: 'center', justifyContent: 'center' }}>
               {view.mine ? <VideoView videoTrack={view.mine} objectFit="cover" mirror={view.front} zOrder={1} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} /> : null}
               {view.camera ? (view.mine ? null : <Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: '#FFFFFF' }}>You</Text>) : <Icon name="video" color="#FFFFFF" />}

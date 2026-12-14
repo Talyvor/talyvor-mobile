@@ -369,6 +369,28 @@ test('a group call draws the group’s name and a grid of tiles, You first, then
   expect(screen.queryByRole('button', { name: 'Share screen' })).toBeNull()
 })
 
+// B57.275 — in Pocket: each tile is the call's own tile (.vid), at half the width: the account's two colours, the person's
+// first name in the call's caption (.cap) and, with no camera, their initials on the call's glass with its line (.av.xl).
+test('in Pocket, a group call’s tile is the call’s tile: its two colours, its caption, initials on its glass', async () => {
+  const client = lens()
+  mockSession.client = client
+  joinGroupCall(async () => client as never, GROUP, 'call_on')
+  await flush()
+  await render(<CallScreen />)
+  await act(async () => {
+    room().join('dev_dana', ['microphone'])
+    await flush()
+  })
+  const [, dana] = within(screen.getByTestId('call-grid')).getAllByTestId('call-tile')
+  const tile = within(dana!)
+  expect(tile.getByTestId('call-video-wash')).toBeTruthy()
+  expect(tile.getByTestId('call-cap')).toHaveStyle({ left: 14, bottom: 12, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999 })
+  expect(tile.getByText('Dana')).toHaveStyle({ fontSize: 12.5, color: '#FFFFFF' })
+  expect(tile.getByTestId('call-face')).toHaveStyle({ boxShadow: 'inset 0 0 0 1px #E4E6EB' })
+  expect(tile.getByText('DR')).toBeTruthy()
+  await currentCall()?.end()
+})
+
 test('Call in a group rings everyone; others see "Call in progress" with Join, which joins it', async () => {
   const client = lens()
   mockSession.client = client
