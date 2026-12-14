@@ -8,7 +8,18 @@ import { MoneyLabel, useMoneyLabels } from '@/components/money-label'
 import { BottomSheet } from '@/components/pay-sheet'
 import { Back, Body, Button, Card, Chip, Eyebrow, Headline, Row, Screen, useLoad } from '@/components/ui'
 import { openHelpMail } from '@/help-words'
-import { PLAN_CAPABILITY, PLAN_WORDS as W, agentsOf, agentsUsed, exchangeFee, peopleOf, planCurrency, priceIn } from '@/plan-words'
+import {
+  PLAN_CAPABILITY,
+  PLAN_WORDS as W,
+  agentsOf,
+  agentsUsed,
+  answersOf,
+  answersUsed,
+  exchangeFee,
+  peopleOf,
+  planCurrency,
+  priceIn,
+} from '@/plan-words'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
 
@@ -98,6 +109,7 @@ function LadderPlanRow({
           <View>
             <Text style={sub}>{agentsOf(plan.agents)}</Text>
             <Text style={sub}>{peopleOf(plan.people)}</Text>
+            {typeof plan.answers_included === 'number' ? <Text style={sub}>{answersOf(plan.answers_included)}</Text> : null}
             {fee && !plan.by_contract ? <Text style={sub}>{fee}</Text> : null}
           </View>
         </View>
@@ -221,6 +233,10 @@ export default function PlanScreen() {
   // plan costs nothing and the screen says so.
   const sandbox = labels?.[PLAN_CAPABILITY] === 'sandbox'
   const fee = served ? exchangeFee(fx, served.plan) : null
+  const answers =
+    typeof served?.answers_included === 'number' && typeof served.answers_used === 'number'
+      ? { included: served.answers_included, used: served.answers_used }
+      : null
   const reading = (plan.loading && !served) || (pricing.loading && !pricing.data)
 
   return (
@@ -265,7 +281,9 @@ export default function PlanScreen() {
               <Fact first label={W.agents} value={agentsUsed(served.agents_used, served.agents)} />
               <Fact label={W.people} value={peopleOf(served.seats)} />
               {fee ? <Fact label={W.exchange} value={fee} /> : null}
+              {answers ? <Fact label={W.answers} value={answersUsed(answers.used, answers.included)} /> : null}
             </Card>
+            {answers && answers.included >= 0 ? <Body muted>{W.answersAfter}</Body> : null}
             {served.on_contract ? <Body muted>{W.onContract}</Body> : null}
           </View>
 
