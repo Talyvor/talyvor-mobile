@@ -179,6 +179,33 @@ export interface AgentApproval {
    *  first of its two approvals until a second person approves. */
   over_second_approver_line?: boolean
   waiting_for_second_approver?: boolean
+  /** B69.34 — what a plan approval names (Lens B69.9): the plan, every item with its price, the total and their digest,
+   *  as the owner signs it; null for every other approval. */
+  plan?: PlanShown | null
+}
+
+/** B69.34 — Lens economy.PlanShownItem: one item a plan approval names, at the price signed for it (0: nothing to pay). */
+export interface PlanShownItem {
+  item_id: string
+  service: string
+  ref: string
+  kind: string
+  day?: string
+  from?: string | null
+  to?: string | null
+  title: string
+  amount_minor: number
+  currency?: string
+}
+
+/** B69.34 — Lens economy.PlanShown: a plan approval as the owner is shown it and signs it. */
+export interface PlanShown {
+  plan_id: string
+  title: string
+  items: PlanShownItem[] | null
+  currency: string
+  total_minor: number
+  digest: string
 }
 
 /** Lens economy.PaidFrom (B57.11): what pays an approval, named in words, its amount in that currency and its balance now. */
@@ -1299,8 +1326,9 @@ export interface ChatRow {
   picture?: string
   /** an agent's */
   state?: 'active' | 'paused' | 'new'
-  /** what the second line is about; 'plan' is the phone's own, "Plan ready: [title]" from Lens's plans (B69.30) */
-  line: 'request' | 'receipt' | 'decision' | 'paused' | 'new' | 'message' | 'room' | 'help' | 'plan'
+  /** what the second line is about; 'plan' and 'booked' are the phone's own, "Plan ready: [title]" (B69.30) and "Booked:
+   *  [title]" or "Booked in part: [title]" (B69.34) from Lens's plans */
+  line: 'request' | 'receipt' | 'decision' | 'paused' | 'new' | 'message' | 'room' | 'help' | 'plan' | 'booked'
   preview: string
   /** on a message line: whose it is */
   author?: 'owner' | 'agent'
@@ -1536,7 +1564,8 @@ export interface PlanItem {
   /** the service's own name */
   source: string
   test: boolean
-  state: 'option' | 'shortlisted' | 'chosen'
+  /** booked: its service booked it (Lens B69.8); it no longer changes. */
+  state: 'option' | 'shortlisted' | 'chosen' | 'booked'
   added_at: string
 }
 
