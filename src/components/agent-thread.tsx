@@ -485,8 +485,8 @@ export function Thread({
         return (
           <Fragment key={key}>
             {it.kind === 'message' && it.message ? <Bubble m={it.message} agentId={agent.id} /> : null}
-            {it.kind === 'plan' && it.plan ? <PlanCard plan={it.plan} onShare={onShare} /> : null}
-            {it.kind === 'plan' && it.plan && onAsk && needsProtection(it.plan) && it.plan.status !== 'cancelled' && it.plan.status !== 'booked' && !planAsked(items, it.plan.id) ? (
+            {it.kind === 'plan' && it.plan ? <PlanCard plan={it.plan} onShare={onShare} agentName={agent.name} /> : null}
+            {it.kind === 'plan' && it.plan && onAsk && needsProtection(it.plan) && it.plan.status !== 'cancelled' && it.plan.status !== 'booked' && !planLive(it.plan).some((i) => i.state === 'booked') && !planAsked(items, it.plan.id) ? (
               <TripProtectionCard plan={it.plan} agentName={agent.name} onAsk={onAsk} />
             ) : null}
             {it.kind === 'service' && it.service ? <ServiceCard s={it.service} agent={agent} onChanged={onChanged} /> : null}

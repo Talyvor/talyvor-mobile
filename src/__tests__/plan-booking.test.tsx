@@ -325,12 +325,43 @@ describe('with no protected service: the three parts', () => {
     await renderRouter('./src/app', { initialUrl: '/chats/ag_1' })
     const plan = within(await screen.findByTestId('plan-card'))
     expect(plan.getByText('Booked in part')).toBeTruthy()
-    expect(plan.getByText('Harbour Stays · Booked')).toBeTruthy()
+    // B57.286 — as screen 12 draws it: a booked item keeps its service and its terms, a booked table with nothing to pay
+    // says "Booked · no deposit" under its name and "Pay there" for its price, and the plan says what Juno books now.
+    expect(plan.getByText('Harbour Stays · no refund')).toBeTruthy()
     expect(plan.getByText('Skyline Air · yours to book')).toBeTruthy()
-    expect(plan.getAllByTestId('plan-item-price').map((t) => t.props.children)).toContain('Booked · no deposit')
-    const parts = within(screen.getByTestId('trip-protection'))
-    expect(within(parts.getByTestId('plan-part-stay')).getByText('Booked')).toBeTruthy()
-    expect(within(parts.getByTestId('plan-part-travel')).getByText('Yours to book')).toBeTruthy()
+    expect(plan.getByText('Booked · no deposit')).toBeTruthy()
+    expect(plan.getAllByTestId('plan-item-price').map((t) => t.props.children)).toEqual(['€298.00', '€186.40', '€45.00', 'Pay there'])
+    expect(within(plan.getByTestId('plan-books-now')).getByText('Juno books now')).toBeTruthy()
+    expect(within(plan.getByTestId('plan-books-now')).getByText('€298.00')).toBeTruthy()
+    // Once a part is booked the choice is made: the Trip protection card has gone, as the reference's does.
+    expect(screen.queryByTestId('trip-protection')).toBeNull()
+  })
+
+  test('B57.286: each part on the Trip protection card is one row to press, with no Choose pill, as screen 12 draws it', async () => {
+    mockBff({ items: [planItem(TRIP)], plans: [TRIP], approvals: [] })
+    await renderRouter('./src/app', { initialUrl: '/chats/ag_1' })
+    const card = within(await screen.findByTestId('trip-protection'))
+    expect(card.queryByText('Choose')).toBeNull()
+    const row = within(card.getByRole('button', { name: 'Choose the flights' }))
+    expect(row.getByText('The flights')).toBeTruthy()
+    expect(row.getByText('London to Paris and back')).toBeTruthy()
+    expect(row.getByText('€186.40')).toBeTruthy()
+    await fireEvent.press(card.getByRole('button', { name: 'Choose the flights' }))
+    expect(card.getByRole('button', { name: 'Choose the flights' }).props.accessibilityState).toMatchObject({ selected: true })
+    expect(screen.getByLabelText('Message Juno').props.value).toBe('Book the flights now.')
+  })
+
+  test('B57.286: after booking, the booked option says Booked and the others Not chosen, none a button', async () => {
+    const CANAL = item('it_canal', 'stays', 'Hôtel du Canal', 24_400, 'Harbour Stays', 'option')
+    const booked: Plan = { ...TRIP, items: [{ ...STAY, state: 'booked' }, CANAL, FLY, QUARTET, TABLE] }
+    const option = (it: PlanItem) => ({ kind: 'option', at: at(0, 9, 4), option: { plan_id: booked.id, plan_title: booked.title, item: it } })
+    mockBff({ items: [option(CANAL), option({ ...STAY, state: 'booked' }), planItem(booked)], plans: [booked], approvals: [] })
+    await renderRouter('./src/app', { initialUrl: '/chats/ag_1' })
+    const strip = within(await screen.findByTestId('option-strip'))
+    expect(strip.getByTestId('option-booked')).toBeTruthy()
+    expect(strip.getByText('Booked')).toBeTruthy()
+    expect(strip.getByText('Not chosen')).toBeTruthy()
+    expect(strip.queryByRole('button', { name: 'Choose Hôtel du Canal' })).toBeNull()
   })
 
   test('the chat list says Booked and Booked in part', () => {

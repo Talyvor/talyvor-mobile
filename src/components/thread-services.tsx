@@ -50,6 +50,9 @@ import { Body, Button, Card, Chip, Toggle } from './ui'
 /** What a press that changed nothing says. */
 export const failed = (e: unknown) => (e instanceof BffError && e.status === 401 ? 'Nothing changed. Sign in again, then try once more.' : 'Nothing changed. You can try again.')
 
+/** A line's first letter in lower case, for a term inside a line ("Harbour Trips · free to cancel until 9 Dec"). */
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+
 export const priceText = (m: ServiceMoney | null) => (m ? formatMinor(m.amount_minor, m.currency) : 'Pay there')
 
 /** An option's picture, or its kind's tile where the service sent none. The picture is the service's own, as Lens kept
@@ -109,13 +112,23 @@ export function InThePlan({ outlined }: { outlined?: boolean } = {}) {
   )
 }
 
-/** B69.34 — "Booked" with its tick on an option its service booked: it no longer changes, so it is never a button. */
+/** B69.34 — "Booked" on an option its service booked: it no longer changes, so it is never a button. B57.286: the success
+ * chip with its dot where the button was, and "Not chosen" on the others in its strip, as screen 12 draws them. */
 function BookedMark() {
+  return (
+    <View testID="option-booked" style={{ height: 44, justifyContent: 'center', alignItems: 'flex-start', paddingHorizontal: 4 }}>
+      <Chip tone="good" dot>
+        Booked
+      </Chip>
+    </View>
+  )
+}
+
+function NotChosen() {
   const { c } = useTheme()
   return (
-    <View testID="option-booked" style={{ height: 44, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.primary }}>
-      <Icon name="check" size={16} color={c.onPrimary} />
-      <Text style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.onPrimary }}>Booked</Text>
+    <View testID="option-not-chosen" style={{ height: 44, justifyContent: 'center', paddingHorizontal: 4 }}>
+      <Text style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>Not chosen</Text>
     </View>
   )
 }
@@ -152,7 +165,7 @@ export const openOption = (o: { plan_id: string; item: { id: string } }) => rout
 /** An option as the reference's .opt (B57.266): the picture inset in the card with its own corners, the name, the full price,
  * its nights and its cancelling, the service with a link mark, and Choose or "In the plan". The one in the plan wears a
  * 2 px ink ring; the others a hairline. */
-function OptionCard(props: { o: ThreadPlanOption; onChoose: () => void; busy: boolean }) {
+function OptionCard(props: { o: ThreadPlanOption; onChoose: () => void; busy: boolean; decided: boolean }) {
   return (
     <OnSolid>
       <OptionCardBody {...props} />
@@ -160,7 +173,7 @@ function OptionCard(props: { o: ThreadPlanOption; onChoose: () => void; busy: bo
   )
 }
 
-function OptionCardBody({ o, onChoose, busy }: { o: ThreadPlanOption; onChoose: () => void; busy: boolean }) {
+function OptionCardBody({ o, onChoose, busy, decided }: { o: ThreadPlanOption; onChoose: () => void; busy: boolean; decided: boolean }) {
   const { c } = useTheme()
   const it = o.item
   const chosen = it.state === 'chosen'
@@ -168,7 +181,7 @@ function OptionCardBody({ o, onChoose, busy }: { o: ThreadPlanOption; onChoose: 
   return (
     <View
       testID="option-card"
-      style={{ width: 206, borderRadius: 20, paddingTop: 8, paddingHorizontal: 8, paddingBottom: 10, gap: 2, backgroundColor: c.page, boxShadow: chosen ? `0 0 0 2px ${c.ink}` : `0 0 0 1px ${c.line}, 0 14px 28px -24px rgba(17,18,22,0.5)` }}>
+      style={{ width: 206, borderRadius: 20, paddingTop: 8, paddingHorizontal: 8, paddingBottom: 10, gap: 2, backgroundColor: c.page, boxShadow: chosen || it.state === 'booked' ? `0 0 0 2px ${c.ink}` : `0 0 0 1px ${c.line}, 0 14px 28px -24px rgba(17,18,22,0.5)` }}>
       <Press kind="row" accessibilityRole="link" accessibilityLabel={`${it.title}, in full`} onPress={() => openOption(o)} style={{ gap: 2 }}>
         <View style={{ marginBottom: 6 }}>
           <Picture it={it} height={96} radius={14} />
@@ -191,7 +204,7 @@ function OptionCardBody({ o, onChoose, busy }: { o: ThreadPlanOption; onChoose: 
         </Text>
       </View>
       <View style={{ paddingTop: 8 }}>
-        <ButtonsOnCard>{it.state === 'booked' ? <BookedMark /> : chosen ? <InThePlan /> : <Button variant="secondary" label="Choose" accessibilityLabel={`Choose ${it.title}`} disabled={busy} hint="Choosing…" onPress={onChoose} />}</ButtonsOnCard>
+        <ButtonsOnCard>{it.state === 'booked' ? <BookedMark /> : decided ? <NotChosen /> : chosen ? <InThePlan /> : <Button variant="secondary" label="Choose" accessibilityLabel={`Choose ${it.title}`} disabled={busy} hint="Choosing…" onPress={onChoose} />}</ButtonsOnCard>
       </View>
     </View>
   )
@@ -203,6 +216,8 @@ export function OptionStrip({ strip, onChanged }: { strip: ThreadPlanOption[]; o
   const { c } = useTheme()
   const { choose, busy, said } = useChoose(onChanged)
   const shown = cheapestFirst(strip)
+  // B57.286 — once one of the strip is booked the choice is made: the others say "Not chosen".
+  const decided = shown.some((o) => o.item.state === 'booked')
   return (
     <View testID="option-strip" style={{ alignSelf: 'stretch', gap: 6 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={216} decelerationRate="fast" contentContainerStyle={{ gap: 10, paddingVertical: 4, paddingHorizontal: 2 }}>
@@ -211,6 +226,7 @@ export function OptionStrip({ strip, onChanged }: { strip: ThreadPlanOption[]; o
             key={o.item.id}
             o={o}
             busy={busy}
+            decided={decided}
             onChoose={() =>
               void choose(
                 o.plan_id,
@@ -239,7 +255,7 @@ function FactLine({ term, children, first, testID }: { term: string; children: R
 
 /** The plan card (CHAT-DESIGN.md section 9): "Plan" and its chip, the title, its dates and people, each day with what is
  * chosen for it, the total with taxes and fees in, each person's part, how long the prices hold, and "Share this plan". */
-export function PlanCard(props: { plan: Plan; onShare?: (plan: Plan) => void }) {
+export function PlanCard(props: { plan: Plan; onShare?: (plan: Plan) => void; agentName?: string }) {
   return (
     <OnSolid>
       <PlanCardBody {...props} />
@@ -247,7 +263,7 @@ export function PlanCard(props: { plan: Plan; onShare?: (plan: Plan) => void }) 
   )
 }
 
-function PlanCardBody({ plan, onShare }: { plan: Plan; onShare?: (plan: Plan) => void }) {
+function PlanCardBody({ plan, onShare, agentName }: { plan: Plan; onShare?: (plan: Plan) => void; agentName?: string }) {
   const { c } = useTheme()
   const days = chosenByDay(plan)
   const chosen = days.flatMap((d) => d.items)
@@ -256,6 +272,12 @@ function PlanCardBody({ plan, onShare }: { plan: Plan; onShare?: (plan: Plan) =>
   const booked = plan.status === 'booked'
   const inPart = bookedInPart(plan)
   const sub = planSub(plan)
+  // B57.286 — booked in part, the facts say what the agent books now: the booked items' prices, in each total's currency.
+  const booksNow = (currency: string) => chosen.filter((i) => i.state === 'booked' && i.price?.currency === currency).reduce((n, i) => n + (i.price?.amount_minor ?? 0), 0)
+  // As screen 12 draws an item's line: a booked one with nothing to pay "Booked · no deposit", one still the owner's
+  // "yours to book", otherwise its service and its terms.
+  const itemLine = (it: PlanItem) =>
+    it.state === 'booked' && !(it.price && it.price.amount_minor > 0) ? 'Booked · no deposit' : `${it.source} · ${it.state !== 'booked' && inPart ? 'yours to book' : lowerFirst(cancelLine(it))}`
   return (
     <View testID="plan-card" style={{ alignSelf: 'flex-start', width: 340, maxWidth: '100%', borderRadius: 22, padding: 16, gap: 12, backgroundColor: c.page, boxShadow: '0 1px 2px rgba(17,18,22,0.06), 0 10px 28px rgba(17,18,22,0.07)' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -296,10 +318,12 @@ function PlanCardBody({ plan, onShare }: { plan: Plan; onShare?: (plan: Plan) =>
                   <Text numberOfLines={2} style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.ink }}>
                     {it.title}
                   </Text>
-                  <Text numberOfLines={2} style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>{`${it.source} · ${it.state === 'booked' ? 'Booked' : inPart ? 'yours to book' : cancelLine(it)}`}</Text>
+                  <Text numberOfLines={2} style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>
+                    {itemLine(it)}
+                  </Text>
                 </View>
                 <Text testID="plan-item-price" style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.ink, fontVariant: ['tabular-nums'] }}>
-                  {it.state === 'booked' && !(it.price && it.price.amount_minor > 0) ? 'Booked · no deposit' : priceText(it.price)}
+                  {priceText(it.price)}
                 </Text>
               </Press>
             ))}
@@ -320,6 +344,11 @@ function PlanCardBody({ plan, onShare }: { plan: Plan; onShare?: (plan: Plan) =>
                   <Text testID="plan-each" style={{ fontFamily: fonts.uiMedium, fontSize: 14, color: c.ink, fontVariant: ['tabular-nums'] }}>
                     {formatMinor(t.each_person_minor, t.currency)}
                   </Text>
+                </FactLine>
+              ) : null}
+              {inPart && agentName ? (
+                <FactLine term={`${agentName} books now`} testID="plan-books-now">
+                  <Text style={{ fontFamily: fonts.uiMedium, fontSize: 14, color: c.ink, fontVariant: ['tabular-nums'] }}>{formatMinor(booksNow(t.currency), t.currency)}</Text>
                 </FactLine>
               ) : null}
             </View>
