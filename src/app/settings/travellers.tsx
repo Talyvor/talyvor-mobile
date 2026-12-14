@@ -1,11 +1,11 @@
 import { BffError, refusalText, type Traveller, type TravellerDetails } from '@talyvor/bff-client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, Text, View } from 'react-native'
 
 import { Icon } from '@/components/icon'
 import { BottomSheet } from '@/components/pay-sheet'
-import { PlanBar } from '@/components/thread-services'
-import { Body, Button, Card, Field, Row, Screen, useLoad } from '@/components/ui'
+import { PlanBar, RowCard, SheetRow, SheetTitle } from '@/components/thread-services'
+import { Body, Button, Card, Field, Screen, useLoad } from '@/components/ui'
 import { biometricName, keyGone, keyGoneText, signWithThisPhone } from '@/keys'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
@@ -17,6 +17,9 @@ import { fonts, useTheme } from '@/theme'
 // signs exactly Lens's show challenge for that traveller (B69.48), and the details are shown until Hide, the sheet
 // closing or the app leaving the screen. They live in the sheet's memory only: never kept on the phone, logged or put in a
 // crash report. A role Lens refuses gets nothing.
+// B57.290 — drawn as the reference's screen 20 (talyvor-chat chat4.js travBody and SH.traveller): Pocket's rows with a
+// person's initials, "What <agent> sees" as the agent's bubble over its facts card, and the traveller's sheet with its
+// title and Sandbox, every detail in a facts card, and Done beside the others, not the page's one main button.
 
 /** The body under the lock (CHAT-DESIGN.md section 10, word for word, as the web). */
 export const LOCKED_LINE = 'Sent straight to the service when you book. Never through a chat, and never to the company that runs an agent’s AI.'
@@ -56,8 +59,8 @@ function Initials({ name }: { name: string }) {
     .map((w) => w[0]!.toUpperCase())
     .join('')
   return (
-    <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
-      <Text style={{ fontFamily: fonts.uiBold, fontSize: 14, color: c.ink }}>{letters}</Text>
+    <View testID="initials-tile" style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
+      <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: c.ink2 }}>{letters}</Text>
     </View>
   )
 }
@@ -71,11 +74,17 @@ function Heading({ children }: { children: string }) {
   )
 }
 
+/** The reference's facts: a card of term and value lines. */
+function Facts({ children }: { children: ReactNode }) {
+  const { c } = useTheme()
+  return <View style={{ borderRadius: 18, paddingHorizontal: 16, backgroundColor: c.page, boxShadow: `0 0 0 1px ${c.line}` }}>{children}</View>
+}
+
 function Fact({ term, value, first }: { term: string; value: string; first?: boolean }) {
   const { c } = useTheme()
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, minHeight: 50, paddingVertical: 13, borderTopWidth: first ? 0 : 1, borderTopColor: c.line }}>
-      <Text style={{ fontFamily: fonts.ui, fontSize: 15, color: c.ink2 }}>{term}</Text>
+      <Text style={{ flexShrink: 0, fontFamily: fonts.ui, fontSize: 15, color: c.ink2 }}>{term}</Text>
       <Text testID="traveller-fact" style={{ flexShrink: 1, textAlign: 'right', fontFamily: fonts.uiMedium, fontSize: 15, color: c.ink }}>
         {value}
       </Text>
@@ -139,12 +148,12 @@ function TravellerSheet({ t, onClose, onRemoved }: { t: Traveller; onClose: () =
   return (
     <BottomSheet visible onClose={onClose} edge={false} testID="traveller-sheet">
       <View style={{ gap: 14 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 25, color: c.ink }}>{t.first_name}</Text>
-        <Card white tight>
+        <SheetTitle>{t.first_name}</SheetTitle>
+        <Facts>
           {facts.map(([k, label], i) => (
             <Fact key={k} first={i === 0} term={label} value={shown ? shownValue(k, shown) : k === 'passport_number' && ends ? `On file, ends ${ends}` : (t.fields?.[k] ?? 'On file')} />
           ))}
-        </Card>
+        </Facts>
         {said ? <Body style={{ color: c.danger }}>{said}</Body> : null}
         {shown ? (
           <Button variant="secondary" icon="eye" label="Hide" onPress={() => setShown(null)} />
@@ -152,7 +161,7 @@ function TravellerSheet({ t, onClose, onRemoved }: { t: Traveller; onClose: () =
           <Button variant="secondary" icon="faceid" label={showWith} disabled={busy} onPress={() => void show()} />
         )}
         <Button variant="secondary" label="Remove" disabled={busy} onPress={() => void remove()} />
-        <Button primary label="Done" onPress={onClose} />
+        <Button variant="secondary" label="Done" onPress={onClose} />
       </View>
     </BottomSheet>
   )
@@ -198,7 +207,7 @@ function AddTravellerSheet({ onClose, onAdded }: { onClose: () => void; onAdded:
   return (
     <BottomSheet visible onClose={onClose} edge={false} testID="add-traveller">
       <View style={{ gap: 12 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 25, color: c.ink }}>Add a traveller</Text>
+        <SheetTitle>Add a traveller</SheetTitle>
         <Body muted>{LOCKED_LINE}</Body>
         {field('given_names', 'Given names')}
         {field('surname', 'Surname')}
@@ -245,27 +254,16 @@ export default function TravellersScreen() {
             <Text style={{ fontFamily: fonts.ui, fontSize: 16, lineHeight: 23, color: c.ink2 }}>{LOCKED_LINE}</Text>
           </View>
           <Heading>Travellers</Heading>
-          <Card white tight>
+          <RowCard>
             {data.travellers.map((t, i) => (
-              <Row key={t.id} first={i === 0} left={<Initials name={t.first_name} />} title={t.first_name} sub={t.passport ?? 'On file'} accessibilityLabel={`${t.first_name}, ${t.passport ?? 'On file'}`} right={<Icon name="chev" size={16} color={c.ink3} />} onPress={() => setOpen(t)} />
+              <SheetRow key={t.id} first={i === 0} icon="user" tile={<Initials name={t.first_name} />} title={t.first_name} line={t.passport ?? 'On file'} onPress={() => setOpen(t)} />
             ))}
-            <Row
-              first={!data.travellers.length}
-              left={
-                <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
-                  <Icon name="plus" size={18} color={c.ink} />
-                </View>
-              }
-              title="Add a traveller"
-              sub="Type it as on the passport"
-              right={<Icon name="chev" size={16} color={c.ink3} />}
-              onPress={() => setAdding(true)}
-            />
-          </Card>
+            <SheetRow first={!data.travellers.length} icon="plus" title="Add a traveller" line="Type it as on the passport" onPress={() => setAdding(true)} />
+          </RowCard>
           <Heading>{agent ? `What ${agent} sees` : 'What your agents see'}</Heading>
           <Card white>
             {names ? (
-              <View testID="agent-sees-line" style={{ gap: 4, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: c.cloud }}>
+              <View testID="agent-sees-line" style={{ gap: 4, marginBottom: 10, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: c.cloud }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Text style={{ fontFamily: fonts.ui, fontSize: 15, color: c.ink }}>{agent || 'Your agent'}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2, boxShadow: `inset 0 0 0 1px ${c.line}` }}>
@@ -276,27 +274,28 @@ export default function TravellersScreen() {
                 <Text style={{ fontFamily: fonts.ui, fontSize: 15.5, lineHeight: 22, color: c.ink }}>{`Traveller details are on file for ${names}, so I can book.`}</Text>
               </View>
             ) : null}
-            <Fact first term={agent ? `${agent} sees` : 'Your agents see'} value="“On file”, and a first name" />
-            <Fact term={agent ? `${agent} never sees` : 'Your agents never see'} value="Passport numbers, dates of birth, nationality" />
+            <Facts>
+              <Fact first term={agent ? `${agent} sees` : 'Your agents see'} value="“On file”, and a first name" />
+              <Fact term={agent ? `${agent} never sees` : 'Your agents never see'} value="Passport numbers, dates of birth, nationality" />
+            </Facts>
           </Card>
           <Heading>Who received them</Heading>
-          <Card white tight>
+          <RowCard>
             {(data.sends ?? []).length ? (
               (data.sends ?? []).map((s, i) => (
-                <Row
+                <SheetRow
                   key={`${s.service_id}-${s.traveller_id}-${i}`}
                   first={i === 0}
-                  left={<Initials name={s.service} />}
+                  icon="globe"
+                  tile={<Initials name={s.service} />}
                   title={s.service}
-                  sub={`${s.traveller} · for ${s.plan} · ${new Date(s.sent_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}`}
+                  line={`${s.traveller} · for ${s.plan} · ${new Date(s.sent_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}`}
                 />
               ))
-            ) : data.sends ? (
-              <Row first title="No service has received them yet." />
             ) : (
-              <Row first title="Who received them could not be read just now." />
+              <Text style={{ paddingVertical: 14, fontFamily: fonts.ui, fontSize: 15, color: c.ink2 }}>{data.sends ? 'No service has received them yet.' : 'Who received them could not be read just now.'}</Text>
             )}
-          </Card>
+          </RowCard>
           <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, lineHeight: 19, color: c.ink2, paddingHorizontal: 4 }}>A service gets them only when you book with it. Remove a traveller and the record is deleted.</Text>
         </View>
       ) : null}

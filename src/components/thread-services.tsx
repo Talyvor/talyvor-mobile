@@ -253,9 +253,10 @@ function FactLine({ term, children, first, testID }: { term: string; children: R
   )
 }
 
-/** B69.35 — "Tickets and booking codes · <n> items · kept in this plan", the row on a booked plan's card (screen 18's way
- * in, as the web's suite B69.33). */
-export const ticketsLine = (n: number) => `${n} item${n === 1 ? '' : 's'} · kept in this plan`
+/** B69.35 — "Tickets and booking codes", the row on a booked plan's card (screen 18's way in). B57.290: on the phone,
+ * where they are kept and open with no signal, its line is the reference's "<n> items · work without signal" (chat4.js),
+ * and the row is its ink .tix. */
+export const ticketsLine = (n: number) => `${n} item${n === 1 ? '' : 's'} · work without signal`
 
 function TicketsRow({ plan }: { plan: Plan }) {
   const { c } = useTheme()
@@ -268,13 +269,13 @@ function TicketsRow({ plan }: { plan: Plan }) {
       accessibilityRole="link"
       accessibilityLabel={`Tickets and booking codes, ${ticketsLine(n)}`}
       onPress={() => router.push({ pathname: '/plans/[id]/tickets', params: { id: plan.id } })}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: c.cloud }}>
-      <Icon name="ticket" size={18} color={c.ink} />
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: c.ink }}>
+      <Icon name="ticket" size={20} color={c.page} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.ink }}>Tickets and booking codes</Text>
-        <Text style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>{ticketsLine(n)}</Text>
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.page }}>Tickets and booking codes</Text>
+        <Text style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.page, opacity: 0.76 }}>{ticketsLine(n)}</Text>
       </View>
-      <Icon name="chev" size={16} color={c.ink3} />
+      <Icon name="chev" size={16} color={c.page} />
     </Press>
   )
 }

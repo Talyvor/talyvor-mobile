@@ -1,0 +1,1736 @@
+[
+ {
+  "route": "/plans/pl_paris/tickets",
+  "screen": "b57-290",
+  "name": "tickets",
+  "answers": {
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "booked",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris",
+        "where": "Gate B14 · Seat 14A",
+        "from": "2026-12-11T07:40:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "from": "2026-12-11T15:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "sandbox",
+        "ref": "test_it_gig",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet",
+        "where": "Row F, seats 7 and 8",
+        "from": "2026-12-12T20:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Chez Lune",
+        "where": "A table for two",
+        "from": "2026-12-13T13:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 74560,
+        "each_person_minor": 37280,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/bookings": {
+    "bookings": [
+     {
+      "id": "bk_fly",
+      "item_id": "it_fly",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "flights",
+      "title": "London to Paris",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [
+       {
+        "id": "tk_maya",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_dana",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_stay",
+      "item_id": "it_stay",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "stays",
+      "title": "Maison Verre, 2 nights",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_gig",
+      "item_id": "it_gig",
+      "service": "sandbox",
+      "service_name": "Orbit Tickets",
+      "kind": "events",
+      "title": "Nova Quartet",
+      "price": null,
+      "booking_code": "OT-88213",
+      "tickets": [
+       {
+        "id": "tk_g1",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_g2",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_table",
+      "item_id": "it_table",
+      "service": "sandbox",
+      "service_name": "Lune Tables",
+      "kind": "tables",
+      "title": "Chez Lune",
+      "price": null,
+      "booking_code": "Under Lind",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 18 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-18-*), which this tool cannot drive; the reference shots stand beside these on the PR"
+ },
+ {
+  "route": "/plans/pl_paris/tickets",
+  "screen": "b57-290",
+  "name": "tickets",
+  "answers": {
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "booked",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris",
+        "where": "Gate B14 · Seat 14A",
+        "from": "2026-12-11T07:40:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "from": "2026-12-11T15:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "sandbox",
+        "ref": "test_it_gig",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet",
+        "where": "Row F, seats 7 and 8",
+        "from": "2026-12-12T20:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Chez Lune",
+        "where": "A table for two",
+        "from": "2026-12-13T13:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 74560,
+        "each_person_minor": 37280,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/bookings": {
+    "bookings": [
+     {
+      "id": "bk_fly",
+      "item_id": "it_fly",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "flights",
+      "title": "London to Paris",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [
+       {
+        "id": "tk_maya",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_dana",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_stay",
+      "item_id": "it_stay",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "stays",
+      "title": "Maison Verre, 2 nights",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_gig",
+      "item_id": "it_gig",
+      "service": "sandbox",
+      "service_name": "Orbit Tickets",
+      "kind": "events",
+      "title": "Nova Quartet",
+      "price": null,
+      "booking_code": "OT-88213",
+      "tickets": [
+       {
+        "id": "tk_g1",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_g2",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_table",
+      "item_id": "it_table",
+      "service": "sandbox",
+      "service_name": "Lune Tables",
+      "kind": "tables",
+      "title": "Chez Lune",
+      "price": null,
+      "booking_code": "Under Lind",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 18 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-18-*), which this tool cannot drive; the reference shots stand beside these on the PR",
+  "dark": true
+ },
+ {
+  "route": "/plans/pl_paris/tickets",
+  "screen": "b57-290",
+  "name": "tickets-lower",
+  "answers": {
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "booked",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris",
+        "where": "Gate B14 · Seat 14A",
+        "from": "2026-12-11T07:40:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "from": "2026-12-11T15:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "sandbox",
+        "ref": "test_it_gig",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet",
+        "where": "Row F, seats 7 and 8",
+        "from": "2026-12-12T20:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Chez Lune",
+        "where": "A table for two",
+        "from": "2026-12-13T13:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 74560,
+        "each_person_minor": 37280,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/bookings": {
+    "bookings": [
+     {
+      "id": "bk_fly",
+      "item_id": "it_fly",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "flights",
+      "title": "London to Paris",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [
+       {
+        "id": "tk_maya",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_dana",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_stay",
+      "item_id": "it_stay",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "stays",
+      "title": "Maison Verre, 2 nights",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_gig",
+      "item_id": "it_gig",
+      "service": "sandbox",
+      "service_name": "Orbit Tickets",
+      "kind": "events",
+      "title": "Nova Quartet",
+      "price": null,
+      "booking_code": "OT-88213",
+      "tickets": [
+       {
+        "id": "tk_g1",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_g2",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_table",
+      "item_id": "it_table",
+      "service": "sandbox",
+      "service_name": "Lune Tables",
+      "kind": "tables",
+      "title": "Chez Lune",
+      "price": null,
+      "booking_code": "Under Lind",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 18 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-18-*), which this tool cannot drive; the reference shots stand beside these on the PR",
+  "scroll": "Booking codes"
+ },
+ {
+  "route": "/plans/pl_paris/tickets",
+  "screen": "b57-290",
+  "name": "tickets-lower",
+  "answers": {
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "booked",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris",
+        "where": "Gate B14 · Seat 14A",
+        "from": "2026-12-11T07:40:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "from": "2026-12-11T15:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "sandbox",
+        "ref": "test_it_gig",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet",
+        "where": "Row F, seats 7 and 8",
+        "from": "2026-12-12T20:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Chez Lune",
+        "where": "A table for two",
+        "from": "2026-12-13T13:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 74560,
+        "each_person_minor": 37280,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/bookings": {
+    "bookings": [
+     {
+      "id": "bk_fly",
+      "item_id": "it_fly",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "flights",
+      "title": "London to Paris",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [
+       {
+        "id": "tk_maya",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_dana",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_stay",
+      "item_id": "it_stay",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "stays",
+      "title": "Maison Verre, 2 nights",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_gig",
+      "item_id": "it_gig",
+      "service": "sandbox",
+      "service_name": "Orbit Tickets",
+      "kind": "events",
+      "title": "Nova Quartet",
+      "price": null,
+      "booking_code": "OT-88213",
+      "tickets": [
+       {
+        "id": "tk_g1",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_g2",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_table",
+      "item_id": "it_table",
+      "service": "sandbox",
+      "service_name": "Lune Tables",
+      "kind": "tables",
+      "title": "Chez Lune",
+      "price": null,
+      "booking_code": "Under Lind",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 18 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-18-*), which this tool cannot drive; the reference shots stand beside these on the PR",
+  "scroll": "Booking codes",
+  "dark": true
+ },
+ {
+  "route": "/plans/pl_paris/tickets",
+  "screen": "b57-290",
+  "name": "ticket-sheet",
+  "answers": {
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "booked",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris",
+        "where": "Gate B14 · Seat 14A",
+        "from": "2026-12-11T07:40:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "from": "2026-12-11T15:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "sandbox",
+        "ref": "test_it_gig",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet",
+        "where": "Row F, seats 7 and 8",
+        "from": "2026-12-12T20:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Chez Lune",
+        "where": "A table for two",
+        "from": "2026-12-13T13:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 74560,
+        "each_person_minor": 37280,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/bookings": {
+    "bookings": [
+     {
+      "id": "bk_fly",
+      "item_id": "it_fly",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "flights",
+      "title": "London to Paris",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [
+       {
+        "id": "tk_maya",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_dana",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_stay",
+      "item_id": "it_stay",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "stays",
+      "title": "Maison Verre, 2 nights",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_gig",
+      "item_id": "it_gig",
+      "service": "sandbox",
+      "service_name": "Orbit Tickets",
+      "kind": "events",
+      "title": "Nova Quartet",
+      "price": null,
+      "booking_code": "OT-88213",
+      "tickets": [
+       {
+        "id": "tk_g1",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_g2",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_table",
+      "item_id": "it_table",
+      "service": "sandbox",
+      "service_name": "Lune Tables",
+      "kind": "tables",
+      "title": "Chez Lune",
+      "price": null,
+      "booking_code": "Under Lind",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 18 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-18-*), which this tool cannot drive; the reference shots stand beside these on the PR",
+  "press": [
+   "London to Paris, 07:40"
+  ]
+ },
+ {
+  "route": "/plans/pl_paris/tickets",
+  "screen": "b57-290",
+  "name": "ticket-sheet",
+  "answers": {
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "booked",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris",
+        "where": "Gate B14 · Seat 14A",
+        "from": "2026-12-11T07:40:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "from": "2026-12-11T15:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_gig",
+        "service": "sandbox",
+        "ref": "test_it_gig",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet",
+        "where": "Row F, seats 7 and 8",
+        "from": "2026-12-12T20:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Chez Lune",
+        "where": "A table for two",
+        "from": "2026-12-13T13:00:00Z",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 74560,
+        "each_person_minor": 37280,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   },
+   "/api/plans/pl_paris/bookings": {
+    "bookings": [
+     {
+      "id": "bk_fly",
+      "item_id": "it_fly",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "flights",
+      "title": "London to Paris",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [
+       {
+        "id": "tk_maya",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_dana",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_stay",
+      "item_id": "it_stay",
+      "service": "sandbox",
+      "service_name": "Harbour Trips",
+      "kind": "stays",
+      "title": "Maison Verre, 2 nights",
+      "price": null,
+      "booking_code": "HT-4K7Q2",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_gig",
+      "item_id": "it_gig",
+      "service": "sandbox",
+      "service_name": "Orbit Tickets",
+      "kind": "events",
+      "title": "Nova Quartet",
+      "price": null,
+      "booking_code": "OT-88213",
+      "tickets": [
+       {
+        "id": "tk_g1",
+        "holder": "Maya",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       },
+       {
+        "id": "tk_g2",
+        "holder": "Dana",
+        "file_name": "ticket",
+        "content_type": "application/pdf",
+        "size": 2000,
+        "created_at": "2026-10-22T09:31:00Z"
+       }
+      ],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     },
+     {
+      "id": "bk_table",
+      "item_id": "it_table",
+      "service": "sandbox",
+      "service_name": "Lune Tables",
+      "kind": "tables",
+      "title": "Chez Lune",
+      "price": null,
+      "booking_code": "Under Lind",
+      "tickets": [],
+      "test": true,
+      "booked_at": "2026-10-22T09:31:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 18 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-18-*), which this tool cannot drive; the reference shots stand beside these on the PR",
+  "press": [
+   "London to Paris, 07:40"
+  ],
+  "dark": true
+ },
+ {
+  "route": "/settings/travellers",
+  "screen": "b57-290",
+  "name": "travellers",
+  "answers": {
+   "/api/travellers": {
+    "travellers": [
+     {
+      "id": "tr_maya",
+      "first_name": "Maya",
+      "passport": "Passport on file, ends 42",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     },
+     {
+      "id": "tr_dana",
+      "first_name": "Dana",
+      "passport": "Passport on file, ends 07",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     }
+    ]
+   },
+   "/api/traveller-sends": {
+    "sends": [
+     {
+      "traveller_id": "tr_maya",
+      "traveller": "Maya and Dana",
+      "service_id": "sandbox",
+      "service": "Harbour Trips",
+      "plan_id": "pl_paris",
+      "plan": "Paris for two",
+      "sent_at": "2026-10-22T09:41:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 20 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-20-*), which this tool cannot drive; the reference shots stand beside these on the PR"
+ },
+ {
+  "route": "/settings/travellers",
+  "screen": "b57-290",
+  "name": "travellers",
+  "answers": {
+   "/api/travellers": {
+    "travellers": [
+     {
+      "id": "tr_maya",
+      "first_name": "Maya",
+      "passport": "Passport on file, ends 42",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     },
+     {
+      "id": "tr_dana",
+      "first_name": "Dana",
+      "passport": "Passport on file, ends 07",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     }
+    ]
+   },
+   "/api/traveller-sends": {
+    "sends": [
+     {
+      "traveller_id": "tr_maya",
+      "traveller": "Maya and Dana",
+      "service_id": "sandbox",
+      "service": "Harbour Trips",
+      "plan_id": "pl_paris",
+      "plan": "Paris for two",
+      "sent_at": "2026-10-22T09:41:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 20 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-20-*), which this tool cannot drive; the reference shots stand beside these on the PR",
+  "dark": true
+ },
+ {
+  "route": "/settings/travellers",
+  "screen": "b57-290",
+  "name": "travellers-lower",
+  "answers": {
+   "/api/travellers": {
+    "travellers": [
+     {
+      "id": "tr_maya",
+      "first_name": "Maya",
+      "passport": "Passport on file, ends 42",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     },
+     {
+      "id": "tr_dana",
+      "first_name": "Dana",
+      "passport": "Passport on file, ends 07",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     }
+    ]
+   },
+   "/api/traveller-sends": {
+    "sends": [
+     {
+      "traveller_id": "tr_maya",
+      "traveller": "Maya and Dana",
+      "service_id": "sandbox",
+      "service": "Harbour Trips",
+      "plan_id": "pl_paris",
+      "plan": "Paris for two",
+      "sent_at": "2026-10-22T09:41:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 20 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-20-*), which this tool cannot drive; the reference shots stand beside these on the PR",
+  "scroll": "Who received them"
+ },
+ {
+  "route": "/settings/travellers",
+  "screen": "b57-290",
+  "name": "travellers-lower",
+  "answers": {
+   "/api/travellers": {
+    "travellers": [
+     {
+      "id": "tr_maya",
+      "first_name": "Maya",
+      "passport": "Passport on file, ends 42",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     },
+     {
+      "id": "tr_dana",
+      "first_name": "Dana",
+      "passport": "Passport on file, ends 07",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     }
+    ]
+   },
+   "/api/traveller-sends": {
+    "sends": [
+     {
+      "traveller_id": "tr_maya",
+      "traveller": "Maya and Dana",
+      "service_id": "sandbox",
+      "service": "Harbour Trips",
+      "plan_id": "pl_paris",
+      "plan": "Paris for two",
+      "sent_at": "2026-10-22T09:41:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 20 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-20-*), which this tool cannot drive; the reference shots stand beside these on the PR",
+  "scroll": "Who received them",
+  "dark": true
+ },
+ {
+  "route": "/settings/travellers",
+  "screen": "b57-290",
+  "name": "traveller",
+  "answers": {
+   "/api/travellers": {
+    "travellers": [
+     {
+      "id": "tr_maya",
+      "first_name": "Maya",
+      "passport": "Passport on file, ends 42",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     },
+     {
+      "id": "tr_dana",
+      "first_name": "Dana",
+      "passport": "Passport on file, ends 07",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     }
+    ]
+   },
+   "/api/traveller-sends": {
+    "sends": [
+     {
+      "traveller_id": "tr_maya",
+      "traveller": "Maya and Dana",
+      "service_id": "sandbox",
+      "service": "Harbour Trips",
+      "plan_id": "pl_paris",
+      "plan": "Paris for two",
+      "sent_at": "2026-10-22T09:41:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 20 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-20-*), which this tool cannot drive; the reference shots stand beside these on the PR",
+  "phoneKey": true,
+  "press": [
+   "Maya"
+  ]
+ },
+ {
+  "route": "/settings/travellers",
+  "screen": "b57-290",
+  "name": "traveller",
+  "answers": {
+   "/api/travellers": {
+    "travellers": [
+     {
+      "id": "tr_maya",
+      "first_name": "Maya",
+      "passport": "Passport on file, ends 42",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     },
+     {
+      "id": "tr_dana",
+      "first_name": "Dana",
+      "passport": "Passport on file, ends 07",
+      "fields": {
+       "name": "On file",
+       "passport_number": "On file",
+       "passport_expiry": "On file",
+       "date_of_birth": "On file",
+       "nationality": "On file"
+      },
+      "created_at": "2026-10-20T09:00:00Z"
+     }
+    ]
+   },
+   "/api/traveller-sends": {
+    "sends": [
+     {
+      "traveller_id": "tr_maya",
+      "traveller": "Maya and Dana",
+      "service_id": "sandbox",
+      "service": "Harbour Trips",
+      "plan_id": "pl_paris",
+      "plan": "Paris for two",
+      "sent_at": "2026-10-22T09:41:00Z"
+     }
+    ]
+   },
+   "/api/agents": {
+    "workspace_balance_ulxc": 0,
+    "allocated_ulxc": 0,
+    "unallocated_ulxc": 0,
+    "spent_ulxc": 0,
+    "agents": [
+     {
+      "id": "agt_research",
+      "name": "Juno",
+      "colour": "cobalt",
+      "face": "circle",
+      "balance_ulxc": 0,
+      "spent_ulxc": 0,
+      "created_at": "2026-09-14T09:00:00Z"
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 20 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-20-*), which this tool cannot drive; the reference shots stand beside these on the PR",
+  "phoneKey": true,
+  "press": [
+   "Maya"
+  ],
+  "dark": true
+ }
+]

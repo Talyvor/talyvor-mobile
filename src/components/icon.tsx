@@ -164,6 +164,8 @@ const ICONS = {
     </>
   ),
   check: <Path d="M6 12.5l4 4 8-9" />,
+  // B57.290 — the reference's calendar (talyvor-chat chat4.js `cal`), on "Add to calendar".
+  cal: <Path d="M5 6.5h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1zM4 10.5h16M8 4v4M16 4v4" />,
   ticks: <Path d="m2.5 12.8 3.5 3.5 7-8.3M11 15.3l1 1 7-8.3" />,
   x: <Path d="m7 7 10 10M17 7 7 17" />,
   clock: (
