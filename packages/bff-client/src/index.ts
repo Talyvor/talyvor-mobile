@@ -1972,7 +1972,13 @@ export interface ChatGroupAgent {
   /** the owner's chat profile's id */
   owner: string | null
   owner_name: string
+  /** B68.104 — who may ask it here (Lens B68.102): pending until an admin of the group approves it */
+  who_may_ask?: ChatWhoMayAsk
 }
+
+/** B68.104 — who may ask an agent in a group (Lens B68.102): nobody but its owner until an admin approves it (pending),
+ * then everyone in the group or only its owner. */
+export type ChatWhoMayAsk = 'pending' | 'everyone' | 'owner'
 
 /** B68.43 — one of a group's people (Lens B68.37): a person by their chat profile's id, or an agent. */
 export interface ChatGroupPerson {
@@ -1998,7 +2004,7 @@ export interface ChatGroupInfo {
 export interface ChatGroupEvent {
   id: number
   seq: number
-  kind: 'added' | 'removed' | 'left' | 'made_admin' | 'made_member'
+  kind: 'added' | 'removed' | 'left' | 'made_admin' | 'made_member' | 'agent_ask_everyone' | 'agent_ask_owner' | 'agent_ask_pending'
   by: string | null
   person: string | null
   agent?: ChatGroupAgent
@@ -2809,6 +2815,9 @@ export function createBffClient(
     /** B68.43 — an admin makes one of the group's people an admin or a member. */
     setChatGroupRole: (deviceId: string, groupId: string, person: string, role: 'admin' | 'member') =>
       deviceCall<{ person: string; role: string }>(deviceId, 'POST', `/api/chat/groups/${e(groupId)}/roles`, { device_id: deviceId, person, role }),
+    /** B68.104 — an admin of the group sets who may ask one of its agents (Lens B68.102); a member's is Lens's 403. */
+    setChatGroupAgentAsk: (deviceId: string, groupId: string, agentId: string, whoMayAsk: ChatWhoMayAsk) =>
+      deviceCall<{ agent_id: string; who_may_ask: ChatWhoMayAsk }>(deviceId, 'PUT', `/api/chat/groups/${e(groupId)}/agents/${e(agentId)}`, { device_id: deviceId, who_may_ask: whoMayAsk }),
     /** B68.43 — an admin keeps the group's name and picture, each sealed on the phone, base64url. */
     setChatGroupProfile: (deviceId: string, groupId: string, name: string, picture = '') =>
       deviceCall<{ kept: boolean }>(deviceId, 'PUT', `/api/chat/groups/${e(groupId)}/profile`, { device_id: deviceId, name, picture }),

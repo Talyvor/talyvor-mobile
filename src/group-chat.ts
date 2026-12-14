@@ -1,4 +1,4 @@
-import type { BffClient, ChatGroupAgent, ChatGroupEvent, ChatGroupPerson } from '@talyvor/bff-client'
+import type { BffClient, ChatGroupAgent, ChatGroupEvent, ChatGroupPerson, ChatWhoMayAsk } from '@talyvor/bff-client'
 import { aesDecryptAsync, aesEncryptAsync, AESEncryptionKey, AESSealedData, getRandomBytes } from 'expo-crypto'
 
 import TalyvorMls, { Op } from '../modules/talyvor-mls'
@@ -242,6 +242,19 @@ export async function setGroupRole(client: BffClient, group: string, person: str
   await client.setChatGroupRole(await device(), group, person, role)
 }
 
+/** B68.104 — an admin of the group approves one of its agents for everyone or only its owner, or sets it back to
+ * waiting, from this phone's chat device as every admin's change to the group is. Lens decides who may. */
+export async function setWhoMayAsk(client: BffClient, group: string, agent: string, who: ChatWhoMayAsk) {
+  await client.setChatGroupAgentAsk(await device(), group, agent, who)
+}
+
+/** B68.104 — who may ask an agent here, in words, as the web says it (suite B68.103); owner is "you" when it is yours. */
+export function whoMayAskWords(who: ChatWhoMayAsk | undefined, owner: string): string {
+  if (who === 'everyone') return 'Everyone here can ask it'
+  if (who === 'owner') return `Only ${owner} can ask it`
+  return 'Waiting for an admin'
+}
+
 /** Opens the group: joins what waits for this phone, trusts its people's devices, reads what is new, and draws each
  * membership change where it happened. */
 export function openGroupChat(client: BffClient, group: string): Promise<GroupView> {
@@ -390,6 +403,13 @@ export function memberWords(e: ChatGroupEvent, names: Record<string, string>, me
       return By ? `${By} made ${subject} an admin` : `${Subject} became an admin`
     case 'made_member':
       return `${Subject} ${subject === 'you' ? 'are' : 'is'} no longer an admin`
+    // B68.104 — an admin's choice of who may ask an agent here (Lens B68.102).
+    case 'agent_ask_everyone':
+      return `${By ?? 'Someone'} let everyone here ask ${subject}`
+    case 'agent_ask_owner':
+      return `${By ?? 'Someone'} let only ${e.agent?.owner && e.agent.owner === me ? 'you' : e.agent?.owner_name || 'its owner'} ask ${subject}`
+    case 'agent_ask_pending':
+      return `${By ?? 'Someone'} set ${subject} back to waiting for an admin`
     default:
       return ''
   }
