@@ -1,5 +1,6 @@
 import { BffError, type BffClient, type PlanBooking, type PlanItem } from '@talyvor/bff-client'
 import { createEventInCalendarAsync, requestCalendarPermissionsAsync } from 'expo-calendar/legacy'
+import { Platform } from 'react-native'
 
 import { clockAt } from './plan-services'
 import { type KeptTickets, keepTicketFile, keepTickets, keptTickets, ticketFileKept } from './ticket-store'
@@ -15,6 +16,9 @@ export const KEPT_LINE = 'Kept on this phone. They open without signal.'
 
 /** The line under every tickets screen, the agent's name in it (as the web's onlyYouLine). */
 export const onlyYouLine = (agent: string) => `Only you see these. ${agent} knows a ticket exists, never its code. They are never on a shared page.`
+
+/** B57.290 — a booking code's face, as the reference's .mono (ui-monospace): the phone's own fixed-width face. */
+export const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'ui-monospace, Menlo, monospace' })
 
 /** The ticket files the phone keeps and opens: the ticket's code as a picture, and a PDF. A wallet pass waits for B69.18. */
 export const KEPT_TYPES = new Set(['image/png', 'application/pdf'])
@@ -44,6 +48,26 @@ export const ticketsCount = (n: number) => `${n} ticket${n === 1 ? '' : 's'}`
 /** A booking's title with its time: "London to Paris, 07:40". */
 export const titleAt = (b: PlanBooking, it?: PlanItem) => (it?.from ? `${b.title}, ${clockAt(it.from)}` : b.title)
 
+/** B57.290 — whether a booking's code is a code ("HT-4K7Q2"), drawn in the fixed-width face, or a name the place keeps
+ * it under ("Under Lind"), drawn in words, as the reference draws both. */
+export const isCode = (code: string) => !/\s/.test(code.trim())
+
+/**
+ * B57.290 — a day's row as the reference draws it (chat4.js ticketsBody): the booking with its time, and one line of
+ * who, where and what is kept ("Maya and Dana · Gate B14 · Seat 14A · 2 tickets"). A stay keeps its name and says
+ * "Check-in from 15:00". A booking with no ticket file names its booking code, as the stay's row does there.
+ */
+export function ticketRow(b: PlanBooking, it?: PlanItem): { title: string; line: string } {
+  const n = (b.tickets ?? []).length
+  const code = b.booking_code
+  const kept = n ? ticketsCount(n) : !code ? '' : isCode(code) ? `booking ${code}` : `${code.charAt(0).toLowerCase()}${code.slice(1)}`
+  if (b.kind === 'stays') {
+    const line = [it?.from ? `Check-in from ${clockAt(it.from)}` : '', holders(b), kept].filter(Boolean).join(' · ')
+    return { title: b.title, line: line || b.service_name }
+  }
+  return { title: titleAt(b, it), line: [holders(b), it?.where ?? '', kept].filter(Boolean).join(' · ') || b.service_name }
+}
+
 /** The tickets as the screen lays them out: in time order, the next one still to come, and the rest by day. */
 export function ticketsLaidOut(kept: Pick<KeptTickets, 'items' | 'bookings'>, now = new Date()) {
   const items = new Map(kept.items.map((i) => [i.id, i]))
@@ -55,7 +79,7 @@ export function ticketsLaidOut(kept: Pick<KeptTickets, 'items' | 'bookings'>, no
     const d = dayOf(b, items.get(b.item_id))
     days.set(d, [...(days.get(d) ?? []), b])
   }
-  return { items, bookings, next, days: [...days.entries()], codes: bookings.filter((b) => b.booking_code) }
+  return { items, bookings, next, days: [...days.entries()], codes: bookings.filter((b, i) => b.booking_code && bookings.findIndex((o) => o.service_name === b.service_name && o.booking_code === b.booking_code) === i) }
 }
 
 /** Whether a read failed for want of signal, not because Lens refused it. */

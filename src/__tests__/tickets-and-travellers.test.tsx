@@ -4,6 +4,7 @@ import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/te
 import type { Plan, PlanBooking, PlanItem } from '@talyvor/bff-client'
 
 import { PlanCard } from '../components/thread-services'
+import { MONO, ticketRow, ticketsLaidOut } from '../tickets'
 
 // B69.35 — tickets kept on the phone, and traveller details (talyvor-chat CHAT-DESIGN.md section 10, screens 18 and 20),
 // as the web's suite B69.33. Tickets and booking codes open from a booked plan's card, are kept sealed on the phone and
@@ -342,9 +343,14 @@ describe('tickets on the phone (screen 18)', () => {
     await waitFor(() => expect(JSON.stringify(next.getByTestId('ticket-code').props)).toContain(`data:image/png;base64,${Buffer.from('QR-OF-MAYA').toString('base64')}`))
     expect(screen.getByText('Kept on this phone. They open without signal.')).toBeTruthy()
     expect(screen.getAllByTestId('tickets-day')).toHaveLength(2)
+    // B57.290: each day's row says who, where and what is kept, as the reference's rows do.
+    expect(screen.getByText('Maya · Gate B14 · Seat 14A · 1 ticket')).toBeTruthy()
+    expect(screen.getByText('Dana · Salle Pleyel · 1 ticket')).toBeTruthy()
     const codes = within(screen.getByTestId('booking-codes'))
     expect(codes.getByText('Harbour Trips')).toBeTruthy()
     expect(codes.getByText('OT-88213')).toBeTruthy()
+    // B57.290: a booking code in the phone's fixed-width face, as the reference's .mono.
+    expect(codes.getByText('OT-88213').props.style.fontFamily).toBe(MONO)
     expect(screen.getByText('Only you see these. Juno knows a ticket exists, never its code. They are never on a shared page.')).toBeTruthy()
     // Wallet passes are off (Lens B69.18): no Wallet button at all, and one button for the calendar.
     expect(screen.queryByText(/Wallet/)).toBeNull()
@@ -360,7 +366,7 @@ describe('tickets on the phone (screen 18)', () => {
     await render(<PlanCard plan={PARIS} />)
     const row = await screen.findByTestId('plan-tickets')
     expect(within(row).getByText('Tickets and booking codes')).toBeTruthy()
-    expect(within(row).getByText('2 items · kept in this plan')).toBeTruthy()
+    expect(within(row).getByText('2 items · work without signal')).toBeTruthy()
   })
 
   test('they are kept sealed on the phone, and a PDF opens from what was kept with no signal', async () => {
@@ -404,10 +410,25 @@ describe('tickets on the phone (screen 18)', () => {
   })
 })
 
+test('B57.290: a stay keeps its name and says when check-in opens, with its booking code when no ticket is kept', () => {
+  const from = new Date(2026, 11, 11, 15, 0)
+  const stay: PlanBooking = { id: 'bk_stay', item_id: 'it_stay', service: 'sandbox', service_name: 'Harbour Trips', kind: 'stays', title: 'Maison Verre, 2 nights', price: null, booking_code: 'HT-4K7Q2', tickets: [], test: true, booked_at: '2026-12-01T10:00:00Z' }
+  expect(ticketRow(stay, { ...item('it_stay', 'stays', 'Maison Verre, 2 nights', from, 'Paris') })).toEqual({ title: 'Maison Verre, 2 nights', line: 'Check-in from 15:00 · booking HT-4K7Q2' })
+  // A table kept under a name says the name in words, never "booking Under Lind".
+  const table: PlanBooking = { ...stay, id: 'bk_table', item_id: 'it_table', service_name: 'Lune Tables', kind: 'tables', title: 'Chez Lune', booking_code: 'Under Lind' }
+  expect(ticketRow(table, item('it_table', 'tables', 'Chez Lune', new Date(2026, 11, 13, 13, 0), 'A table for two'))).toEqual({ title: 'Chez Lune, 13:00', line: 'A table for two · under Lind' })
+})
+
+test('B57.290: a booking code two bookings share is listed once under Booking codes', () => {
+  const flight = BOOKINGS[1]!
+  const stay: PlanBooking = { ...flight, id: 'bk_stay', item_id: 'it_stay', kind: 'stays', title: 'Maison Verre', tickets: [] }
+  expect(ticketsLaidOut({ items: [FLIGHT, CONCERT], bookings: [...BOOKINGS, stay] }).codes.map((b) => `${b.service_name} ${b.booking_code}`)).toEqual(['Harbour Trips HT-4K7Q2', 'Orbit Tickets OT-88213'])
+})
+
 test('no booking code, ticket code or traveller field reached a log in any flow above', () => {
   // This file's flows ran first, in order: tickets online, in airplane mode and refused; a traveller shown with Face ID,
   // hidden, refused and added with Lens's refusal. Nothing the app reports leaves the phone but through its console.
-  expect(flows).toBe(10)
+  expect(flows).toBe(12)
   const seen = allLogged.join('\n')
   for (const s of SECRETS) expect(seen).not.toContain(s)
 })

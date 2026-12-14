@@ -3,24 +3,27 @@ import { Image } from 'expo-image'
 import { File, Paths } from 'expo-file-system'
 import { useLocalSearchParams } from 'expo-router'
 import * as Sharing from 'expo-sharing'
-import { useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { Icon } from '@/components/icon'
 import { BottomSheet } from '@/components/pay-sheet'
-import { Press } from '@/components/press'
-import { OnSolid, PlanBar } from '@/components/thread-services'
-import { Body, Button, Card, Screen, useLoad } from '@/components/ui'
+import { OnSolid, PlanBar, RowCard, SheetRow, SheetTitle } from '@/components/thread-services'
+import { Body, Button, Screen, useLoad } from '@/components/ui'
 import { toBase64url } from '@/keys'
 import { clockAt, KIND_ICON } from '@/plan-services'
 import { useSession } from '@/session'
 import { keptTicketFile } from '@/ticket-store'
-import { addToCalendar, dayOf, holders, KEPT_LINE, loadTickets, onlyYouLine, ticketsCount, ticketsLaidOut, titleAt } from '@/tickets'
+import { addToCalendar, dayOf, holders, isCode, KEPT_LINE, loadTickets, MONO, onlyYouLine, ticketRow, ticketsLaidOut, titleAt } from '@/tickets'
 import { fonts, useTheme } from '@/theme'
 
 // B69.35 — screen 18 on the phone, "Tickets" (talyvor-chat CHAT-DESIGN.md section 10; tickets.ts says what it holds and
 // where it is kept). Opened from "Tickets and booking codes" on a booked plan's card. A booking code and a ticket's code
 // are shown here only: never in a log, a crash report or a notice.
+// B57.290 — drawn as the reference's screen 18 (talyvor-chat chat4.js ticketsBody, chat4.css .tkhero): the next ticket on
+// a solid card ringed in its hairline with its code at 112, "Add to calendar" with the calendar mark, each day's bookings
+// as Pocket's rows, the booking codes as facts in the phone's fixed-width face, and a row's ticket sheet with its code
+// drawn large on white, ready to scan.
 
 /** Standard base64 with its padding, as a data URI needs. */
 const base64 = (b: Uint8Array) => {
@@ -89,6 +92,12 @@ function Heading({ children }: { children: string }) {
   )
 }
 
+/** The reference's facts: a card of term and value lines. */
+function Facts({ children }: { children: ReactNode }) {
+  const { c } = useTheme()
+  return <View style={{ borderRadius: 18, paddingHorizontal: 16, backgroundColor: c.page, boxShadow: `0 0 0 1px ${c.line}` }}>{children}</View>
+}
+
 export default function TicketsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { client } = useSession()
@@ -119,27 +128,27 @@ export default function TicketsScreen() {
         <View testID="tickets" style={{ gap: 14 }}>
           {laid.next ? (
             <OnSolid>
-              <View testID="ticket-next" style={{ borderRadius: 22, padding: 16, gap: 14, backgroundColor: c.page, boxShadow: '0 1px 2px rgba(17,18,22,0.06), 0 10px 28px rgba(17,18,22,0.07)' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View testID="ticket-next" style={{ borderRadius: 24, padding: 16, gap: 14, backgroundColor: c.page, boxShadow: `0 0 0 1px ${c.line}, 0 18px 34px -28px rgba(17,18,22,0.55)` }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Icon name={KIND_ICON[laid.next.kind] ?? 'ticket'} size={16} color={c.ink2} />
-                  <Text style={{ fontFamily: fonts.uiBold, fontSize: 12, letterSpacing: 0.6, color: c.ink2 }}>{`NEXT · ${dayOf(laid.next, it(laid.next)).toUpperCase()}`}</Text>
+                  <Text style={{ fontFamily: fonts.uiBold, fontSize: 12, letterSpacing: 0.5, color: c.ink2 }}>{`NEXT · ${dayOf(laid.next, it(laid.next)).toUpperCase()}`}</Text>
                 </View>
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-                    <Text style={{ fontFamily: fonts.display, fontSize: 23, color: c.ink }}>{laid.next.title}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <Text style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>{laid.next.title}</Text>
                     <Text style={{ fontFamily: fonts.ui, fontSize: 15, color: c.ink2 }}>{[it(laid.next)?.from ? clockAt(it(laid.next)!.from!) : '', it(laid.next)?.where ?? ''].filter(Boolean).join(' · ')}</Text>
-                    {holders(laid.next) ? <Text style={{ marginTop: 6, fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{holders(laid.next)}</Text> : null}
+                    {holders(laid.next) ? <Text style={{ marginTop: 8, fontFamily: fonts.uiMedium, fontSize: 16, color: c.ink }}>{holders(laid.next)}</Text> : null}
                     {laid.next.booking_code ? (
-                      <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>
-                        Booking <Text style={{ fontFamily: fonts.uiMedium, letterSpacing: 0.4, color: c.ink2 }}>{laid.next.booking_code}</Text>
+                      <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink2 }}>
+                        Booking <Text style={{ fontFamily: fonts.ui, color: c.ink2 }}>{laid.next.booking_code}</Text>
                       </Text>
                     ) : null}
                   </View>
-                  {pngOf(laid.next) ? <TicketCode ticketId={pngOf(laid.next)!.id} holder={pngOf(laid.next)!.holder} size={116} /> : null}
+                  {pngOf(laid.next) ? <TicketCode ticketId={pngOf(laid.next)!.id} holder={pngOf(laid.next)!.holder} size={112} /> : null}
                 </View>
                 <PdfTickets b={laid.next} onFail={cantOpen} />
                 {/* One button until wallet passes are on (Lens B69.18): no Wallet button at all. */}
-                <Button variant="secondary" icon="clock" label="Add to calendar" onPress={() => calendar(laid.next!)} />
+                <Button variant="secondary" icon="cal" label="Add to calendar" onPress={() => calendar(laid.next!)} />
               </View>
             </OnSolid>
           ) : null}
@@ -151,44 +160,27 @@ export default function TicketsScreen() {
           {laid.days.map(([day, list]) => (
             <View key={day} testID="tickets-day" style={{ gap: 8 }}>
               <Heading>{day}</Heading>
-              <Card white tight>
+              <RowCard>
                 {list.map((b, i) => {
-                  const n = (b.tickets ?? []).length
-                  return (
-                    <Press
-                      key={b.id}
-                      kind="row"
-                      testID="ticket-row"
-                      accessibilityRole="button"
-                      onPress={() => setOpen(b)}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.line }}>
-                      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
-                        <Icon name={KIND_ICON[b.kind] ?? 'ticket'} size={18} color={c.ink} />
-                      </View>
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={{ fontFamily: fonts.uiBold, fontSize: 15.5, color: c.ink }}>{titleAt(b, it(b))}</Text>
-                        <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink2 }}>{[holders(b), b.service_name, n ? ticketsCount(n) : ''].filter(Boolean).join(' · ')}</Text>
-                      </View>
-                      <Icon name="chev" size={16} color={c.ink3} />
-                    </Press>
-                  )
+                  const row = ticketRow(b, it(b))
+                  return <SheetRow key={b.id} first={i === 0} testID="ticket-row" icon={KIND_ICON[b.kind] ?? 'ticket'} title={row.title} line={row.line} onPress={() => setOpen(b)} />
                 })}
-              </Card>
+              </RowCard>
             </View>
           ))}
           {laid.codes.length ? (
             <View testID="booking-codes" style={{ gap: 8 }}>
               <Heading>Booking codes</Heading>
-              <Card white tight>
+              <Facts>
                 {laid.codes.map((b, i) => (
-                  <View key={b.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 52, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.line }}>
-                    <Text style={{ fontFamily: fonts.ui, fontSize: 15, color: c.ink2 }}>{b.service_name}</Text>
-                    <Text selectable style={{ fontFamily: fonts.uiBold, fontSize: 15, letterSpacing: 1, color: c.ink, fontVariant: ['tabular-nums'] }}>
+                  <View key={b.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 50, paddingVertical: 12, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.line }}>
+                    <Text style={{ flexShrink: 1, fontFamily: fonts.ui, fontSize: 15, color: c.ink2 }}>{b.service_name}</Text>
+                    <Text testID="booking-code" selectable style={isCode(b.booking_code) ? { fontFamily: MONO, fontWeight: '700', fontSize: 14, letterSpacing: 0.3, color: c.ink } : { fontFamily: fonts.uiMedium, fontSize: 15, color: c.ink }}>
                       {b.booking_code}
                     </Text>
                   </View>
                 ))}
-              </Card>
+              </Facts>
             </View>
           ) : null}
           {!laid.bookings.length ? <Body muted>Nothing in this plan is booked yet.</Body> : null}
@@ -201,23 +193,25 @@ export default function TicketsScreen() {
       {open ? (
         <BottomSheet visible onClose={() => setOpen(null)} edge={false} testID="ticket-sheet">
           <View style={{ gap: 12 }}>
-            <Text style={{ fontFamily: fonts.display, fontSize: 23, color: c.ink }}>{titleAt(open, it(open))}</Text>
+            <SheetTitle>{titleAt(open, it(open))}</SheetTitle>
             <Text style={{ fontFamily: fonts.ui, fontSize: 15, color: c.ink2 }}>{[dayOf(open, it(open)), it(open)?.where ?? '', open.service_name].filter(Boolean).join(' · ')}</Text>
-            {holders(open) ? <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.ink }}>{holders(open)}</Text> : null}
+            {holders(open) ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: 16, color: c.ink }}>{holders(open)}</Text> : null}
             {open.booking_code ? (
-              <Text style={{ fontFamily: fonts.ui, fontSize: 14, color: c.ink2 }}>
-                Booking <Text style={{ fontFamily: fonts.uiMedium, letterSpacing: 0.4, color: c.ink2 }}>{open.booking_code}</Text>
+              <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink2 }}>
+                Booking <Text style={{ fontFamily: fonts.ui, color: c.ink2 }}>{open.booking_code}</Text>
               </Text>
             ) : null}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-              {(open.tickets ?? [])
-                .filter((t) => t.content_type === 'image/png')
-                .map((t) => (
-                  <TicketCode key={t.id} ticketId={t.id} holder={t.holder} size={150} />
-                ))}
-            </View>
+            {/* Each code large and on white, ready to scan, with whose it is under it. */}
+            {(open.tickets ?? [])
+              .filter((t) => t.content_type === 'image/png')
+              .map((t) => (
+                <View key={t.id} style={{ alignItems: 'center', gap: 6 }}>
+                  <TicketCode ticketId={t.id} holder={t.holder} size={240} />
+                  {t.holder ? <Text style={{ fontFamily: fonts.uiMedium, fontSize: 14, color: c.ink2 }}>{t.holder}</Text> : null}
+                </View>
+              ))}
             <PdfTickets b={open} onFail={cantOpen} />
-            <Button variant="secondary" icon="clock" label="Add to calendar" onPress={() => calendar(open)} />
+            <Button variant="secondary" icon="cal" label="Add to calendar" onPress={() => calendar(open)} />
           </View>
         </BottomSheet>
       ) : null}
