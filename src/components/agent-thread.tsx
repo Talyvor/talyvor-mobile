@@ -19,6 +19,7 @@ import { Money } from './money'
 import { MoneyLabel } from './money-label'
 import { BottomSheet } from './pay-sheet'
 import { Press } from './press'
+import { QuestionsBlock } from './thread-questions'
 import { type Added, AddedRow, Attachments, OptionStrip, PlanCard } from './thread-services'
 import { Body, Button } from './ui'
 
@@ -28,7 +29,8 @@ import { Body, Button } from './ui'
 // money is never a bubble. B68.17: a request that waits is the request card, decided through today's approval sheet's own
 // code (decideApproval); one whose approval this phone could not read is one "Needs your yes" row that opens that sheet.
 // B69.30: the options an agent found (a strip of at most three, cheapest first) and the plan it made are solid cards from
-// Lens's records (thread-services.tsx); a message carries its photos, PDFs and links; the + adds them.
+// Lens's records (thread-services.tsx); a message carries its photos, PDFs and links; the + adds them. B69.46: the agent's
+// questions are a glass block answered one tap each, kept as a record (thread-questions.tsx).
 
 /** How often, and how many times, the thread is read again after a message, for the agent's answer. */
 export const REPLY_POLL_MS = 3000
@@ -407,6 +409,7 @@ export function Thread({
   onDecided = () => undefined,
   onChanged = () => undefined,
   onShare,
+  onAnswered,
 }: {
   agent: Agent
   items: readonly ThreadItem[]
@@ -419,6 +422,8 @@ export function Thread({
   onChanged?: () => void
   /** B69.30 — "Share this plan" on a plan card */
   onShare?: (plan: Plan) => void
+  /** B69.46 — an answer to the agent's questions was sent, as the owner's message: wait for the agent's reply */
+  onAnswered?: (message: ThreadMessage) => void
 }) {
   return (
     <View accessibilityLabel={`Your chat with ${agent.name}`} style={{ gap: 7 }}>
@@ -427,12 +432,13 @@ export function Thread({
         if (p.kind === 'day') return <DayPill key={`day-${i}`} words={p.words} />
         if (p.kind === 'strip') return <OptionStrip key={`strip-${p.strip[0].item.id}-${i}`} strip={p.strip} onChanged={onChanged} />
         const it = p.item
-        const key = `${it.kind}-${it.message?.id ?? it.request?.approval_id ?? it.receipt?.id ?? it.plan?.id ?? it.service?.id ?? i}-${i}`
+        const key = `${it.kind}-${it.message?.id ?? it.request?.approval_id ?? it.receipt?.id ?? it.plan?.id ?? it.service?.id ?? it.questions?.id ?? i}-${i}`
         return (
           <Fragment key={key}>
             {it.kind === 'message' && it.message ? <Bubble m={it.message} agentId={agent.id} /> : null}
             {it.kind === 'plan' && it.plan ? <PlanCard plan={it.plan} onShare={onShare} /> : null}
             {it.kind === 'service' && it.service ? <ServiceCard s={it.service} agent={agent} onChanged={onChanged} /> : null}
+            {it.kind === 'questions' && it.questions ? <QuestionsBlock asked={it.questions} agentId={agent.id} onAnswered={onAnswered} onChanged={onChanged} /> : null}
             {it.kind === 'receipt' && it.receipt ? <Receipt r={it.receipt} at={it.at} agent={agent} peg={peg} /> : null}
             {it.kind === 'request' && it.request ? <Request q={it.request} a={approvals?.get(it.request.approval_id)} decided={decided[it.request.approval_id]} agent={agent} peg={peg} onDecided={onDecided} /> : null}
             {it.kind === 'decision' && it.request ? <Decision q={it.request} peg={peg} /> : null}

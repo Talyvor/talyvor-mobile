@@ -1679,11 +1679,31 @@ export interface ThreadReceipt {
   by?: ThreadBy | null
 }
 
+/** B69.46 — one question an agent asked its owner (Lens economy.ThreadQuestion, B69.44); `chosen` is the answer's index,
+ * null until the owner answers. */
+export interface ThreadQuestion {
+  id: string
+  label: string
+  answers: string[]
+  chosen: number | null
+  answered_at?: string
+  /** the owner's message that handed the answer to the agent */
+  message_id?: string
+}
+
+/** B69.46 — the questions an agent asked its owner at once, up to three (Lens economy.ThreadQuestions, B69.44). */
+export interface ThreadQuestions {
+  id: string
+  agent_id: string
+  questions: ThreadQuestion[]
+  created_at: string
+}
+
 /** B68.16 — one item of an agent's thread (Lens economy.ThreadItem, B68.4): a message, a request, a decision or a receipt,
  * read from Lens's own records. */
 export interface ThreadItem {
   /** B69.30: a plan and an option (Lens B69.3), drawn from Lens's records; B69.31: a service (B69.1) */
-  kind: 'message' | 'request' | 'decision' | 'receipt' | 'plan' | 'option' | 'service'
+  kind: 'message' | 'request' | 'decision' | 'receipt' | 'plan' | 'option' | 'service' | 'questions'
   at: string
   /** on an agent's message that is the task of the card after it */
   about?: string
@@ -1695,6 +1715,8 @@ export interface ThreadItem {
   option?: ThreadPlanOption
   /** B69.31 — a service the agent showed its owner to connect, with its connection as it is now */
   service?: ServiceSuggestion
+  /** B69.46 — the agent's questions to its owner, with the answers chosen so far (B69.44) */
+  questions?: ThreadQuestions
 }
 
 /** B68.16 — one page of an agent's thread, oldest first; next_cursor reads the page before it. */
@@ -2819,6 +2841,10 @@ export function createBffClient(
       if (!res.ok) throw new BffError(res.status, path, '')
       return (await res.json()) as PublicPlan
     },
+    /** B69.46 — the owner answers one of the agent's questions with answer `answer` (from 0), once (Lens B69.44); the answer
+     * reaches the agent as the owner's message. Answered already: 409. */
+    answerQuestion: (id: string, question: string, answer: number) =>
+      call<{ questions: ThreadQuestions; message: ThreadMessage }>('POST', `/api/agents/${e(id)}/questions/${e(question)}/answer`, { answer }),
     /** B68.16 — marks the agent's thread read for this person. */
     markAgentThreadRead: (id: string) => call<{ agent_id: string; read_at: string }>('POST', `/api/agents/${e(id)}/read`),
     helpChat: async () => (await call<{ messages: HelpMessage[] | null }>('GET', '/api/help/chat')).messages ?? [],
