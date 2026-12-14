@@ -128,6 +128,21 @@ test('answered, it stays as a record: the chosen answer an ink pill with a tick,
   expect(block.getAllByTestId('question-not-chosen')).toHaveLength(4)
 })
 
+// B57.285 — the block in Pocket (CHAT-DESIGN.md section 9, screen 12; prototype src/chat3.css .qs, .qrow, .qans): the chosen
+// answer wears the reference's ringed tick at 16, beside small text, and labels and pills are 650, Pocket's semibold.
+test('in Pocket, the chosen answer wears the ringed tick and labels and pills are semibold', async () => {
+  chosen = [1, null, null]
+  const block = await openChat()
+  const pick = block.getByTestId('question-chosen')
+  const tick = within(pick).getByTestId('icon-approvals', { includeHiddenElements: true })
+  expect([tick.props.width, tick.props.height]).toEqual([16, 16])
+  expect(within(pick).queryByTestId('icon-check', { includeHiddenElements: true })).toBeNull()
+  const semibold = (t: { props: Record<string, unknown> }) => ([t.props.style].flat(9) as { fontFamily?: string }[]).find((s) => s?.fontFamily)?.fontFamily
+  expect(semibold(block.getByText('Dates'))).toBe('Figtree_600SemiBold')
+  expect(semibold(block.getByText('Just me'))).toBe('Figtree_600SemiBold')
+  expect(semibold(within(pick).getByText('12 to 14 Dec'))).toBe('Figtree_600SemiBold')
+})
+
 test('a double tap sends one answer through the app server; the question becomes its record and the answer shows as yours', async () => {
   const block = await openChat()
   const pill = block.getByLabelText('Dates: 12 to 14 Dec')
