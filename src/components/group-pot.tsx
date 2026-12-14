@@ -105,6 +105,7 @@ export function PotSheet({
   onAdd,
   onPay,
   onSplit,
+  onGift,
 }: {
   step: PotStep
   onStep: (s: PotStep) => void
@@ -118,6 +119,8 @@ export function PotSheet({
   onAdd: (minor: number) => Promise<string | void>
   onPay: (to: PotPayee, minor: number) => Promise<string | void>
   onSplit: (minor: number, what: string) => Promise<string | void>
+  /** B68.46 — Gift drop, from the same money button */
+  onGift?: () => void
 }) {
   const { c } = useTheme()
   const { client } = useSession()
@@ -195,6 +198,7 @@ export function PotSheet({
             <Choice first icon="plus" words="Add to the pot" sub={noAdd || `From your ${balance}`} disabled={!!noAdd} onPress={() => onStep('add')} />
             <Choice icon="send" words="Pay from the pot" sub={noPay || 'The people the group named say yes'} disabled={!!noPay} onPress={() => onStep('pay')} />
             <Choice icon="swap" words="Split a cost" sub="By the shares agreed up front" onPress={() => onStep('split')} />
+            {onGift ? <Choice icon="gift" words="Gift drop" sub="Equal shares for the people here to claim" onPress={onGift} /> : null}
           </View>
         </View>
       ) : step === 'add' ? (

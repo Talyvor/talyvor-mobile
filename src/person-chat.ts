@@ -38,6 +38,9 @@ export type Said =
   // B69.38 — a shared plan. The message carries only the plan's link: the card is drawn from Lens's read of that link
   // (B69.4), never from the message, and `words` is the link as it came, shown as text when it reads as no plan.
   | { t: 'plan'; token: string; words: string }
+  // B68.46 — a gift drop in a group. Only a reference to Lens's record of the drop: the card is drawn from that record,
+  // never from the message, and `words` is the message as it came, shown as text when Lens has no such drop here.
+  | { t: 'gift'; drop: string; words: string }
   // B68.43 — a group's key and name, sent by an admin's phone after it adds people; never a line of the chat. And a
   // membership change, Lens's event drawn as a centred line.
   | { t: 'group'; key: string; name: string }
@@ -156,6 +159,10 @@ export function readSaid(words: string): { said: Said; at: string | null } {
     return { said: { t: 'ask', id: o.id, amount_minor: o.amount_minor as number, currency: o.currency, note: typeof o.note === 'string' ? o.note.slice(0, 140) : '' }, at }
   if (o.t === 'decline' && typeof o.ask === 'string' && ID.test(o.ask)) return { said: { t: 'decline', ask: o.ask }, at }
   if (o.t === 'group' && typeof o.key === 'string' && KEY.test(o.key) && typeof o.name === 'string') return { said: { t: 'group', key: o.key, name: o.name.slice(0, 100) }, at }
+  if (o.t === 'gift') {
+    const shown = typeof o.words === 'string' ? o.words.slice(0, 4000) : words
+    return { said: typeof o.drop === 'string' && ID.test(o.drop) ? { t: 'gift', drop: o.drop, words: shown } : { t: 'text', words: shown }, at }
+  }
   if (o.t === 'plan') {
     const link = typeof o.link === 'string' ? o.link.slice(0, 4000) : words
     const token = planToken(link)

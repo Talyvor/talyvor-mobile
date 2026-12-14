@@ -357,6 +357,20 @@ export function sendGroupWords(client: BffClient, group: string, words: string):
   })
 }
 
+/** B68.46 — tells the group of a gift dropped in it: the drop's id, and words for a phone that can't read Lens's record. */
+export function sendGroupGift(client: BffClient, group: string, drop: string, words: string): Promise<Line> {
+  return locked(async () => {
+    const store = await load()
+    const chat = held(store, group)
+    const at = new Date().toISOString()
+    const seq = await postTo(client, await device(), group, { t: 'gift', drop, words })
+    const line: Line = { key: `s${seq}`, at, from: 'me', said: { t: 'gift', drop, words } }
+    chat.lines.push(line)
+    await saveChatStore(JSON.stringify(store))
+    return line
+  })
+}
+
 /** What a membership change says, as a centred line. names: by person, agent and device identity; me: this person. */
 export function memberWords(e: ChatGroupEvent, names: Record<string, string>, me?: string): string {
   const named = (id: string | null) => (id && id === me ? 'you' : (id && names[id]) || 'Someone')

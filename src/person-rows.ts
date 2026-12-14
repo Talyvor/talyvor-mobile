@@ -67,6 +67,8 @@ export function personPreview(line: Line, name: string, paid?: PaidRecord): { wo
     }
     case 'plan':
       return { words: 'Plan', icon: 'doc' }
+    case 'gift':
+      return { words: 'Gift drop', icon: 'gift' }
     case 'decline':
       return { words: mine ? 'You declined' : `${firstName(name)} declined`, icon: null }
     default:

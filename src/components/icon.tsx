@@ -317,6 +317,8 @@ const ICONS = {
   ),
   // B57.280 — the group's pot, path for path from design/talyvor-chat (ic('pot')).
   pot: <Path d="M5 10h14l-1.2 8.5a2 2 0 0 1-2 1.5H8.2a2 2 0 0 1-2-1.5zM8 10a4 4 0 0 1 8 0M3.5 10h17" />,
+  // B68.46 — a gift drop: a box with its lid and ribbon, in the pot's line.
+  gift: <Path d="M4.5 8.5h15v3h-15zM6 11.5h12V20H6zM12 8.5V20M12 8.5C10.5 5 7.5 5 7.5 6.8S10 8.5 12 8.5zM12 8.5c1.5-3.5 4.5-3.5 4.5-1.7S14 8.5 12 8.5z" />,
 } as const
 
 export type IconName = keyof typeof ICONS
