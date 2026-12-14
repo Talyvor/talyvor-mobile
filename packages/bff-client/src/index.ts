@@ -1319,6 +1319,8 @@ export interface RoomMember {
   workspace_id: string
   workspace_name: string
   role: 'owner' | 'editor' | 'member' | 'viewer' | string
+  /** B68.44 — the owner lets this member spend the room's wallet */
+  may_spend?: boolean
   joined_at: string
 }
 
@@ -1332,6 +1334,75 @@ export interface RoomDetail {
   member_count: number
   members: RoomMember[] | null
   me: RoomMember | null
+  /** B68.44 — open, closed or locked (Lens rooms.Room) */
+  status?: string
+  /** B68.44 — the room's current terms: who spends its wallet (owner_only or members_with_spend) */
+  terms?: { spend_policy: string }
+  /** B68.44 — the room's encrypted group, base64url (Lens B68.40), shown to its members; absent while it has none */
+  chat_group_id?: string
+}
+
+/** B68.44 — a Room as listed (Lens rooms.Room, through the BFF's GET /api/rooms). */
+export interface RoomListed {
+  id: string
+  title: string
+  visibility: 'public' | 'private' | string
+  status: string
+}
+
+/** B68.44 — a group's pot on its Room's wallet (Lens B68.41 rooms.Pot, through the BFF's GET /api/rooms/{id}/pot, B68.45):
+ * its currency, its goal, and the split agreed up front in the one line shown under it and on every add. */
+export interface RoomPot {
+  room_id: string
+  currency: string
+  goal_minor: number
+  split: 'equal' | 'set' | string
+  /** set shares by member workspace, in basis points summing to 10,000 */
+  shares?: Record<string, number>
+  split_line: string
+  /** the caller owns the pot */
+  owner: boolean
+  closed_at?: string
+  created_at: string
+}
+
+/** B68.44 — what a pot holds (Lens economy.PotHeld). */
+export interface RoomPotHeld {
+  test_minor: number
+  live_minor: number
+}
+
+/** B68.44 — one move of a pot as the group reads it (Lens economy.PotShare): an add, or a return to its payer. Never
+ * anyone's balance. */
+export interface RoomPotShare {
+  kind: 'add' | 'return' | string
+  payer: string
+  mine: boolean
+  amount_minor: number
+  currency: string
+  entry_id: string
+  returned?: boolean
+  created_at: string
+}
+
+/** B68.44 — GET /api/rooms/{id}/pot. */
+export interface RoomPotView {
+  pot: RoomPot
+  held: RoomPotHeld
+  shares: RoomPotShare[] | null
+  remainder?: RoomPotHeld
+}
+
+/** B68.44 — an add to a pot: pay-a-person's request without its `to` (Lens names the pot's owner). */
+export type RoomPotAdd = Omit<PersonPaymentRequest, 'to'>
+
+/** B68.44 — a payment from a pot to a person (Lens POST /v1/rooms/{id}/pot/pay): the wallet's own payment, under its rules. */
+export interface RoomPotPay {
+  to: string
+  amount_minor: number
+  currency: string
+  note: string
+  idempotency_key: string
 }
 
 /** B68.19 — a task on a Room's board (Lens rooms.Task, B41.52): sized from the rate card, taken by a member or not yet. */
@@ -2628,6 +2699,18 @@ export function createBffClient(
       deviceCall<{ platform: string; has_token: boolean; on: boolean }>(deviceId, 'PUT', `/api/chat/devices/${e(deviceId)}/push`, { platform, token, off }),
     /** B68.19 — a Room, its members and who this workspace is in it. */
     room: (id: string) => call<RoomDetail>('GET', `/api/rooms/${e(id)}`),
+    /** B68.44 — the rooms this workspace is in. */
+    joinedRooms: async () => (await call<{ joined: RoomListed[] | null }>('GET', '/api/rooms')).joined ?? [],
+    /** B68.44 — a Room's pot as one of its members reads it (Lens B68.41, BFF B68.45). */
+    roomPot: (id: string) => call<RoomPotView>('GET', `/api/rooms/${e(id)}/pot`),
+    /** B68.44 — the challenge an add to the pot is signed over: exactly pay-a-person's, over the same fields. */
+    roomPotAddChallenge: (id: string, body: RoomPotAdd) =>
+      call<{ challenge: string; allow_credentials: string[] | null }>('POST', `/api/rooms/${e(id)}/pot/add/challenge`, body),
+    /** B68.44 — a member's add: a payment to the pot's owner into the room's wallet, recorded as their share. */
+    addToRoomPot: (id: string, body: RoomPotAdd, assertion?: DeviceAssertion) =>
+      call<{ payment: PersonPayment; split_line: string }>('POST', `/api/rooms/${e(id)}/pot/add`, assertion ? { ...body, assertion } : body),
+    /** B68.44 — pays a person from the pot: the owner, or a member the owner lets spend, under the wallet's rules. */
+    payFromRoomPot: (id: string, body: RoomPotPay) => call<PersonPayment>('POST', `/api/rooms/${e(id)}/pot/pay`, body),
     /** B68.19 — a Room's tasks board. */
     roomTasks: async (id: string) => (await call<RoomTask[] | null>('GET', `/api/rooms/${e(id)}/tasks`)) ?? [],
     /** B68.19 — the payouts the workspace made or was paid, newest first. */

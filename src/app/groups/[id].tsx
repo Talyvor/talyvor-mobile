@@ -1,12 +1,14 @@
-import { type Agent, BffError, type ChatCall, type ChatGroupInvite, type ChatGroupPerson, type ChatJoinRequest, type ChatPerson, refusalText } from '@talyvor/bff-client'
+import { type Agent, BffError, type ChatCall, type ChatGroupInvite, type ChatGroupPerson, type ChatJoinRequest, type ChatPerson, type CurrencyAccount, formatMinor, refusalText, type RoomPotAdd } from '@talyvor/bff-client'
+import * as Crypto from 'expo-crypto'
 import { router, useLocalSearchParams } from 'expo-router'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Share, Text, View } from 'react-native'
 
 import { REPLY_POLL_MS } from '@/components/agent-thread'
 import { KindLabel, PickCard, PickRow } from '@/components/chat-list'
 import { Face } from '@/components/face'
 import { type CallKind, callInProgress, GROUP_CALL_VIDEO_MAX, joinGroupCall, placeGroupCall } from '@/call'
+import { PotCard, type PotPayee, PotSheet, type PotStep } from '@/components/group-pot'
 import { agentsIn, CallInProgress, GroupComposer, GroupHeader, GroupThread, groupWho } from '@/components/group-thread'
 import { Icon } from '@/components/icon'
 import { BottomSheet } from '@/components/pay-sheet'
@@ -15,7 +17,11 @@ import { Body, Button, Eyebrow, LoadState, Row, Screen } from '@/components/ui'
 import { addAsker, addMyAgent, addToGroup, type GroupView, inviteLink, leaveGroup, markGroupRead, openGroupChat, removeFromGroup, sendGroupWords, setGroupRole } from '@/group-chat'
 import { thisChatDevice } from '@/chat-device'
 import { chatsOnThisPhone } from '@/person-chat'
+import { moneyMoved } from '@/effects'
+import { addToPotSigned, type GroupPot, moveWords, readGroupPot, splitCost, splitWords } from '@/group-pot'
+import { forgetThisPhone, keyGone, keyGoneText, keysAvailable, phoneKey } from '@/keys'
 import { useSession } from '@/session'
+import { outcome } from '@/sound'
 import { fonts, useTheme } from '@/theme'
 
 // B68.43 — a group on the phone (CHAT-DESIGN.md section 8, screen 6, without the pot), opened by its MLS group id: read
@@ -27,6 +33,9 @@ import { fonts, useTheme } from '@/theme'
 // B68.86 — anyone in the group, admin or member, leaves it from the People sheet; the phone then keeps only "You left".
 // B68.83 — Call in the header opens Voice or Video (Video while the group has up to 8 people) and rings everyone in the
 // group; a call that rings or is on there is a centred line "Call in progress" with Join, from Lens's call record.
+// B68.44 — the pot (screen 6), when the group's Room has one: under the header, and "The pot" from the money button. Add
+// is signed on this phone after Face ID exactly as pay-a-person is, one key per add kept for its retry; Pay from the pot
+// is the wallet's own payment; Split a cost is a message. Each move of the pot is a centred line from Lens's record.
 
 const said = (err: unknown) => (err instanceof BffError ? refusalText(err) : err instanceof Error ? err.message : 'Nothing changed. Check your connection and try again.')
 
@@ -41,6 +50,30 @@ export default function GroupChatScreen() {
   const [people, setPeople] = useState(false)
   const [calls, setCalls] = useState<ChatCall[]>([])
   const [calling, setCalling] = useState(false)
+  const [pot, setPot] = useState<GroupPot | null>(null)
+  const [potStep, setPotStep] = useState<PotStep>(null)
+  const [accounts, setAccounts] = useState<CurrencyAccount[]>([])
+  const [canSign, setCanSign] = useState(false)
+  const addKey = useRef<{ for: string; key: string } | null>(null)
+  const payKey = useRef<{ for: string; key: string } | null>(null)
+
+  // The accounts an add may leave and whether this phone signs are read only for a group with a pot.
+  const readMoney = useCallback(() => {
+    void (async () => {
+      const a = await client.moneyAccounts()
+      setAccounts((a.accounts ?? []).filter((x) => x.status === 'open' && x.purpose === 'company'))
+    })().catch(() => undefined)
+    void phoneKey(client).then((k) => setCanSign(!!k?.here && keysAvailable()), () => setCanSign(false))
+  }, [client])
+  const readPot = useCallback(() => {
+    void readGroupPot(client, id).then((got) => {
+      setPot(got)
+      if (got) readMoney()
+    }, () => undefined)
+  }, [client, id, readMoney])
+  useEffect(() => {
+    if (chatsOnThisPhone()) readPot()
+  }, [readPot])
 
   const read = useCallback(async () => {
     try {
@@ -83,6 +116,70 @@ export default function GroupChatScreen() {
   }
 
   const name = g?.name || 'Group'
+  const potAccount = pot ? accounts.find((a) => a.currency === pot.view.pot.currency) : undefined
+  const payees: PotPayee[] = g ? g.people.flatMap((p) => (p.person && !p.agent && !p.you ? [{ id: p.person, name: g.names[p.person] || 'Someone' }] : [])) : []
+  const moves = (pot?.view.shares ?? []).map((s) => ({ key: `${s.kind}:${s.entry_id}`, at: s.created_at, words: moveWords(s) }))
+
+  /** Add to the pot: pay-a-person's request without its `to`, signed on this phone after Face ID. One key per add, kept
+   * for a retry of the same one so it is added once. */
+  const addToPot = async (minor: number): Promise<string | void> => {
+    if (!pot || !potAccount) return 'You have no open account to pay from.'
+    const currency = pot.view.pot.currency
+    const target = `${potAccount.id} ${minor}`
+    if (addKey.current?.for !== target) addKey.current = { for: target, key: Crypto.randomUUID() }
+    const add: RoomPotAdd = { amount_minor: minor, currency, account_id: potAccount.id, note: '', idempotency_key: addKey.current.key }
+    let paid
+    try {
+      paid = await addToPotSigned(client, pot.room.id, add, `Add ${formatMinor(minor, currency)} to the pot`)
+    } catch (err) {
+      if (keyGone(err)) {
+        await forgetThisPhone().catch(() => undefined)
+        return keyGoneText
+      }
+      if (err instanceof BffError) outcome('refused')
+      return err instanceof BffError ? refusalText(err) : 'Nothing was added.'
+    }
+    if (!paid) {
+      readMoney()
+      return 'Turn on Approve with Face ID on this phone first.'
+    }
+    addKey.current = null
+    outcome('sent')
+    moneyMoved('sent')
+    setPotStep(null)
+    readPot()
+  }
+
+  /** Pay from the pot: the wallet's own payment, under its rules. Lens decides who may. One key per payment, kept for a
+   * retry of the same one so it is paid once. */
+  const payFromPot = async (to: PotPayee, minor: number): Promise<string | void> => {
+    if (!pot) return
+    const target = `${to.id} ${minor}`
+    if (payKey.current?.for !== target) payKey.current = { for: target, key: Crypto.randomUUID() }
+    try {
+      await client.payFromRoomPot(pot.room.id, { to: to.id, amount_minor: minor, currency: pot.view.pot.currency, note: '', idempotency_key: payKey.current.key })
+    } catch (err) {
+      if (err instanceof BffError) outcome('refused')
+      return err instanceof BffError ? refusalText(err) : 'Nothing was paid.'
+    }
+    payKey.current = null
+    outcome('sent')
+    moneyMoved('sent')
+    setPotStep(null)
+    readPot()
+  }
+
+  /** Split a cost: the group is told each share. No money moves and nothing is signed. */
+  const splitInPot = async (minor: number, what: string): Promise<string | void> => {
+    if (!pot) return
+    try {
+      const line = await sendGroupWords(client, id, splitWords(minor, pot.view.pot.currency, what, splitCost(minor, pot)))
+      setG((now) => (now ? { ...now, lines: [...now.lines, line] } : now))
+    } catch (err) {
+      return said(err)
+    }
+    setPotStep(null)
+  }
   const live = callInProgress(calls)
   // The group's people, agents aside: video is for a call of up to GROUP_CALL_VIDEO_MAX.
   const callers = g ? g.people.filter((p) => p.person && !p.agent).length : 0
@@ -100,22 +197,32 @@ export default function GroupChatScreen() {
       backdrop="calm"
       toEnd
       header={
-        <GroupHeader
-          name={name}
-          who={g ? groupWho(g) : ''}
-          agent={g ? (agentsIn(g)[0] ?? null) : null}
-          onPeople={g ? () => setPeople(true) : undefined}
-          onCall={g?.you && !live ? () => setCalling(true) : undefined}
-        />
+        <View style={{ gap: 8 }}>
+          <GroupHeader
+            name={name}
+            who={g ? groupWho(g) : ''}
+            agent={g ? (agentsIn(g)[0] ?? null) : null}
+            onPeople={g ? () => setPeople(true) : undefined}
+            onCall={g?.you && !live ? () => setCalling(true) : undefined}
+          />
+          {g?.you && pot ? <PotCard g={pot} onAdd={() => setPotStep('add')} /> : null}
+        </View>
       }
-      footer={g && g.you ? <GroupComposer name={name} text={text} onText={setText} sending={sending} onSend={() => void send()} /> : undefined}>
+      footer={
+        g && g.you ? (
+          <GroupComposer name={name} text={text} onText={setText} sending={sending} onSend={() => void send()} currency={pot?.view.pot.currency} onMoney={pot ? () => setPotStep('choose') : undefined} />
+        ) : undefined
+      }>
       {chatsOnThisPhone() ? null : <Body muted>Encrypted chats need the Talyvor app on a phone.</Body>}
       <LoadState loading={chatsOnThisPhone() && !g && !error} error={null} />
-      {g ? <GroupThread g={g} /> : null}
+      {g ? <GroupThread g={g} moves={moves} /> : null}
       {g?.you && live ? <CallInProgress onJoin={() => join(live.call_id)} /> : null}
       {g && !g.you ? <Body muted>You are not in this group any more.</Body> : null}
       {error ? <Body style={{ color: c.danger }}>{error}</Body> : null}
       {g ? <PeopleSheet open={people} onClose={() => setPeople(false)} g={g} onChanged={() => void read()} /> : null}
+      {pot ? (
+        <PotSheet step={potStep} onStep={setPotStep} g={pot} title={name} account={potAccount} canSign={canSign} payees={payees} onAdd={addToPot} onPay={payFromPot} onSplit={splitInPot} />
+      ) : null}
       <BottomSheet visible={calling} onClose={() => setCalling(false)} edge={false} testID="gchat-call">
         <View style={{ gap: 12 }}>
           <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 24, color: c.ink }}>

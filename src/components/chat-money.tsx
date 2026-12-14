@@ -25,7 +25,7 @@ import { Body, Button, Chip } from './ui'
 const first = (name: string) => name.split(/\s+/)[0] || name
 
 /** The currency as the reference's sheet names a balance: "From your US dollar balance". */
-const CURRENCY_NAME: Record<string, string> = { USD: 'US dollar', EUR: 'Euro', GBP: 'British pound', USDC: 'USDC', EURC: 'EURC' }
+export const CURRENCY_NAME: Record<string, string> = { USD: 'US dollar', EUR: 'Euro', GBP: 'British pound', USDC: 'USDC', EURC: 'EURC' }
 
 export type MoneyKind = 'send' | 'ask' | 'split'
 
@@ -132,11 +132,20 @@ export function AskCard({ said, mine, name, state, onPay }: { said: Extract<Said
   )
 }
 
-function Choice({ icon, words, sub, onPress, strong, first: top }: { icon: IconName; words: string; sub: string; onPress: () => void; strong?: boolean; first?: boolean }) {
+/** One choice of a money sheet. B68.44 — disabled: greyed, its line saying why, and nothing opens. */
+export function Choice({ icon, words, sub, onPress, strong, first: top, disabled }: { icon: IconName; words: string; sub: string; onPress: () => void; strong?: boolean; first?: boolean; disabled?: boolean }) {
   const { c } = useTheme()
   return (
-    <Press kind="row" accessibilityRole="button" accessibilityLabel={words} onPress={onPress} style={top ? undefined : { borderTopWidth: 1, borderTopColor: c.line }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 }}>
+    <Press
+      kind="row"
+      accessibilityRole="button"
+      accessibilityLabel={words}
+      accessibilityHint={disabled ? sub : undefined}
+      accessibilityState={disabled ? { disabled: true } : undefined}
+      disabled={disabled}
+      onPress={onPress}
+      style={top ? undefined : { borderTopWidth: 1, borderTopColor: c.line }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, opacity: disabled ? 0.5 : 1 }}>
         <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: strong ? c.primary : c.cloud }}>
           <Icon name={icon} size={20} color={strong ? c.onPrimary : c.ink} />
         </View>

@@ -1,4 +1,4 @@
-import { BffError, refusalText, type BffClient, type CryptoSend, type CryptoSendChallenge, type CryptoSendQuote, type CryptoSendRequest, type DeviceAssertion, type DeviceKey, type KeyEnrolment, type OutsidePaymentRequest, type PersonPaymentRequest, type AgentSchedule, type ScheduleChallenge, type ScheduleEdit, type ScheduleRequest, scheduleEditLoosens, type SecondApproverLine, type SpendPermission, type SpendPermissionTerms, type WalletMove } from '@talyvor/bff-client'
+import { BffError, refusalText, type BffClient, type CryptoSend, type CryptoSendChallenge, type CryptoSendQuote, type CryptoSendRequest, type DeviceAssertion, type DeviceKey, type KeyEnrolment, type OutsidePaymentRequest, type PersonPaymentRequest, type RoomPotAdd, type AgentSchedule, type ScheduleChallenge, type ScheduleEdit, type ScheduleRequest, scheduleEditLoosens, type SecondApproverLine, type SpendPermission, type SpendPermissionTerms, type WalletMove } from '@talyvor/bff-client'
 import * as Crypto from 'expo-crypto'
 import * as SecureStore from 'expo-secure-store'
 import { Platform } from 'react-native'
@@ -282,6 +282,16 @@ export async function signPersonPayment(client: BffClient, payment: PersonPaymen
   const key = await phoneKey(client)
   if (!TalyvorKeys || !key?.here) return null
   const { challenge } = await client.personPaymentChallenge(payment)
+  return { device_id: key.id, challenge, signature: await TalyvorKeys.sign(ALIAS, deviceMessage(challenge), reason) }
+}
+
+/** B68.44 — an add to a group's pot from this phone: signed exactly as signPersonPayment signs a payment to a person, over
+ * Lens's challenge for this add (Lens B68.41 asks pay-a-person's challenge over the same fields, the pot's owner its
+ * recipient). null when approving on this phone is off for this workspace. */
+export async function signPotAdd(client: BffClient, roomId: string, add: RoomPotAdd, reason: string): Promise<DeviceAssertion | null> {
+  const key = await phoneKey(client)
+  if (!TalyvorKeys || !key?.here) return null
+  const { challenge } = await client.roomPotAddChallenge(roomId, add)
   return { device_id: key.id, challenge, signature: await TalyvorKeys.sign(ALIAS, deviceMessage(challenge), reason) }
 }
 
