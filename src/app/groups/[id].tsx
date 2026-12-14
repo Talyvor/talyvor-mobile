@@ -314,6 +314,7 @@ export default function GroupChatScreen() {
             currency={pot?.view.pot.currency ?? accounts[0]?.currency}
             onMoney={chatsOnThisPhone() ? () => (pot ? setPotStep('choose') : setGiftOpen(true)) : undefined}
             moneyLabel={pot ? undefined : 'Gift drop'}
+            moneyIcon={pot ? undefined : 'gift'}
           />
         ) : undefined
       }>

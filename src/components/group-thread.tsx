@@ -12,7 +12,7 @@ import { Face } from './face'
 import { GiftCard } from './gift-drop'
 import { PotLine } from './group-pot'
 import { HOME_MONEY } from './home'
-import { Icon } from './icon'
+import { Icon, type IconName } from './icon'
 import { MoneyLabel } from './money-label'
 import { firstName, Time } from './person-thread'
 import { Press } from './press'
@@ -247,6 +247,7 @@ export function GroupComposer({
   currency,
   onMoney,
   moneyLabel = 'The pot: add, pay or split',
+  moneyIcon,
 }: {
   name: string
   text: string
@@ -257,6 +258,8 @@ export function GroupComposer({
   onMoney?: () => void
   /** B68.46 — what the money button opens: "The pot" with a pot, "Gift drop" without one */
   moneyLabel?: string
+  /** B57.284 — the mark the money button wears instead of the currency sign: the gift's, without a pot */
+  moneyIcon?: IconName
 }) {
   const { c } = useTheme()
   return (
@@ -264,7 +267,7 @@ export function GroupComposer({
       {onMoney ? (
         <Press kind="round" accessibilityRole="button" accessibilityLabel={moneyLabel} onPress={onMoney} radius={26}>
           <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: c.page, borderWidth: 1.5, borderColor: c.control }}>
-            <Text style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>{currencySign(currency ?? null)}</Text>
+            {moneyIcon ? <Icon name={moneyIcon} size={22} color={c.ink} /> : <Text style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>{currencySign(currency ?? null)}</Text>}
           </View>
         </Press>
       ) : null}

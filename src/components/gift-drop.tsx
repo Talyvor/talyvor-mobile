@@ -59,9 +59,9 @@ export function GiftCard({ drop, onClaim }: { drop: GiftDrop; onClaim: (id: stri
   }
   return (
     <View style={{ alignSelf: drop.mine ? 'flex-end' : 'flex-start', maxWidth: '100%' }}>
-      <MCard testID="gchat-gift" done>
+      <MCard testID="gchat-gift">
         <MHead icon="gift" words="GIFT DROP" chip={chip} tone={tone} chipTestID="gchat-gift-chip" />
-        <Text testID="gchat-gift-total" style={{ fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.84, color: c.ink, fontVariant: ['tabular-nums'] }}>
+        <Text testID="gchat-gift-total" style={{ fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.84, color: c.ink, fontVariant: ['tabular-nums'], marginTop: 7, marginBottom: 2 }}>
           {formatMinor(drop.total_minor, drop.currency)}
         </Text>
         <Text style={{ fontFamily: fonts.ui, fontSize: 14.5, color: c.ink2 }}>{`From ${drop.mine ? 'you' : drop.from} · ${share} each`}</Text>
@@ -70,11 +70,18 @@ export function GiftCard({ drop, onClaim }: { drop: GiftDrop; onClaim: (id: stri
           {`${drop.shares_left} of ${drop.shares} left · ${giftUntil(drop.expires_at)}`}
         </Text>
         {drop.may_claim && !drop.mine ? (
-          <Button primary small icon="gift" label={claiming ? 'Claiming…' : `Claim ${share}`} disabled={claiming} hint={claiming ? 'Claiming…' : undefined} onPress={() => void claim()} />
+          <View style={{ marginTop: 10 }}>
+            <Button primary icon="gift" label={claiming ? 'Claiming…' : `Claim ${share}`} disabled={claiming} hint={claiming ? 'Claiming…' : undefined} onPress={() => void claim()} />
+          </View>
         ) : said ? (
-          <Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: c.ink2 }}>{said}</Text>
+          <Text style={{ fontFamily: fonts.uiMedium, fontSize: 13, color: c.ink2, marginTop: 4 }}>{said}</Text>
         ) : null}
-        {refusal ? <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.danger }}>{refusal}</Text> : null}
+        {refusal ? <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.danger, marginTop: 6 }}>{refusal}</Text> : null}
+        {/* B57.284 — the payment card's foot (PaidCard): every payment in a chat says it is never hidden. */}
+        <View style={{ borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: c.line, marginTop: 8, paddingTop: 8, paddingBottom: 9, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <Icon name="eye" size={16} color={c.ink2} />
+          <Text style={{ flex: 1, fontFamily: fonts.uiMedium, fontSize: 13, color: c.ink2 }}>Never hidden from Talyvor</Text>
+        </View>
       </MCard>
     </View>
   )
@@ -154,11 +161,11 @@ export function GiftSheet({
       accessibilityState={{ checked: on }}
       disabled={busy}
       onPress={onPress}
-      style={{ flex: 1, height: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : c.tint }}>
-      <Text style={{ fontFamily: fonts.uiBold, fontSize: 15, color: on ? c.page : c.ink2 }}>{words}</Text>
+      style={{ flex: 1, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : c.tint }}>
+      <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: on ? c.page : c.ink2 }}>{words}</Text>
     </Pressable>
   )
-  const step = (words: string, icon: 'plus' | 'del', to: number) => (
+  const step = (words: string, icon: 'plus' | 'minus', to: number) => (
     <Press
       kind="round"
       accessibilityRole="button"
@@ -166,8 +173,9 @@ export function GiftSheet({
       accessibilityState={{ disabled: busy || to < 1 || to > most }}
       disabled={busy || to < 1 || to > most}
       onPress={() => setShares(to)}
-      style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud, opacity: to < 1 || to > most ? 0.4 : 1 }}>
-      {icon === 'plus' ? <Icon name="plus" size={18} color={c.ink} /> : <Text style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>−</Text>}
+      radius={22}
+      style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.tint, opacity: to < 1 || to > most ? 0.4 : 1 }}>
+      <Icon name={icon} size={18} color={c.ink} />
     </Press>
   )
 
@@ -207,7 +215,7 @@ export function GiftSheet({
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <Body>Shares</Body>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              {step('One share fewer', 'del', n - 1)}
+              {step('One share fewer', 'minus', n - 1)}
               <Text testID="gchat-gift-shares" accessibilityLabel={`${n} ${n === 1 ? 'share' : 'shares'}`} style={{ minWidth: 28, textAlign: 'center', fontFamily: fonts.display, fontSize: 22, color: c.ink, fontVariant: ['tabular-nums'] }}>
                 {n}
               </Text>
