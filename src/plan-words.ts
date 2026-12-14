@@ -35,6 +35,9 @@ export const PLAN_WORDS = {
   noExchangeFee: 'No exchange fee',
   /** The Sandbox sentence, beside its label, while a plan costs nothing. */
   sandbox: 'In Sandbox a plan costs nothing. The price is what it will cost when real money is live.',
+  /** B68.96 — the plan's included agent answers, as the web's (suite B68.95). */
+  answers: 'Agent answers',
+  answersAfter: 'After that, each answer is paid from the agent’s balance.',
 } as const
 
 /** The money capability a plan's price is paid under: spending on Talyvor itself. */
@@ -49,6 +52,14 @@ export const formatBPS = (bps: number) => `${(bps / 100).toLocaleString('en-US',
 const countOf = (n: number, one: string, many: string) => (n < 0 ? `Unlimited ${many}` : `${formatLimit(n)} ${n === 1 ? one : many}`)
 export const agentsOf = (n: number) => countOf(n, 'agent', 'agents')
 export const peopleOf = (n: number) => countOf(n, 'person', 'people')
+
+/** B68.96 — the agent answers a plan includes each month, "200 agent answers a month included", as the web's (B68.95). */
+export const answersOf = (n: number) =>
+  n < 0 ? 'Unlimited agent answers included' : `${formatLimit(n)} agent ${n === 1 ? 'answer' : 'answers'} a month included`
+
+/** B68.96 — this month's agent answers: "143 of 200 used this month", or "143 used this month" with no limit. */
+export const answersUsed = (used: number, included: number) =>
+  included < 0 ? `${formatLimit(used)} used this month` : `${formatLimit(used)} of ${formatLimit(included)} used this month`
 
 /** "5 of 11", or "5 of unlimited". */
 export const agentsUsed = (used: number, allowed: number) => `${formatLimit(used)} of ${allowed < 0 ? 'unlimited' : formatLimit(allowed)}`

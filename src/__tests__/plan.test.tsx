@@ -190,3 +190,38 @@ test('Plan is drawn in Pocket: the label beside the headline, label-left facts, 
   expect(await sheet.findByTestId('money-label-sandbox')).toBeTruthy()
   expect(sheet.getByRole('button', { name: 'Close' })).toBeTruthy()
 })
+
+// B68.96 — the plan's included agent answers (Lens B68.94, through the BFF's GET /api/plan and GET /api/pricing), as the
+// web's Plan page says them (suite B68.95): how many of this month's are used, what happens after, and each plan's on the
+// ladder. The figures are not Lens's defaults (Crew 200), so a figure typed into the screen could not pass for one read.
+test('Plan says how many of the plan’s included agent answers are used this month, what happens after, and each plan’s', async () => {
+  const answers = [57, 213, 530]
+  const ladders = { ...LADDERS, personal: LADDERS.personal.map((p, i) => ({ ...p, answers_included: answers[i] })) }
+  mockBff({ ...PERSONAL, answers_included: 213, answers_used: 143 } as Plan)
+  const inner = globalThis.fetch
+  globalThis.fetch = jest.fn(async (url: string, init?: RequestInit) =>
+    url.endsWith('/api/pricing') ? new Response(JSON.stringify({ ladders, fees: FEES })) : inner(url, init),
+  ) as unknown as typeof fetch
+  await renderRouter('./src/app', { initialUrl: '/settings/plan' })
+  await screen.findByTestId('plan-ladder')
+  const current = within(screen.getByTestId('plan-current'))
+  expect(current.getByLabelText('Agent answers: 143 of 213 used this month')).toBeTruthy()
+  expect(current.getByText('After that, each answer is paid from the agent’s balance.')).toBeTruthy()
+  expect(within(screen.getByTestId('ladder-personal_solo')).getByText('57 agent answers a month included')).toBeTruthy()
+  expect(within(screen.getByTestId('ladder-personal_crew')).getByText('213 agent answers a month included')).toBeTruthy()
+  expect(within(screen.getByTestId('ladder-personal_fleet')).getByText('530 agent answers a month included')).toBeTruthy()
+})
+
+test('a plan with no limit on agent answers says only how many are used, and a read without them says nothing of them', async () => {
+  mockBff({ ...PERSONAL, answers_included: -1, answers_used: 1204 } as Plan)
+  const { unmount } = await renderRouter('./src/app', { initialUrl: '/settings/plan' })
+  await screen.findByTestId('plan-ladder')
+  expect(screen.getByLabelText('Agent answers: 1,204 used this month')).toBeTruthy()
+  expect(screen.queryByText(/After that/)).toBeNull()
+  unmount()
+
+  mockBff(PERSONAL)
+  await renderRouter('./src/app', { initialUrl: '/settings/plan' })
+  await screen.findByTestId('plan-ladder')
+  expect(screen.queryByText(/agent answers?/i)).toBeNull()
+})

@@ -261,6 +261,10 @@ export interface WorkspacePlan {
   seats: number
   /** B61.116 — its allowances this month (Lens B61.58, through suite B61.116's GET /api/plan); absent when Lens's are not counts. */
   allowances?: PlanAllowance[]
+  /** B68.96 — the agent answers the plan includes this month (Lens B68.94; -1 is no limit) and how many are used; both
+   * absent when the BFF did not read them whole. */
+  answers_included?: number
+  answers_used?: number
 }
 
 /** B61.116 — one of the plan's allowances this month: fx per currency sold, or local or international payments, with
@@ -297,6 +301,8 @@ export interface LadderPlan {
   by_contract?: boolean
   agents: number
   people: number
+  /** B68.96 — the agent answers a month the plan includes (Lens B68.94); -1 is no limit, absent when Lens did not say. */
+  answers_included?: number
 }
 
 /** B61.60 — both ladders, each from the smallest plan up, and the currencies they are priced in. */
