@@ -11,9 +11,9 @@ import { fonts, useTheme } from '../theme'
 import { SubHead } from './agent-services'
 import { Facts } from './approval-card'
 import { KindLabel } from './chat-list'
-import type { IconName } from './icon'
+import { Icon, type IconName } from './icon'
 import { BottomSheet } from './pay-sheet'
-import { RowCard, RowTile, SheetRow, SheetTitle } from './thread-services'
+import { RowCard, SheetRow, SheetTitle } from './thread-services'
 import { Body, Button, Note } from './ui'
 
 // link-sheets.tsx — B68.59: screen 9's two sheets (CHAT-DESIGN.md section 8; texts-light.json sheet:linkDevice and
@@ -21,6 +21,7 @@ import { Body, Button, Note } from './ui'
 // saw of the asking device. Only the Face ID button signs (link-and-sign-in.ts); Not now closes and sends nothing.
 // B57.276 — in Pocket: Device, Where and Asked in the rows' frosted card, and the first row's ringed tick (chat2.js).
 // B68.61 — screen 10's sheet, Connect this agent? (texts-light.json sheet:connectAgent), from a scanned agent's code.
+// B57.287 — in Pocket: the agent's round tile and who built it as chat2.js SH.connectAgent draws them.
 
 const problemOf = (err: unknown) => (err instanceof BffError ? refusalText(err) : err instanceof Error ? err.message : 'Something went wrong. Nothing changed.')
 const faceIcon = biometricName === 'Face ID' ? 'faceid' : 'key'
@@ -165,6 +166,17 @@ export function SignInSheet({ ask, onClose, onDone }: { ask: SignInAsk; onClose:
   )
 }
 
+/** B57.287 — the reference's `.av.md`: the agents mark in a 56 round tile on the sheet's cloud-2, since the agent has no
+ * face until it is connected. Its own component, so it reads the sheet's surface. */
+function AgentTile() {
+  const { c } = useTheme()
+  return (
+    <View testID="connect-face" style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cloud2 }}>
+      <Icon name="agents" size={20} color={c.ink} />
+    </View>
+  )
+}
+
 const ASK_ICONS: Record<AgentConnectView['asks'][number]['kind'], IconName> = { account: 'wallet', card: 'card', pay: 'sliders', read_chats: 'chat' }
 
 /** Connect this agent?: the agent with its label, who built it and what runs it, exactly what it asks for and never gets,
@@ -180,13 +192,13 @@ export function ConnectAgentSheet({ code, view, onClose, onConnected }: { code: 
       <ScrollView style={{ maxHeight: height - 96 }} contentContainerStyle={{ gap: 12 }}>
         <SheetTitle>Connect this agent?</SheetTitle>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <RowTile icon="agents" />
+          <AgentTile />
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text style={{ flexShrink: 1, fontFamily: fonts.uiBold, fontSize: 17, color: c.ink }}>{view.name}</Text>
               <KindLabel kind="agent" />
             </View>
-            <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, color: c.ink3 }}>{builtWords(view)}</Text>
+            <Text style={{ fontFamily: fonts.ui, fontSize: 13, color: c.ink2 }}>{builtWords(view)}</Text>
           </View>
         </View>
         <SubHead>It asks for</SubHead>

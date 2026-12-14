@@ -1,6 +1,8 @@
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library'
+import { StyleSheet, type StyleProp, type TextStyle } from 'react-native'
 
 import { readAgentCode } from '../agent-connect'
+import { surfaces } from '../theme'
 
 // B68.61 — screen 10: Connect an agent, opened from a scanned agent's code. This phone's approval key is real Ed25519
 // here, and Lens is played as B68.60 checks it: the read answers what the agent asks for and a challenge, and the
@@ -167,4 +169,20 @@ test('nothing connects without Face ID; with it the phone signs exactly Lens’s
   expect(mockFace.signed).toEqual([{ message: 'talyvor-device-v1:ch_connect_acr_1', reason: 'Connect Sage' }])
   expect(sent()).toEqual(['POST /api/agent-connects'])
   expect(verified).toEqual([true])
+})
+
+// B57.287 — the sheet in Pocket (chat2.js SH.connectAgent): the agent's picture is the agents mark in the reference's
+// `.av.md` round tile (56 on cloud-2), since it has no face until it is connected, and who built it and what runs it is
+// `.t2.sm` (ink-2 at 13).
+test('B57.287 — in Pocket: the agents mark in a 56 round tile on cloud-2, and Built by in ink-2 at 13', async () => {
+  const look = (el: { props: Record<string, unknown> }) => StyleSheet.flatten(el.props.style as StyleProp<TextStyle>) ?? {}
+  const sheetInk = surfaces.light.sheet
+  await scan(CODE)
+  const sheet = within(await screen.findByTestId('connect-sheet'))
+  const face = sheet.getByTestId('connect-face')
+  const { width, height, borderRadius, backgroundColor } = look(face)
+  expect({ width, height, borderRadius, backgroundColor }).toEqual({ width: 56, height: 56, borderRadius: 28, backgroundColor: sheetInk.cloud2 })
+  expect(within(face).getAllByTestId('icon-agents', { includeHiddenElements: true })).toHaveLength(1)
+  const { color, fontSize } = look(sheet.getByText('Built by Orbit Studio · runs on Claude'))
+  expect({ color, fontSize }).toEqual({ color: sheetInk.ink2, fontSize: 13 })
 })
