@@ -1,4 +1,5 @@
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library'
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
 
 import { readLinkCode, readSignInCode, signInCodeText } from '../link-and-sign-in'
 
@@ -235,4 +236,23 @@ test('Sign in: Cancel tells the site no and signs nothing; with no address from 
   expect(sheet.queryByTestId('signin-yes')).toBeNull()
   expect(sheet.getByText('This sign-in can’t be finished on this phone yet. Nothing was shared.')).toBeTruthy()
   expect(sentAnything()).toEqual([])
+})
+
+// B57.276 — the two sheets in Pocket (chat2.js SH.linkDevice and SH.signin; app.css's `.ph .sheet .facts`): Device, Where
+// and Asked sit in the same frosted card as the rows under them, not on a grey block; "It can read and send your chats"
+// wears the reference's ringed tick (You's Link a computer row: chat-people.test.tsx).
+test('B57.276 — in Pocket: Device, Where and Asked sit in the rows’ frosted card, the first link row wears the ringed tick', async () => {
+  const frost = (el: { props: Record<string, unknown> }) => {
+    const { backgroundColor, boxShadow, borderRadius } = StyleSheet.flatten(el.props.style as StyleProp<ViewStyle>) ?? {}
+    return { backgroundColor, boxShadow, borderRadius }
+  }
+  await scan(linkCode('cwp_Pa1r', webKey))
+  const link = within(await screen.findByTestId('link-sheet'))
+  expect(frost(link.getByTestId('link-facts'))).toEqual(frost(link.getByTestId('link-rows')))
+  expect(within(link.getByTestId('link-rows')).getAllByTestId('icon-approvals', { includeHiddenElements: true })).toHaveLength(1)
+  await fireEvent.press(link.getByText('Not now'))
+
+  await scan(signInCodeText('sir_R3q'))
+  const signin = within(await screen.findByTestId('signin-sheet'))
+  expect(frost(signin.getByTestId('signin-facts'))).toEqual(frost(signin.getByTestId('signin-gets')))
 })

@@ -14,6 +14,7 @@ import { Body, Button, Note } from './ui'
 // link-sheets.tsx — B68.59: screen 9's two sheets (CHAT-DESIGN.md section 8; texts-light.json sheet:linkDevice and
 // sheet:signin), each with the approval sheet's tangerine edge, since each is a yes. Device, Where and Asked are what Lens
 // saw of the asking device. Only the Face ID button signs (link-and-sign-in.ts); Not now closes and sends nothing.
+// B57.276 — in Pocket: Device, Where and Asked in the rows' frosted card, and the first row's ringed tick (chat2.js).
 
 const problemOf = (err: unknown) => (err instanceof BffError ? refusalText(err) : err instanceof Error ? err.message : 'Something went wrong. Nothing changed.')
 const faceIcon = biometricName === 'Face ID' ? 'faceid' : 'key'
@@ -49,6 +50,7 @@ export function LinkSheet({ code, pairing, onClose, onLinked }: { code: LinkCode
       <View style={{ gap: 12 }}>
         <SheetTitle>Link this computer?</SheetTitle>
         <Facts
+          on="card"
           testID="link-facts"
           rows={[
             ['Device', pairing.device || 'Not known'],
@@ -57,7 +59,7 @@ export function LinkSheet({ code, pairing, onClose, onLinked }: { code: LinkCode
           ]}
         />
         <RowCard testID="link-rows">
-          <SheetRow first icon="check" title="It can read and send your chats" line="They stay encrypted. Its keys stay in that browser" />
+          <SheetRow first icon="approvals" title="It can read and send your chats" line="They stay encrypted. Its keys stay in that browser" />
           <SheetRow icon="key" title="It approves with its own passkey" line={`Never with this phone’s ${biometricName === 'Face ID' ? 'Face ID' : 'fingerprint'}`} />
           <SheetRow icon="x" title="It can’t restore your backup" line="And it can’t be your only device" />
         </RowCard>
@@ -100,6 +102,7 @@ export function SignInSheet({ ask, onClose, onDone }: { ask: SignInAsk; onClose:
         <SheetTitle>{`Sign in to ${ask.site}?`}</SheetTitle>
         <Body muted>{`${ask.host} asks to sign you in with Talyvor.`}</Body>
         <Facts
+          on="card"
           testID="signin-facts"
           rows={[
             ['Device', ask.device || 'Not known'],
