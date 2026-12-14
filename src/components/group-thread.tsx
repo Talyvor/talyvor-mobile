@@ -6,9 +6,10 @@ import { Text, TextInput, View } from 'react-native'
 import { agentOfIdentity, type GroupView, memberWords } from '../group-chat'
 import type { Line } from '../person-chat'
 import { fonts, useTheme } from '../theme'
-import { clock, DayPill, dayWords } from './agent-thread'
+import { clock, currencySign, DayPill, dayWords } from './agent-thread'
 import { GroupPicture, KindLabel } from './chat-list'
 import { Face } from './face'
+import { PotLine } from './group-pot'
 import { HOME_MONEY } from './home'
 import { Icon } from './icon'
 import { MoneyLabel } from './money-label'
@@ -180,15 +181,32 @@ function Bubble({ line, g }: { line: Line; g: GroupView }) {
   )
 }
 
-/** The group as drawn: the first line, then what was said and each change, oldest first, a day pill before each day. */
-export function GroupThread({ g }: { g: GroupView }) {
+/** B68.44 — one move of the group's pot, from Lens's record of it, drawn in the thread as a centred line at its time. */
+export type PotMove = { key: string; at: string; words: string }
+
+/** The group as drawn: the first line, then what was said, each change and each move of the pot, oldest first, a day
+ * pill before each day. */
+export function GroupThread({ g, moves = [] }: { g: GroupView; moves?: readonly PotMove[] }) {
   const agents = agentsIn(g).map((a) => a.name)
+  const all: ({ line: Line } | { move: PotMove })[] = [...g.lines.map((line) => ({ line })), ...moves.map((move) => ({ move }))]
+  const at = (x: (typeof all)[number]) => Date.parse('line' in x ? x.line.at : x.move.at)
+  if (moves.length) all.sort((a, b) => at(a) - at(b))
   return (
     <View accessibilityLabel={`Your group ${g.name ?? ''}`} style={{ gap: 7 }}>
       <FirstLine agents={agents} />
-      {g.lines.map((l, i) => {
-        const words = dayWords(l.at)
-        const pill = i === 0 || dayWords(g.lines[i - 1]!.at) !== words ? <DayPill words={words} /> : null
+      {all.map((x, i) => {
+        const when = 'line' in x ? x.line.at : x.move.at
+        const words = dayWords(when)
+        const before = all[i - 1]
+        const pill = !before || dayWords('line' in before ? before.line.at : before.move.at) !== words ? <DayPill words={words} /> : null
+        if ('move' in x)
+          return (
+            <Fragment key={`pot:${x.move.key}`}>
+              {pill}
+              <PotLine words={`${x.move.words} · ${clock(x.move.at)}`} />
+            </Fragment>
+          )
+        const l = x.line
         return (
           <Fragment key={l.key}>
             {pill}
@@ -200,11 +218,44 @@ export function GroupThread({ g }: { g: GroupView }) {
   )
 }
 
-/** The composer: the message box and Send. */
-export function GroupComposer({ name, text, onText, sending, onSend }: { name: string; text: string; onText: (t: string) => void; sending: boolean; onSend: () => void }) {
+/** The composer: the message box and Send. B68.44 — with a pot, the money button first, in the pot's currency sign,
+ * opening "The pot". */
+export function GroupComposer({
+  name,
+  text,
+  onText,
+  sending,
+  onSend,
+  currency,
+  onMoney,
+}: {
+  name: string
+  text: string
+  onText: (t: string) => void
+  sending: boolean
+  onSend: () => void
+  currency?: string
+  onMoney?: () => void
+}) {
   const { c } = useTheme()
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: c.control, backgroundColor: c.page, paddingLeft: 16, paddingRight: 3 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {onMoney ? (
+        <Press kind="round" accessibilityRole="button" accessibilityLabel="The pot: add, pay or split" onPress={onMoney} radius={26}>
+          <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: c.page, borderWidth: 1.5, borderColor: c.control }}>
+            <Text style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>{currencySign(currency ?? null)}</Text>
+          </View>
+        </Press>
+      ) : null}
+      <MessageBox name={name} text={text} onText={onText} sending={sending} onSend={onSend} />
+    </View>
+  )
+}
+
+function MessageBox({ name, text, onText, sending, onSend }: { name: string; text: string; onText: (t: string) => void; sending: boolean; onSend: () => void }) {
+  const { c } = useTheme()
+  return (
+    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: c.control, backgroundColor: c.page, paddingLeft: 16, paddingRight: 3 }}>
       <TextInput
         accessibilityLabel={`Message ${name}`}
         placeholder="Message"
