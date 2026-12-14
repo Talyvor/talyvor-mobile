@@ -1,0 +1,950 @@
+[
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-280",
+  "words": "report",
+  "why": "a group's pot in Pocket, as the chat reference draws screen 6 (texts-light.json \"ph gchat\", \"ph sheet:potMoney\", \"ph sheet:potAdd\"); the group is the shots stand-in's sample, its pot Lens's record as the BFF relays it (B57.280)",
+  "dark": false,
+  "phoneKey": true,
+  "name": "pot",
+  "answers": {
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     },
+     {
+      "id": "acc_eur",
+      "currency": "EUR",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 125000,
+      "test_minor": 0,
+      "live_minor": 125000
+     }
+    ]
+   },
+   "/api/rooms": {
+    "rooms": [],
+    "joined": [
+     {
+      "id": "room_lt",
+      "title": "Lisbon trip",
+      "visibility": "private",
+      "status": "open"
+     }
+    ],
+    "invited": []
+   },
+   "/api/rooms/room_lt": {
+    "id": "room_lt",
+    "title": "Lisbon trip",
+    "description": "",
+    "visibility": "private",
+    "status": "open",
+    "member_count": 3,
+    "chat_group_id": "g_lisbon",
+    "terms": {
+     "spend_policy": "members_with_spend"
+    },
+    "members": [
+     {
+      "workspace_id": "ws_dana",
+      "workspace_name": "Dana Reyes",
+      "role": "owner",
+      "may_spend": true,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_me",
+      "workspace_name": "Nick",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_luca",
+      "workspace_name": "Luca Moretti",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     }
+    ],
+    "me": {
+     "workspace_id": "ws_me",
+     "workspace_name": "Nick",
+     "role": "member",
+     "may_spend": false,
+     "joined_at": "2026-12-13T19:50:00.000Z"
+    }
+   },
+   "/api/rooms/room_lt/pot": {
+    "pot": {
+     "room_id": "room_lt",
+     "currency": "EUR",
+     "goal_minor": 150000,
+     "split": "equal",
+     "split_line": "Split equally between 3",
+     "owner": false,
+     "created_at": "2026-12-13T19:50:00.000Z"
+    },
+    "held": {
+     "test_minor": 124000,
+     "live_minor": 0
+    },
+    "shares": [
+     {
+      "kind": "add",
+      "payer": "Dana R.",
+      "mine": false,
+      "amount_minor": 40000,
+      "currency": "EUR",
+      "entry_id": "me_dana",
+      "created_at": "2026-12-13T20:50:00.000Z"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-280",
+  "words": "report",
+  "why": "a group's pot in Pocket, as the chat reference draws screen 6 (texts-light.json \"ph gchat\", \"ph sheet:potMoney\", \"ph sheet:potAdd\"); the group is the shots stand-in's sample, its pot Lens's record as the BFF relays it (B57.280)",
+  "dark": false,
+  "phoneKey": true,
+  "name": "the-pot",
+  "press": [
+   "The pot: add, pay or split"
+  ],
+  "answers": {
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     },
+     {
+      "id": "acc_eur",
+      "currency": "EUR",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 125000,
+      "test_minor": 0,
+      "live_minor": 125000
+     }
+    ]
+   },
+   "/api/rooms": {
+    "rooms": [],
+    "joined": [
+     {
+      "id": "room_lt",
+      "title": "Lisbon trip",
+      "visibility": "private",
+      "status": "open"
+     }
+    ],
+    "invited": []
+   },
+   "/api/rooms/room_lt": {
+    "id": "room_lt",
+    "title": "Lisbon trip",
+    "description": "",
+    "visibility": "private",
+    "status": "open",
+    "member_count": 3,
+    "chat_group_id": "g_lisbon",
+    "terms": {
+     "spend_policy": "members_with_spend"
+    },
+    "members": [
+     {
+      "workspace_id": "ws_dana",
+      "workspace_name": "Dana Reyes",
+      "role": "owner",
+      "may_spend": true,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_me",
+      "workspace_name": "Nick",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_luca",
+      "workspace_name": "Luca Moretti",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     }
+    ],
+    "me": {
+     "workspace_id": "ws_me",
+     "workspace_name": "Nick",
+     "role": "member",
+     "may_spend": false,
+     "joined_at": "2026-12-13T19:50:00.000Z"
+    }
+   },
+   "/api/rooms/room_lt/pot": {
+    "pot": {
+     "room_id": "room_lt",
+     "currency": "EUR",
+     "goal_minor": 150000,
+     "split": "equal",
+     "split_line": "Split equally between 3",
+     "owner": false,
+     "created_at": "2026-12-13T19:50:00.000Z"
+    },
+    "held": {
+     "test_minor": 124000,
+     "live_minor": 0
+    },
+    "shares": [
+     {
+      "kind": "add",
+      "payer": "Dana R.",
+      "mine": false,
+      "amount_minor": 40000,
+      "currency": "EUR",
+      "entry_id": "me_dana",
+      "created_at": "2026-12-13T20:50:00.000Z"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-280",
+  "words": "report",
+  "why": "a group's pot in Pocket, as the chat reference draws screen 6 (texts-light.json \"ph gchat\", \"ph sheet:potMoney\", \"ph sheet:potAdd\"); the group is the shots stand-in's sample, its pot Lens's record as the BFF relays it (B57.280)",
+  "dark": false,
+  "phoneKey": true,
+  "name": "add",
+  "press": [
+   "Add",
+   "€100"
+  ],
+  "answers": {
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     },
+     {
+      "id": "acc_eur",
+      "currency": "EUR",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 125000,
+      "test_minor": 0,
+      "live_minor": 125000
+     }
+    ]
+   },
+   "/api/rooms": {
+    "rooms": [],
+    "joined": [
+     {
+      "id": "room_lt",
+      "title": "Lisbon trip",
+      "visibility": "private",
+      "status": "open"
+     }
+    ],
+    "invited": []
+   },
+   "/api/rooms/room_lt": {
+    "id": "room_lt",
+    "title": "Lisbon trip",
+    "description": "",
+    "visibility": "private",
+    "status": "open",
+    "member_count": 3,
+    "chat_group_id": "g_lisbon",
+    "terms": {
+     "spend_policy": "members_with_spend"
+    },
+    "members": [
+     {
+      "workspace_id": "ws_dana",
+      "workspace_name": "Dana Reyes",
+      "role": "owner",
+      "may_spend": true,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_me",
+      "workspace_name": "Nick",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_luca",
+      "workspace_name": "Luca Moretti",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     }
+    ],
+    "me": {
+     "workspace_id": "ws_me",
+     "workspace_name": "Nick",
+     "role": "member",
+     "may_spend": false,
+     "joined_at": "2026-12-13T19:50:00.000Z"
+    }
+   },
+   "/api/rooms/room_lt/pot": {
+    "pot": {
+     "room_id": "room_lt",
+     "currency": "EUR",
+     "goal_minor": 150000,
+     "split": "equal",
+     "split_line": "Split equally between 3",
+     "owner": false,
+     "created_at": "2026-12-13T19:50:00.000Z"
+    },
+    "held": {
+     "test_minor": 124000,
+     "live_minor": 0
+    },
+    "shares": [
+     {
+      "kind": "add",
+      "payer": "Dana R.",
+      "mine": false,
+      "amount_minor": 40000,
+      "currency": "EUR",
+      "entry_id": "me_dana",
+      "created_at": "2026-12-13T20:50:00.000Z"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-280",
+  "words": "report",
+  "why": "a group's pot in Pocket, as the chat reference draws screen 6 (texts-light.json \"ph gchat\", \"ph sheet:potMoney\", \"ph sheet:potAdd\"); the group is the shots stand-in's sample, its pot Lens's record as the BFF relays it (B57.280)",
+  "dark": false,
+  "phoneKey": true,
+  "name": "split",
+  "press": [
+   "The pot: add, pay or split",
+   "Split a cost",
+   "4",
+   "1",
+   "2"
+  ],
+  "answers": {
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     },
+     {
+      "id": "acc_eur",
+      "currency": "EUR",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 125000,
+      "test_minor": 0,
+      "live_minor": 125000
+     }
+    ]
+   },
+   "/api/rooms": {
+    "rooms": [],
+    "joined": [
+     {
+      "id": "room_lt",
+      "title": "Lisbon trip",
+      "visibility": "private",
+      "status": "open"
+     }
+    ],
+    "invited": []
+   },
+   "/api/rooms/room_lt": {
+    "id": "room_lt",
+    "title": "Lisbon trip",
+    "description": "",
+    "visibility": "private",
+    "status": "open",
+    "member_count": 3,
+    "chat_group_id": "g_lisbon",
+    "terms": {
+     "spend_policy": "members_with_spend"
+    },
+    "members": [
+     {
+      "workspace_id": "ws_dana",
+      "workspace_name": "Dana Reyes",
+      "role": "owner",
+      "may_spend": true,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_me",
+      "workspace_name": "Nick",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_luca",
+      "workspace_name": "Luca Moretti",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     }
+    ],
+    "me": {
+     "workspace_id": "ws_me",
+     "workspace_name": "Nick",
+     "role": "member",
+     "may_spend": false,
+     "joined_at": "2026-12-13T19:50:00.000Z"
+    }
+   },
+   "/api/rooms/room_lt/pot": {
+    "pot": {
+     "room_id": "room_lt",
+     "currency": "EUR",
+     "goal_minor": 150000,
+     "split": "equal",
+     "split_line": "Split equally between 3",
+     "owner": false,
+     "created_at": "2026-12-13T19:50:00.000Z"
+    },
+    "held": {
+     "test_minor": 124000,
+     "live_minor": 0
+    },
+    "shares": [
+     {
+      "kind": "add",
+      "payer": "Dana R.",
+      "mine": false,
+      "amount_minor": 40000,
+      "currency": "EUR",
+      "entry_id": "me_dana",
+      "created_at": "2026-12-13T20:50:00.000Z"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-280",
+  "words": "report",
+  "why": "a group's pot in Pocket, as the chat reference draws screen 6 (texts-light.json \"ph gchat\", \"ph sheet:potMoney\", \"ph sheet:potAdd\"); the group is the shots stand-in's sample, its pot Lens's record as the BFF relays it (B57.280)",
+  "dark": true,
+  "phoneKey": true,
+  "name": "pot",
+  "answers": {
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     },
+     {
+      "id": "acc_eur",
+      "currency": "EUR",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 125000,
+      "test_minor": 0,
+      "live_minor": 125000
+     }
+    ]
+   },
+   "/api/rooms": {
+    "rooms": [],
+    "joined": [
+     {
+      "id": "room_lt",
+      "title": "Lisbon trip",
+      "visibility": "private",
+      "status": "open"
+     }
+    ],
+    "invited": []
+   },
+   "/api/rooms/room_lt": {
+    "id": "room_lt",
+    "title": "Lisbon trip",
+    "description": "",
+    "visibility": "private",
+    "status": "open",
+    "member_count": 3,
+    "chat_group_id": "g_lisbon",
+    "terms": {
+     "spend_policy": "members_with_spend"
+    },
+    "members": [
+     {
+      "workspace_id": "ws_dana",
+      "workspace_name": "Dana Reyes",
+      "role": "owner",
+      "may_spend": true,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_me",
+      "workspace_name": "Nick",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_luca",
+      "workspace_name": "Luca Moretti",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     }
+    ],
+    "me": {
+     "workspace_id": "ws_me",
+     "workspace_name": "Nick",
+     "role": "member",
+     "may_spend": false,
+     "joined_at": "2026-12-13T19:50:00.000Z"
+    }
+   },
+   "/api/rooms/room_lt/pot": {
+    "pot": {
+     "room_id": "room_lt",
+     "currency": "EUR",
+     "goal_minor": 150000,
+     "split": "equal",
+     "split_line": "Split equally between 3",
+     "owner": false,
+     "created_at": "2026-12-13T19:50:00.000Z"
+    },
+    "held": {
+     "test_minor": 124000,
+     "live_minor": 0
+    },
+    "shares": [
+     {
+      "kind": "add",
+      "payer": "Dana R.",
+      "mine": false,
+      "amount_minor": 40000,
+      "currency": "EUR",
+      "entry_id": "me_dana",
+      "created_at": "2026-12-13T20:50:00.000Z"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-280",
+  "words": "report",
+  "why": "a group's pot in Pocket, as the chat reference draws screen 6 (texts-light.json \"ph gchat\", \"ph sheet:potMoney\", \"ph sheet:potAdd\"); the group is the shots stand-in's sample, its pot Lens's record as the BFF relays it (B57.280)",
+  "dark": true,
+  "phoneKey": true,
+  "name": "the-pot",
+  "press": [
+   "The pot: add, pay or split"
+  ],
+  "answers": {
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     },
+     {
+      "id": "acc_eur",
+      "currency": "EUR",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 125000,
+      "test_minor": 0,
+      "live_minor": 125000
+     }
+    ]
+   },
+   "/api/rooms": {
+    "rooms": [],
+    "joined": [
+     {
+      "id": "room_lt",
+      "title": "Lisbon trip",
+      "visibility": "private",
+      "status": "open"
+     }
+    ],
+    "invited": []
+   },
+   "/api/rooms/room_lt": {
+    "id": "room_lt",
+    "title": "Lisbon trip",
+    "description": "",
+    "visibility": "private",
+    "status": "open",
+    "member_count": 3,
+    "chat_group_id": "g_lisbon",
+    "terms": {
+     "spend_policy": "members_with_spend"
+    },
+    "members": [
+     {
+      "workspace_id": "ws_dana",
+      "workspace_name": "Dana Reyes",
+      "role": "owner",
+      "may_spend": true,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_me",
+      "workspace_name": "Nick",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_luca",
+      "workspace_name": "Luca Moretti",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     }
+    ],
+    "me": {
+     "workspace_id": "ws_me",
+     "workspace_name": "Nick",
+     "role": "member",
+     "may_spend": false,
+     "joined_at": "2026-12-13T19:50:00.000Z"
+    }
+   },
+   "/api/rooms/room_lt/pot": {
+    "pot": {
+     "room_id": "room_lt",
+     "currency": "EUR",
+     "goal_minor": 150000,
+     "split": "equal",
+     "split_line": "Split equally between 3",
+     "owner": false,
+     "created_at": "2026-12-13T19:50:00.000Z"
+    },
+    "held": {
+     "test_minor": 124000,
+     "live_minor": 0
+    },
+    "shares": [
+     {
+      "kind": "add",
+      "payer": "Dana R.",
+      "mine": false,
+      "amount_minor": 40000,
+      "currency": "EUR",
+      "entry_id": "me_dana",
+      "created_at": "2026-12-13T20:50:00.000Z"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-280",
+  "words": "report",
+  "why": "a group's pot in Pocket, as the chat reference draws screen 6 (texts-light.json \"ph gchat\", \"ph sheet:potMoney\", \"ph sheet:potAdd\"); the group is the shots stand-in's sample, its pot Lens's record as the BFF relays it (B57.280)",
+  "dark": true,
+  "phoneKey": true,
+  "name": "add",
+  "press": [
+   "Add",
+   "€100"
+  ],
+  "answers": {
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     },
+     {
+      "id": "acc_eur",
+      "currency": "EUR",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 125000,
+      "test_minor": 0,
+      "live_minor": 125000
+     }
+    ]
+   },
+   "/api/rooms": {
+    "rooms": [],
+    "joined": [
+     {
+      "id": "room_lt",
+      "title": "Lisbon trip",
+      "visibility": "private",
+      "status": "open"
+     }
+    ],
+    "invited": []
+   },
+   "/api/rooms/room_lt": {
+    "id": "room_lt",
+    "title": "Lisbon trip",
+    "description": "",
+    "visibility": "private",
+    "status": "open",
+    "member_count": 3,
+    "chat_group_id": "g_lisbon",
+    "terms": {
+     "spend_policy": "members_with_spend"
+    },
+    "members": [
+     {
+      "workspace_id": "ws_dana",
+      "workspace_name": "Dana Reyes",
+      "role": "owner",
+      "may_spend": true,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_me",
+      "workspace_name": "Nick",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_luca",
+      "workspace_name": "Luca Moretti",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     }
+    ],
+    "me": {
+     "workspace_id": "ws_me",
+     "workspace_name": "Nick",
+     "role": "member",
+     "may_spend": false,
+     "joined_at": "2026-12-13T19:50:00.000Z"
+    }
+   },
+   "/api/rooms/room_lt/pot": {
+    "pot": {
+     "room_id": "room_lt",
+     "currency": "EUR",
+     "goal_minor": 150000,
+     "split": "equal",
+     "split_line": "Split equally between 3",
+     "owner": false,
+     "created_at": "2026-12-13T19:50:00.000Z"
+    },
+    "held": {
+     "test_minor": 124000,
+     "live_minor": 0
+    },
+    "shares": [
+     {
+      "kind": "add",
+      "payer": "Dana R.",
+      "mine": false,
+      "amount_minor": 40000,
+      "currency": "EUR",
+      "entry_id": "me_dana",
+      "created_at": "2026-12-13T20:50:00.000Z"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "route": "/groups/g_lisbon",
+  "screen": "b57-280",
+  "words": "report",
+  "why": "a group's pot in Pocket, as the chat reference draws screen 6 (texts-light.json \"ph gchat\", \"ph sheet:potMoney\", \"ph sheet:potAdd\"); the group is the shots stand-in's sample, its pot Lens's record as the BFF relays it (B57.280)",
+  "dark": true,
+  "phoneKey": true,
+  "name": "split",
+  "press": [
+   "The pot: add, pay or split",
+   "Split a cost",
+   "4",
+   "1",
+   "2"
+  ],
+  "answers": {
+   "/api/money/accounts": {
+    "accounts": [
+     {
+      "id": "acc_usd",
+      "currency": "USD",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 320000,
+      "test_minor": 0,
+      "live_minor": 320000
+     },
+     {
+      "id": "acc_eur",
+      "currency": "EUR",
+      "purpose": "company",
+      "status": "open",
+      "name": "",
+      "balance_minor": 125000,
+      "test_minor": 0,
+      "live_minor": 125000
+     }
+    ]
+   },
+   "/api/rooms": {
+    "rooms": [],
+    "joined": [
+     {
+      "id": "room_lt",
+      "title": "Lisbon trip",
+      "visibility": "private",
+      "status": "open"
+     }
+    ],
+    "invited": []
+   },
+   "/api/rooms/room_lt": {
+    "id": "room_lt",
+    "title": "Lisbon trip",
+    "description": "",
+    "visibility": "private",
+    "status": "open",
+    "member_count": 3,
+    "chat_group_id": "g_lisbon",
+    "terms": {
+     "spend_policy": "members_with_spend"
+    },
+    "members": [
+     {
+      "workspace_id": "ws_dana",
+      "workspace_name": "Dana Reyes",
+      "role": "owner",
+      "may_spend": true,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_me",
+      "workspace_name": "Nick",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     },
+     {
+      "workspace_id": "ws_luca",
+      "workspace_name": "Luca Moretti",
+      "role": "member",
+      "may_spend": false,
+      "joined_at": "2026-12-13T19:50:00.000Z"
+     }
+    ],
+    "me": {
+     "workspace_id": "ws_me",
+     "workspace_name": "Nick",
+     "role": "member",
+     "may_spend": false,
+     "joined_at": "2026-12-13T19:50:00.000Z"
+    }
+   },
+   "/api/rooms/room_lt/pot": {
+    "pot": {
+     "room_id": "room_lt",
+     "currency": "EUR",
+     "goal_minor": 150000,
+     "split": "equal",
+     "split_line": "Split equally between 3",
+     "owner": false,
+     "created_at": "2026-12-13T19:50:00.000Z"
+    },
+    "held": {
+     "test_minor": 124000,
+     "live_minor": 0
+    },
+    "shares": [
+     {
+      "kind": "add",
+      "payer": "Dana R.",
+      "mine": false,
+      "amount_minor": 40000,
+      "currency": "EUR",
+      "entry_id": "me_dana",
+      "created_at": "2026-12-13T20:50:00.000Z"
+     }
+    ]
+   }
+  }
+ }
+]

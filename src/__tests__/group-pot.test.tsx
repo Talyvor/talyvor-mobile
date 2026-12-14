@@ -149,7 +149,7 @@ test('the pot sits under the header with its goal and split, and Add signs exact
   const sheet = await thePot()
   await fireEvent.press(within(sheet).getByRole('button', { name: 'Add to the pot' }))
   expect(await within(sheet).findByText('From your Euro balance. It holds €1,250.00.')).toBeTruthy()
-  await fireEvent.press(within(sheet).getByRole('button', { name: '€100' }))
+  await fireEvent.press(within(sheet).getByRole('radio', { name: '€100' }))
   await fireEvent.press(within(sheet).getByText(/^Add €100\.00 with /))
   await waitFor(() => expect(writes.filter((w) => w.call === 'POST /api/rooms/room_lt/pot/add')).toHaveLength(1))
 
@@ -210,4 +210,24 @@ test('Split a cost tells the group each share by the split agreed up front and m
   expect(mockTold[0]).toBe('Split €412.00 for the flat by the shares agreed up front: Dana Reyes €137.34, You €137.33, Luca Moretti €137.33')
   expect(writes.filter((w) => w.call.includes('/pot/') || w.call.includes('/money/'))).toEqual([])
   expect(mockPhone.signed).toEqual([])
+})
+
+// B57.280 — the pot in Pocket, as the chat reference draws screen 6 (ic('pot'), .potstrip, SH.potMoney, SH.potAdd's preset).
+test('the pot is drawn in Pocket: its own mark on the card and each move, three plain rows on The pot, and Add’s three amounts as one choice', async () => {
+  const card = await open()
+  expect(within(card).getByTestId('icon-pot', { includeHiddenElements: true })).toBeTruthy()
+  await screen.findByText(/^Dana added €400\.00 to the pot · /)
+  expect(within(screen.getByTestId('gchat-pot-line')).getByTestId('icon-pot', { includeHiddenElements: true })).toBeTruthy()
+
+  const sheet = await thePot()
+  // Add to the pot is a row like the others: no filled ink circle.
+  const rows = within(within(sheet).getByTestId('gchat-pot-choices'))
+  expect(rows.getByTestId('icon-plus', { includeHiddenElements: true }).props.color).toBe(rows.getByTestId('icon-swap', { includeHiddenElements: true }).props.color)
+  await fireEvent.press(within(sheet).getByRole('button', { name: 'Add to the pot' }))
+  const presets = await within(sheet).findByTestId('gchat-pot-presets')
+  expect(within(presets).getAllByRole('radio').map((r) => r.props.accessibilityLabel)).toEqual(['€50', '€100', '€200'])
+  await fireEvent.press(within(presets).getByRole('radio', { name: '€100' }))
+  expect(within(presets).getByRole('radio', { name: '€100' })).toBeChecked()
+  // The sheet ends at its button: the split line is the card's, not Add's.
+  expect(within(sheet).queryByText('Split equally between 3')).toBeNull()
 })

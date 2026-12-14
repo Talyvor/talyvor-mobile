@@ -1,7 +1,7 @@
 import { amountMinor, type CurrencyAccount, formatMinor } from '@talyvor/bff-client'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 
 import { useAccount } from '../account'
 import { type GroupPot, potHeld, splitCost, whyNotAdd, whyNotPay } from '../group-pot'
@@ -9,6 +9,7 @@ import { biometricName } from '../keys'
 import { useSession } from '../session'
 import { fonts, useTheme } from '../theme'
 import { AmountPad, shownAmount } from './amount-pad'
+import { Facts } from './approval-card'
 import { Choice, CURRENCY_NAME } from './chat-money'
 import { PickCard, PickRow } from './chat-list'
 import { HOME_MONEY } from './home'
@@ -33,11 +34,11 @@ export function PotCard({ g, onAdd }: { g: GroupPot; onAdd: () => void }) {
   const no = whyNotAdd(g)
   const filled = pot.goal_minor > 0 ? Math.min(1, held / pot.goal_minor) : 0
   return (
-    <View testID="gchat-pot" style={{ borderRadius: 22, padding: 16, gap: 10, backgroundColor: c.page, boxShadow: `0 0 0 1px ${c.line}, 0 16px 32px -24px rgba(17,18,22,0.5)` }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <View style={{ flexShrink: 1, gap: 2 }}>
+    <View testID="gchat-pot" style={{ borderRadius: 22, paddingVertical: 12, paddingHorizontal: 14, gap: 9, backgroundColor: c.page, boxShadow: `inset 0 0 0 1px ${c.line}` }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
+        <View style={{ flexShrink: 1, gap: 3 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Icon name="wallet" size={16} color={c.ink2} />
+            <Icon name="pot" size={16} color={c.ink2} />
             <Text style={{ fontFamily: fonts.uiBold, fontSize: 12, letterSpacing: 0.48, color: c.ink2 }}>THE POT</Text>
           </View>
           <Text testID="gchat-pot-amount" accessibilityLabel={`The pot holds ${amount}`} style={{ fontFamily: fonts.display, fontSize: 26, letterSpacing: -0.78, color: c.ink, fontVariant: ['tabular-nums'] }}>
@@ -52,10 +53,11 @@ export function PotCard({ g, onAdd }: { g: GroupPot; onAdd: () => void }) {
           accessibilityState={no ? { disabled: true } : undefined}
           disabled={!!no}
           onPress={onAdd}
-          radius={24}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 48, paddingHorizontal: 20, borderRadius: 24, backgroundColor: c.ink, opacity: no ? 0.5 : 1 }}>
+          radius={20}
+          hitSlop={4}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: c.ink, opacity: no ? 0.5 : 1 }}>
           <Icon name="plus" size={16} color={c.page} />
-          <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: c.page }}>Add</Text>
+          <Text style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.page }}>Add</Text>
         </Press>
       </View>
       {pot.goal_minor > 0 ? (
@@ -64,11 +66,11 @@ export function PotCard({ g, onAdd }: { g: GroupPot; onAdd: () => void }) {
           accessibilityRole="progressbar"
           accessibilityLabel={`${amount} of the ${formatMinor(pot.goal_minor, pot.currency)} goal`}
           accessibilityValue={{ min: 0, max: 100, now: Math.round(filled * 100) }}
-          style={{ height: 8, borderRadius: 4, backgroundColor: c.cloud2, overflow: 'hidden' }}>
-          <View style={{ width: `${filled * 100}%`, height: '100%', borderRadius: 4, backgroundColor: c.ink }} />
+          style={{ height: 8, borderRadius: 999, backgroundColor: c.cloud2, overflow: 'hidden' }}>
+          <View style={{ width: `${filled * 100}%`, height: '100%', borderRadius: 999, backgroundColor: c.ink }} />
         </View>
       ) : null}
-      <Text testID="gchat-pot-split" style={{ fontFamily: fonts.ui, fontSize: 14, lineHeight: 20, color: c.ink2 }}>
+      <Text testID="gchat-pot-split" style={{ fontFamily: fonts.ui, fontSize: 12.5, lineHeight: 18, color: c.ink2 }}>
         {no || pot.split_line}
       </Text>
     </View>
@@ -80,7 +82,7 @@ export function PotLine({ words }: { words: string }) {
   const { c } = useTheme()
   return (
     <View testID="gchat-pot-line" style={{ alignSelf: 'center', maxWidth: 320, marginVertical: 2, flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 14, paddingVertical: 5, paddingHorizontal: 11, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
-      <Icon name="wallet" size={14} color={c.ink} />
+      <Icon name="pot" size={14} color={c.ink} />
       <Text style={{ flexShrink: 1, fontFamily: fonts.uiMedium, fontSize: 12, lineHeight: 16, color: c.ink }}>{words}</Text>
     </View>
   )
@@ -190,7 +192,7 @@ export function PotSheet({
         <View style={{ gap: 10 }}>
           <Body muted>{`${title} holds ${formatMinor(potHeld(g.view), currency)}. Everyone here sees every move.`}</Body>
           <View testID="gchat-pot-choices" style={{ borderRadius: 18, paddingHorizontal: 16, paddingVertical: 2, backgroundColor: c.card, boxShadow: `inset 0 0 0 1px ${c.hairline}` }}>
-            <Choice first icon="plus" strong words="Add to the pot" sub={noAdd || `From your ${balance}`} disabled={!!noAdd} onPress={() => onStep('add')} />
+            <Choice first icon="plus" words="Add to the pot" sub={noAdd || `From your ${balance}`} disabled={!!noAdd} onPress={() => onStep('add')} />
             <Choice icon="send" words="Pay from the pot" sub={noPay || 'The people the group named say yes'} disabled={!!noPay} onPress={() => onStep('pay')} />
             <Choice icon="swap" words="Split a cost" sub="By the shares agreed up front" onPress={() => onStep('split')} />
           </View>
@@ -201,10 +203,22 @@ export function PotSheet({
         ) : (
           <View style={{ gap: 10 }}>
             <Body muted>{`From your ${balance}. It holds ${formatMinor(account.live_minor, currency)}.`}</Body>
-            <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
+            <View accessibilityRole="radiogroup" accessibilityLabel="Amount" testID="gchat-pot-presets" style={{ flexDirection: 'row', gap: 6, padding: 2 }}>
               {[50, 100, 200].map((q) => {
-                const picked = minor === q * 10 ** places
-                return <Button key={q} small variant={picked ? 'primary' : 'secondary'} label={formatMinor(q * 10 ** places, currency).replace(/\.0+$/, '')} onPress={() => setTyped(String(q))} />
+                const on = minor === q * 10 ** places
+                const words = formatMinor(q * 10 ** places, currency).replace(/\.0+$/, '')
+                return (
+                  <Pressable
+                    key={q}
+                    accessibilityRole="radio"
+                    accessibilityLabel={words}
+                    accessibilityState={{ checked: on }}
+                    disabled={busy}
+                    onPress={() => setTyped(String(q))}
+                    style={{ flex: 1, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : c.tint }}>
+                    <Text style={{ fontFamily: fonts.uiBold, fontSize: 16, color: on ? c.page : c.ink2 }}>{words}</Text>
+                  </Pressable>
+                )
               })}
             </View>
             {amount}
@@ -230,7 +244,6 @@ export function PotSheet({
                 />
               </>
             )}
-            <Body muted>{pot.split_line}</Body>
           </View>
         )
       ) : step === 'pay' ? (
@@ -273,14 +286,7 @@ export function PotSheet({
           <Body muted>{`${pot.split_line}. The group sees the split. No money moves.`}</Body>
           {amount}
           {parts.length ? (
-            <View testID="gchat-pot-parts" style={{ gap: 4 }}>
-              {parts.map((p) => (
-                <View key={p.who} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Body>{p.who}</Body>
-                  <Body style={{ fontFamily: fonts.uiBold, fontVariant: ['tabular-nums'] }}>{formatMinor(p.minor, currency)}</Body>
-                </View>
-              ))}
-            </View>
+            <Facts testID="gchat-pot-parts" on="card" rows={parts.map((p): [string, string] => [p.who, formatMinor(p.minor, currency)])} />
           ) : null}
           <Field label="What for" placeholder="The flat" maxLength={80} value={what} onChangeText={setWhat} />
           <Button primary label={busy ? 'Sending…' : 'Share the split'} disabled={busy || none || !parts.length} hint={busy ? 'Sending…' : 'Add an amount first.'} onPress={() => void go(() => onSplit(minor!, what.trim()))} />
