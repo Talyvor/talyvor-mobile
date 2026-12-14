@@ -315,6 +315,8 @@ const ICONS = {
       <Path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" />
     </>
   ),
+  // B57.280 — the group's pot, path for path from design/talyvor-chat (ic('pot')).
+  pot: <Path d="M5 10h14l-1.2 8.5a2 2 0 0 1-2 1.5H8.2a2 2 0 0 1-2-1.5zM8 10a4 4 0 0 1 8 0M3.5 10h17" />,
 } as const
 
 export type IconName = keyof typeof ICONS
