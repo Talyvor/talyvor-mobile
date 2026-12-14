@@ -183,7 +183,18 @@ test('a member the owner lets spend has Pay from the pot, with the group’s peo
   expect(pay).toBeEnabled()
   expect(within(sheet).getByText('The people the group named say yes')).toBeTruthy()
   await fireEvent.press(pay)
-  expect(await within(sheet).findByRole('link', { name: 'Pay Dana Reyes' })).toBeTruthy()
+  await fireEvent.press(await within(sheet).findByRole('link', { name: 'Pay Dana Reyes' }))
+  await within(sheet).findByLabelText('Delete')
+  for (const k of ['2', '0']) await fireEvent.press(within(sheet).getByRole('button', { name: k }))
+  // A refused payment pressed again is the same payment: one key, so Lens pays it once.
+  await fireEvent.press(within(sheet).getByText('Pay €20.00 to Dana Reyes'))
+  await waitFor(() => expect(writes.filter((w) => w.call === 'POST /api/rooms/room_lt/pot/pay')).toHaveLength(1))
+  await fireEvent.press(await within(sheet).findByText('Pay €20.00 to Dana Reyes'))
+  await waitFor(() => expect(writes.filter((w) => w.call === 'POST /api/rooms/room_lt/pot/pay')).toHaveLength(2))
+  const [first, again] = writes.filter((w) => w.call === 'POST /api/rooms/room_lt/pot/pay').map((w) => w.body)
+  expect(first).toEqual({ to: 'cp_dana', amount_minor: 2000, currency: 'EUR', note: '', idempotency_key: expect.stringMatching(/^key-/) })
+  expect(again).toEqual(first)
+  expect(mockPhone.signed).toEqual([])
 })
 
 test('Split a cost tells the group each share by the split agreed up front and moves nothing', async () => {

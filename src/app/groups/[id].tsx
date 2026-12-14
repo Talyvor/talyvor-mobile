@@ -55,6 +55,7 @@ export default function GroupChatScreen() {
   const [accounts, setAccounts] = useState<CurrencyAccount[]>([])
   const [canSign, setCanSign] = useState(false)
   const addKey = useRef<{ for: string; key: string } | null>(null)
+  const payKey = useRef<{ for: string; key: string } | null>(null)
 
   // The accounts an add may leave and whether this phone signs are read only for a group with a pot.
   const readMoney = useCallback(() => {
@@ -149,15 +150,19 @@ export default function GroupChatScreen() {
     readPot()
   }
 
-  /** Pay from the pot: the wallet's own payment, under its rules. Lens decides who may. */
+  /** Pay from the pot: the wallet's own payment, under its rules. Lens decides who may. One key per payment, kept for a
+   * retry of the same one so it is paid once. */
   const payFromPot = async (to: PotPayee, minor: number): Promise<string | void> => {
     if (!pot) return
+    const target = `${to.id} ${minor}`
+    if (payKey.current?.for !== target) payKey.current = { for: target, key: Crypto.randomUUID() }
     try {
-      await client.payFromRoomPot(pot.room.id, { to: to.id, amount_minor: minor, currency: pot.view.pot.currency, note: '', idempotency_key: Crypto.randomUUID() })
+      await client.payFromRoomPot(pot.room.id, { to: to.id, amount_minor: minor, currency: pot.view.pot.currency, note: '', idempotency_key: payKey.current.key })
     } catch (err) {
       if (err instanceof BffError) outcome('refused')
       return err instanceof BffError ? refusalText(err) : 'Nothing was paid.'
     }
+    payKey.current = null
     outcome('sent')
     moneyMoved('sent')
     setPotStep(null)
