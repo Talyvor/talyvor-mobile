@@ -226,7 +226,7 @@ test('the plan card: Plan and Not booked yet, its dates and people, each day wit
   expect(card.getByText('Fri 11 to Sun 13 Dec · 2 people')).toBeTruthy()
   expect(card.getByText('FRI 11 DEC')).toBeTruthy()
   expect(card.getAllByTestId('plan-item')).toHaveLength(2)
-  expect(card.getByText('Harbour Trips · Free to cancel until 9 Dec')).toBeTruthy()
+  expect(card.getByText('Harbour Trips · free to cancel until 9 Dec')).toBeTruthy()
   expect(card.getByText('Total, taxes and fees in')).toBeTruthy()
   expect(card.getByTestId('plan-each').props.children).toBe('€242.20')
   expect(card.getByText(/^These prices hold until \d\d:\d\d\.$/)).toBeTruthy()
