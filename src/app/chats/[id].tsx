@@ -116,6 +116,14 @@ export default function AgentChatScreen() {
     }, REPLY_POLL_MS)
   }
 
+  // B69.46 — an answer to the agent's questions went as the owner's message: shown at once, then the thread is read again
+  // until the agent replies, as after a message.
+  const answered = (mine: ThreadMessage) => {
+    setSent((s) => [...s, mine])
+    if (polls.current) clearTimeout(polls.current)
+    awaitReply(mine, REPLY_POLLS)
+  }
+
   const send = async () => {
     const body = text.trim()
     if ((!body && !added.length) || sending) return
@@ -194,7 +202,7 @@ export default function AgentChatScreen() {
       }>
       <LoadState loading={loading && !data} error={error} />
       {data === 'gone' ? <Body muted>This agent is not in your workspace.</Body> : null}
-      {agent ? <Thread agent={agent} items={all} peg={peg} approvals={loaded?.approvals} decided={decided} onDecided={onDecided} onChanged={reload} onShare={setSharing} /> : null}
+      {agent ? <Thread agent={agent} items={all} peg={peg} approvals={loaded?.approvals} decided={decided} onDecided={onDecided} onChanged={reload} onShare={setSharing} onAnswered={answered} /> : null}
       {said ? <Body style={{ color: c.danger }}>{said}</Body> : null}
       {agent ? <AddSheet open={adding} onClose={() => setAdding(false)} agentId={agent.id} agentName={agent.name} room={ADDED_MAX - added.length} onAdded={(a) => setAdded((now) => [...now, a])} /> : null}
       <PlanShareSheet plan={sharing} onClose={() => setSharing(null)} />
