@@ -1,7 +1,7 @@
 import { type ChatGroupAgent, type ChatGroupEvent, createBffClient } from '@talyvor/bff-client'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native'
 
-import { AgentAsk } from '../components/group-agent-ask'
+import { AgentAsk, AgentHead } from '../components/group-agent-ask'
 import { memberWords } from '../group-chat'
 
 // B68.104 — a group's admin approves an agent on the phone and picks who may ask it (Lens B68.102, as the web does in
@@ -57,4 +57,23 @@ test('the group reads each admin’s choice as a centred line', () => {
   expect(memberWords(event('agent_ask_owner'), names)).toBe('Ada let only Dana ask Nova')
   expect(memberWords(event('agent_ask_owner'), names, 'cp_dana')).toBe('Ada let only you ask Nova')
   expect(memberWords(event('agent_ask_pending'), names)).toBe('Ada set Nova back to waiting for an admin')
+})
+
+// B57.289 — in Pocket: the two choices are rows of their own, as the agent card's rows (acard) are, each with its own
+// mark, not the agent's face twice; and the agent's sheet opens with the agent card's hero.
+test('the choices wear their own marks, everyone and only its owner, not the agent’s face', async () => {
+  await render(<AgentAsk client={client} group="g_trip" agent={nova()} owner="Dana" admin onChanged={() => undefined} />)
+  const card = screen.getByTestId('gchat-agent-ask-card')
+  expect(within(card).getByRole('checkbox', { name: 'Everyone here can ask it' })).toContainElement(within(card).getByTestId('icon-users', { includeHiddenElements: true }))
+  expect(within(card).getByRole('checkbox', { name: 'Only Dana can ask it' })).toContainElement(within(card).getByTestId('icon-user', { includeHiddenElements: true }))
+  expect(within(card).queryAllByTestId(/^face-/, { includeHiddenElements: true })).toHaveLength(0)
+})
+
+test('the agent’s sheet opens with its face, its name, the AI agent label and whose agent it is', async () => {
+  await render(<AgentHead agent={nova()} line="Dana’s agent" />)
+  const head = screen.getByTestId('gchat-agent-head')
+  expect(within(head).getAllByTestId(/^face-/, { includeHiddenElements: true }).length).toBeGreaterThan(0)
+  expect(within(head).getByRole('header')).toHaveTextContent('Nova')
+  expect(within(head).getByTestId('chat-label-agent')).toHaveTextContent('AI agent')
+  expect(head).toHaveTextContent(/Dana’s agent$/)
 })

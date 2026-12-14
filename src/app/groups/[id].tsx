@@ -7,7 +7,7 @@ import { Share, Text, View } from 'react-native'
 import { REPLY_POLL_MS } from '@/components/agent-thread'
 import { KindLabel, PickCard, PickRow } from '@/components/chat-list'
 import { Face } from '@/components/face'
-import { AgentAsk } from '@/components/group-agent-ask'
+import { AgentAsk, AgentHead } from '@/components/group-agent-ask'
 import { type GiftAsk, GiftSheet } from '@/components/gift-drop'
 import { type CallKind, callInProgress, GROUP_CALL_VIDEO_MAX, joinGroupCall, placeGroupCall } from '@/call'
 import { PotCard, type PotPayee, PotSheet, type PotStep } from '@/components/group-pot'
@@ -36,6 +36,7 @@ import { fonts, useTheme } from '@/theme'
 // B68.86 — anyone in the group, admin or member, leaves it from the People sheet; the phone then keeps only "You left".
 // B68.104 — each agent's row says who may ask it, "Waiting for an admin" until an admin approves it (Lens B68.102); an
 // admin opens the agent's row to approve it for everyone or only its owner, and to change that any time.
+// B57.289 — in Pocket: that sheet opens with the agent card's hero (its face, name, AI agent label and whose agent it is).
 // B68.83 — Call in the header opens Voice or Video (Video while the group has up to 8 people) and rings everyone in the
 // group; a call that rings or is on there is a centred line "Call in progress" with Join, from Lens's call record.
 // B68.44 — the pot (screen 6), when the group's Room has one: under the header, and "The pot" from the money button. Add
@@ -549,9 +550,13 @@ function PeopleSheet({ open, onClose, g, onChanged }: { open: boolean; onClose: 
       <BottomSheet visible={!!picked} onClose={() => setPicked(null)} edge={false} testID="gchat-person">
         {picked ? (
           <View style={{ gap: 10 }}>
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>
-              {nameOf(picked)}
-            </Text>
+            {pickedAgent ? (
+              <AgentHead agent={pickedAgent} line={`${pickedAgent.owner_name || 'Its owner'}’s agent`} />
+            ) : (
+              <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: 22, color: c.ink }}>
+                {nameOf(picked)}
+              </Text>
+            )}
             {picked.person && !picked.agent ? (
               picked.role === 'admin' ? (
                 <Button label="Make a member" disabled={busy} onPress={() => void run(() => setGroupRole(client, g.group, picked.person!, 'member'))} />
