@@ -73,6 +73,12 @@ pub mod op {
     pub const FORGET_GROUP: u32 = 28;
     /// `[group id]` → `[commit]`: B68.86, the asks to leave this device received, committed; pending as `ADD_MEMBERS`.
     pub const COMMIT_LEAVES: u32 = 29;
+    /// `[pairing id, the computer's signature key]` → `[signature]`: B68.59, this device links a
+    /// computer to its person's chats (Lens B68.55's ChatWebLinkMessage).
+    pub const LINK_WEB: u32 = 30;
+    /// `[request id, site id, redirect address]` → `[signature]`: B68.59, this device signs its person
+    /// in to a site (Lens B68.58's SignInApprovalMessage).
+    pub const SIGN_IN: u32 = 31;
 }
 
 /// One device, behind a lock: a native module may call from any thread.
@@ -235,6 +241,8 @@ fn run(slot: &mut Option<Device>, op: u32, args: &[&[u8]]) -> Result<Vec<Vec<u8>
                 .flatten()
                 .collect()
         }
+        op::LINK_WEB => vec![device.link_web(arg(0)?, arg(1)?)?],
+        op::SIGN_IN => vec![device.sign_in(arg(0)?, arg(1)?, arg(2)?)?],
         _ => return Err(Error::BadCall),
     })
 }
@@ -533,6 +541,85 @@ mod tests {
         ] {
             assert_eq!(call(&maya, op::SIGN_SESSION, &args), Err(Error::BadCall));
         }
+    }
+
+    /// B68.59 — linking a computer (screen 9): the device signs exactly Lens's ChatWebLinkMessage,
+    /// the pairing id and the computer's key from its code, and nothing else.
+    #[test]
+    fn link_web_signs_exactly_the_pairing_and_the_computers_key() {
+        use openmls_rust_crypto::RustCrypto;
+        use openmls_traits::crypto::OpenMlsCrypto as _;
+        use openmls_traits::types::SignatureScheme;
+        let maya = Session::default();
+        call(&maya, op::CREATE, &[b"maya-phone"]).unwrap();
+        let key = call(&maya, op::WHO, &[]).unwrap().remove(1);
+        let web = [7u8; 32];
+        let signature = call(&maya, op::LINK_WEB, &[b"cwp_Pa1r-ing_", &web])
+            .unwrap()
+            .remove(0);
+        let lens_checks = |message: &[u8]| {
+            RustCrypto::default()
+                .verify_signature(SignatureScheme::ED25519, message, &key, &signature)
+                .is_ok()
+        };
+        let web_b64 = crate::encode_base64url(&web);
+        assert!(lens_checks(
+            format!("talyvor-chat-web-link-v1:cwp_Pa1r-ing_:{web_b64}").as_bytes()
+        ));
+        assert!(!lens_checks(
+            format!("talyvor-chat-web-link-v1:cwp_other:{web_b64}").as_bytes()
+        ));
+        // A pairing id of base64url letters and another device's 32-byte key: nothing else is signed.
+        for args in [
+            [&b"cwp:x"[..], &web[..]],
+            [b"", &web[..]],
+            [b"cwp_x", &[7u8; 31][..]],
+            [b"cwp_x", &key[..]],
+        ] {
+            assert_eq!(call(&maya, op::LINK_WEB, &args), Err(Error::BadCall));
+        }
+    }
+
+    /// B68.59 — Sign in with Talyvor (screen 9): the device signs exactly Lens's
+    /// SignInApprovalMessage, the request, the site and the address the browser goes back to.
+    #[test]
+    fn sign_in_signs_exactly_the_request_the_site_and_its_address() {
+        use openmls_rust_crypto::RustCrypto;
+        use openmls_traits::crypto::OpenMlsCrypto as _;
+        use openmls_traits::types::SignatureScheme;
+        let maya = Session::default();
+        call(&maya, op::CREATE, &[b"maya-phone"]).unwrap();
+        let key = call(&maya, op::WHO, &[]).unwrap().remove(1);
+        let back = b"https://paperly.example/callback?x=1";
+        let signature = call(&maya, op::SIGN_IN, &[b"sir_R3q", b"sis_S1te", back])
+            .unwrap()
+            .remove(0);
+        let lens_checks = |message: &[u8]| {
+            RustCrypto::default()
+                .verify_signature(SignatureScheme::ED25519, message, &key, &signature)
+                .is_ok()
+        };
+        assert!(lens_checks(
+            b"talyvor-sign-in-v1:sir_R3q:sis_S1te:https://paperly.example/callback?x=1"
+        ));
+        assert!(!lens_checks(
+            b"talyvor-sign-in-v1:sir_R3q:sis_S1te:https://evil.example/callback?x=1"
+        ));
+        // Ids of base64url letters and a web address of visible letters: nothing else is signed.
+        for args in [
+            [&b"sir:R3q"[..], b"sis_S1te", back],
+            [b"sir_R3q", b"sis:S1te", back],
+            [b"", b"sis_S1te", back],
+            [b"sir_R3q", b"sis_S1te", b"paperly.example/callback"],
+            [b"sir_R3q", b"sis_S1te", b"https://paperly.example/a b"],
+            [b"sir_R3q", b"sis_S1te", b"https://"],
+        ] {
+            assert_eq!(call(&maya, op::SIGN_IN, &args), Err(Error::BadCall));
+        }
+        assert_eq!(
+            call(&maya, op::SIGN_IN, &[b"sir_R3q", b"sis_S1te"]),
+            Err(Error::BadCall)
+        );
     }
 
     #[test]

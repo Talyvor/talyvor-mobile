@@ -43,6 +43,12 @@ const CODE_PREFIX: &[u8] = b"talyvor-chat-code-v1:";
 /// B50.74 — what a device signs to open a session with Lens (Lens B50.73's ChatDeviceSessionMessage),
 /// before the challenge, a colon and the device's own id.
 const SESSION_PREFIX: &[u8] = b"talyvor-chat-device-session-v1:";
+/// B68.59 — what a device signs to link a computer (Lens B68.55's ChatWebLinkMessage), before the
+/// pairing id, a colon and the computer's key in base64url.
+const WEB_LINK_PREFIX: &[u8] = b"talyvor-chat-web-link-v1:";
+/// B68.59 — what a device signs to sign its person in to a site (Lens B68.58's SignInApprovalMessage),
+/// before the request id, the site id and the address the browser goes back to, between colons.
+const SIGN_IN_PREFIX: &[u8] = b"talyvor-sign-in-v1:";
 const BACKUP_MAGIC: &[u8; 6] = b"TLVBAK";
 const BACKUP_VERSION: u8 = 1;
 const BACKUP_INFO: &[u8] = b"talyvor-chat-backup-v1";
@@ -567,6 +573,56 @@ impl Device {
             .map_err(|_| Error::Mls("signature"))
     }
 
+    /// B68.59 — this device's yes to linking a computer: its signature over the pairing id and the
+    /// computer's Ed25519 key from the computer's code, as Lens checks it (B68.55). The id must be
+    /// base64url letters and the key 32 bytes, another device's, so the message only ever links that key.
+    pub fn link_web(&self, pairing_id: &[u8], web_signature_key: &[u8]) -> Result<Vec<u8>> {
+        if !lens_id(pairing_id)
+            || web_signature_key.len() != 32
+            || web_signature_key == self.signer.public()
+        {
+            return Err(Error::BadCall);
+        }
+        let mut message = WEB_LINK_PREFIX.to_vec();
+        message.extend_from_slice(pairing_id);
+        message.push(b':');
+        message.extend_from_slice(encode_base64url(web_signature_key).as_bytes());
+        self.signer
+            .sign(&message)
+            .map_err(|_| Error::Mls("signature"))
+    }
+
+    /// B68.59 — this device's yes to signing its person in to a site: its signature over the request,
+    /// the site and the address the browser goes back to, as Lens checks it (B68.58). Both ids are
+    /// base64url letters and the address an http or https one of visible letters, at most 2048, so the
+    /// message is only ever a sign-in.
+    pub fn sign_in(
+        &self,
+        request_id: &[u8],
+        site_id: &[u8],
+        redirect_uri: &[u8],
+    ) -> Result<Vec<u8>> {
+        let visible = |c: &u8| (0x21..=0x7e).contains(c);
+        let web = [&b"https://"[..], b"http://"]
+            .iter()
+            .any(|s| redirect_uri.starts_with(s) && redirect_uri.len() > s.len());
+        if !lens_id(request_id)
+            || !lens_id(site_id)
+            || !web
+            || redirect_uri.len() > 2048
+            || !redirect_uri.iter().all(visible)
+        {
+            return Err(Error::BadCall);
+        }
+        let mut message = SIGN_IN_PREFIX.to_vec();
+        for part in [request_id, b":", site_id, b":", redirect_uri] {
+            message.extend_from_slice(part);
+        }
+        self.signer
+            .sign(&message)
+            .map_err(|_| Error::Mls("signature"))
+    }
+
     /// B68.29 — the secret this device's backups are sealed under: the bytes of the person's recovery
     /// code (or, later, a passkey's PRF output). Kept in the device's state, so it stays under the
     /// phone's key store with the keys.
@@ -832,6 +888,12 @@ fn code_message(handle: &[u8], fingerprint: &[u8]) -> Result<Vec<u8>> {
     message.push(b':');
     message.extend_from_slice(encode_base64url(fingerprint).as_bytes());
     Ok(message)
+}
+
+/// An id Lens hands out: 1 to 256 base64url letters, so no colon can move a message's parts.
+fn lens_id(id: &[u8]) -> bool {
+    let base64url = |c: &u8| c.is_ascii_alphanumeric() || *c == b'-' || *c == b'_';
+    !id.is_empty() && id.len() <= 256 && id.iter().all(base64url)
 }
 
 fn encode_base64url(bytes: &[u8]) -> String {

@@ -1616,6 +1616,36 @@ export interface ChatDeviceRegistration {
   approval?: { device_id: string; signature: string }
 }
 
+/** B68.59 — a computer asking to be linked to the person's chats (Lens B68.55's ChatWebPairing): its key, which its code
+ * also holds, and the device, address and time Lens saw it ask from. */
+export interface ChatWebPairing {
+  pairing_id: string
+  signature_key: string
+  device: string
+  where: string
+  asked_at: string
+  expires_at: string
+  status: 'waiting' | 'linked' | 'expired'
+  device_id?: string
+}
+
+/** B68.59 — a site asking to sign the person in (Lens B68.58's SignInAsk): the site, where the browser goes back to, the
+ * device that asked, and exactly what the site gets. */
+export interface SignInAsk {
+  request_id: string
+  client_id: string
+  site: string
+  host: string
+  redirect_uri?: string
+  logo_url: string
+  device: string
+  where: string
+  asked_at: string
+  expires_at: string
+  status: 'waiting' | 'approved' | 'refused' | 'expired'
+  gets: { name: string; checked_adult: boolean }
+}
+
 /** B68.28 — someone's live chat devices (Lens economy.ChatDirectoryEntry); a claim hands one key package per device. */
 export interface ChatPeople {
   user_id: string
@@ -2463,6 +2493,18 @@ export function createBffClient(
     chatDevices: async () => (await call<{ version: number; devices: ChatDevice[] | null }>('GET', '/api/chat/devices')).devices ?? [],
     /** Revokes one of the person's chat devices at once, unsigned. */
     revokeChatDevice: (deviceId: string) => call<{ version: number }>('POST', `/api/chat/devices/${e(deviceId)}/revoke`, {}),
+    /** B68.59 — a computer's pairing, read by the phone that scanned its code (Lens B68.55). */
+    chatWebPairing: (pairingId: string) => call<ChatWebPairing>('GET', `/api/chat/web-pairings/${e(pairingId)}`),
+    /** B68.59 — links the computer: this phone's chat device's signature over the pairing and the computer's key. */
+    approveChatWebPairing: (pairingId: string, approval: { device_id: string; signature: string }) =>
+      call<{ device: ChatDevice; version: number }>('POST', `/api/chat/web-pairings/${e(pairingId)}/approve`, approval),
+    /** B68.59 — a site's sign-in, read by the phone that scanned its code (Lens B68.58). */
+    signInRequest: (requestId: string) => call<SignInAsk>('GET', `/api/signin/requests/${e(requestId)}`),
+    /** B68.59 — signs the person in: this phone's chat device's signature over the request, the site and its address. */
+    approveSignIn: (requestId: string, approval: { device_id: string; signature: string }) =>
+      call<{ status: 'approved' }>('POST', `/api/signin/requests/${e(requestId)}/approve`, approval),
+    /** B68.59 — Cancel: the browser goes back to the site told no. */
+    refuseSignIn: (requestId: string) => call<{ status: 'refused' }>('POST', `/api/signin/requests/${e(requestId)}/refuse`, {}),
     /** Keeps MLS key packages for this phone's device; answers how many unclaimed ones Lens holds. */
     uploadChatKeyPackages: (deviceId: string, keyPackages: string[]) =>
       call<{ held: number }>('POST', `/api/chat/devices/${e(deviceId)}/key-packages`, { key_packages: keyPackages }),

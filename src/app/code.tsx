@@ -1,4 +1,4 @@
-import { BffError, refusalText, type ChatPerson, type ChatProfile } from '@talyvor/bff-client'
+import { BffError, refusalText, type ChatPerson, type ChatProfile, type ChatWebPairing, type SignInAsk } from '@talyvor/bff-client'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { File, Paths } from 'expo-file-system'
 import { Asset, requestPermissionsAsync } from 'expo-media-library'
@@ -11,6 +11,7 @@ import { encode } from 'uqr'
 
 import { chatsOn, checkKeptCode, keepCode, mismatchText, myCode, readPersonCode, scanPersonCode, type PersonCode, type Scanned } from '@/chat-code'
 import { Icon } from '@/components/icon'
+import { LinkSheet, SignInSheet } from '@/components/link-sheets'
 import { MoneyLabel } from '@/components/money-label'
 import { BottomSheet } from '@/components/pay-sheet'
 import { initials } from '@/components/person-thread'
@@ -18,6 +19,7 @@ import { Press } from '@/components/press'
 import { HOME_MONEY } from '@/components/home'
 import { Body, Button, Field, Headline, Note, Screen } from '@/components/ui'
 import { fromBase64url } from '@/keys'
+import { openLink, openSignIn, readLinkCode, readSignInCode, type LinkCode } from '@/link-and-sign-in'
 import { useSession } from '@/session'
 import { fonts, useTheme } from '@/theme'
 
@@ -306,6 +308,9 @@ function Scan({ on }: { on: boolean }) {
   const [permission, askPermission] = useCameraPermissions()
   const asked = useRef(false)
   const [found, setFound] = useState<{ scanned: Scanned & { person: ChatPerson }; code: PersonCode; contact: boolean } | null>(null)
+  // B68.59 — a computer's code or a site's sign-in code opens its sheet (screen 9); the scan only reads.
+  const [link, setLink] = useState<{ code: LinkCode; pairing: ChatWebPairing } | null>(null)
+  const [signInAsk, setSignInAsk] = useState<SignInAsk | null>(null)
   const [said, setSaid] = useState('')
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
@@ -320,10 +325,24 @@ function Scan({ on }: { on: boolean }) {
   }, [on, permission, askPermission])
 
   const onScanned = async (text: string) => {
-    if (reading.current || found || text === last.current) return
+    if (reading.current || found || link || signInAsk || text === last.current) return
     last.current = text
     setSaid('')
     setProblem('')
+    const linkCode = readLinkCode(text)
+    const signInId = readSignInCode(text)
+    if (linkCode || signInId) {
+      reading.current = true
+      try {
+        if (linkCode) setLink({ code: linkCode, pairing: await openLink(client, linkCode) })
+        else setSignInAsk(await openSignIn(client, signInId!))
+      } catch (err) {
+        setProblem(problemOf(err))
+      } finally {
+        reading.current = false
+      }
+      return
+    }
     const code = readPersonCode(text)
     if (!code) {
       setProblem('That isn’t a person’s Talyvor code. Nothing changed.')
@@ -346,6 +365,8 @@ function Scan({ on }: { on: boolean }) {
 
   const close = () => {
     setFound(null)
+    setLink(null)
+    setSignInAsk(null)
     last.current = ''
   }
 
@@ -389,6 +410,27 @@ function Scan({ on }: { on: boolean }) {
         <Note icon="x" tone="warn" testID="scan-problem">
           {problem}
         </Note>
+      ) : null}
+      {link ? (
+        <LinkSheet
+          code={link.code}
+          pairing={link.pairing}
+          onClose={close}
+          onLinked={(device) => {
+            close()
+            setSaid(`Linked. ${device || 'That computer'} can read and send your chats now.`)
+          }}
+        />
+      ) : null}
+      {signInAsk ? (
+        <SignInSheet
+          ask={signInAsk}
+          onClose={close}
+          onDone={(words) => {
+            close()
+            setSaid(words)
+          }}
+        />
       ) : null}
       <BottomSheet visible={!!found} onClose={close} edge={false} testID="scan-found">
         {found && person ? (

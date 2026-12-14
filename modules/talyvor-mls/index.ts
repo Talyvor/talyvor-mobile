@@ -78,6 +78,10 @@ export const Op = {
   forgetGroup: 28,
   /** [group id] → [commit]: B68.86, the asks to leave this phone read, committed (pending as addMembers) */
   commitLeaves: 29,
+  /** [pairing id, the computer's signature key] → [signature]: B68.59, this device links a computer (Lens B68.55) */
+  linkWeb: 30,
+  /** [request id, site id, redirect address] → [signature]: B68.59, this device signs its person in to a site (Lens B68.58) */
+  signIn: 31,
 } as const
 
 /** null where the app runs without it: the web and Expo Go. */

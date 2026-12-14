@@ -66,7 +66,7 @@ function SheetHead({ p, bold, line }: { p: ServiceProvider; bold: string; line: 
 }
 
 /** A section's title in a sheet (.sec-h h3). */
-function SubHead({ children }: { children: string }) {
+export function SubHead({ children }: { children: string }) {
   const { c } = useTheme()
   return (
     <Text accessibilityRole="header" style={{ marginTop: 6, fontFamily: fonts.display, fontSize: 19, letterSpacing: -0.38, color: c.ink }}>
