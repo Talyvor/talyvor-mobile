@@ -28,6 +28,7 @@ import {
   STRIP_LINE,
   withoutMetadata,
 } from '../plan-services'
+import { bookedInPart } from '../plan-booking'
 import { chatDeviceOn, chatsOnThisPhone, openPersonChat, sendPlan } from '../person-chat'
 import { useSession } from '../session'
 import { fonts, SurfaceContext, useTheme } from '../theme'
@@ -43,7 +44,8 @@ import { Body, Button, Card, Chip, Toggle } from './ui'
 // agent found and the plan it made are solid cards drawn from Lens's records (B69.3), never from the agent's words, which
 // stay glass bubbles. Every price is the full price with taxes and fees in, with its cancelling terms and its service.
 // The + adds a photo (the phone's picker, its EXIF and GPS taken out before it leaves), a PDF or a link (Lens B69.5).
-// Nothing here moves money, so nothing here is tangerine.
+// Nothing here moves money, so nothing here is tangerine. B69.34: a booked option says Booked, and the plan card says
+// Booked, Booked in part, "yours to book" and "Booked · no deposit" (suite B69.32).
 
 /** What a press that changed nothing says. */
 export const failed = (e: unknown) => (e instanceof BffError && e.status === 401 ? 'Nothing changed. Sign in again, then try once more.' : 'Nothing changed. You can try again.')
@@ -103,6 +105,17 @@ export function InThePlan({ outlined }: { outlined?: boolean } = {}) {
     <View testID="in-the-plan" style={{ height: outlined ? 52 : 44, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: outlined ? c.card : c.primary, boxShadow: outlined ? `inset 0 0 0 1px ${c.hairline === 'transparent' ? c.line : c.hairline}` : undefined }}>
       <Icon name="approvals" size={outlined ? 18 : 16} color={ink} />
       <Text style={{ fontFamily: fonts.uiBold, fontSize: outlined ? 16 : 14.5, color: ink }}>In the plan</Text>
+    </View>
+  )
+}
+
+/** B69.34 — "Booked" with its tick on an option its service booked: it no longer changes, so it is never a button. */
+function BookedMark() {
+  const { c } = useTheme()
+  return (
+    <View testID="option-booked" style={{ height: 44, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.primary }}>
+      <Icon name="check" size={16} color={c.onPrimary} />
+      <Text style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.onPrimary }}>Booked</Text>
     </View>
   )
 }
@@ -178,7 +191,7 @@ function OptionCardBody({ o, onChoose, busy }: { o: ThreadPlanOption; onChoose: 
         </Text>
       </View>
       <View style={{ paddingTop: 8 }}>
-        <ButtonsOnCard>{chosen ? <InThePlan /> : <Button variant="secondary" label="Choose" accessibilityLabel={`Choose ${it.title}`} disabled={busy} hint="Choosing…" onPress={onChoose} />}</ButtonsOnCard>
+        <ButtonsOnCard>{it.state === 'booked' ? <BookedMark /> : chosen ? <InThePlan /> : <Button variant="secondary" label="Choose" accessibilityLabel={`Choose ${it.title}`} disabled={busy} hint="Choosing…" onPress={onChoose} />}</ButtonsOnCard>
       </View>
     </View>
   )
@@ -238,8 +251,10 @@ function PlanCardBody({ plan, onShare }: { plan: Plan; onShare?: (plan: Plan) =>
   const { c } = useTheme()
   const days = chosenByDay(plan)
   const chosen = days.flatMap((d) => d.items)
-  const holds = holdsUntil(chosen)
+  // B69.34 — a booked item stays on the card, saying so; with part of the plan booked, the rest is the owner's to book.
+  const holds = holdsUntil(chosen.filter((i) => i.state === 'chosen'))
   const booked = plan.status === 'booked'
+  const inPart = bookedInPart(plan)
   const sub = planSub(plan)
   return (
     <View testID="plan-card" style={{ alignSelf: 'flex-start', width: 340, maxWidth: '100%', borderRadius: 22, padding: 16, gap: 12, backgroundColor: c.page, boxShadow: '0 1px 2px rgba(17,18,22,0.06), 0 10px 28px rgba(17,18,22,0.07)' }}>
@@ -249,6 +264,10 @@ function PlanCardBody({ plan, onShare }: { plan: Plan; onShare?: (plan: Plan) =>
         {booked ? (
           <Chip tone="good" dot>
             Booked
+          </Chip>
+        ) : inPart ? (
+          <Chip tone="good" dot>
+            Booked in part
           </Chip>
         ) : plan.status === 'cancelled' ? (
           <Chip>Cancelled</Chip>
@@ -277,9 +296,11 @@ function PlanCardBody({ plan, onShare }: { plan: Plan; onShare?: (plan: Plan) =>
                   <Text numberOfLines={2} style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.ink }}>
                     {it.title}
                   </Text>
-                  <Text numberOfLines={2} style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>{`${it.source} · ${cancelLine(it)}`}</Text>
+                  <Text numberOfLines={2} style={{ fontFamily: fonts.ui, fontSize: 12.5, color: c.ink2 }}>{`${it.source} · ${it.state === 'booked' ? 'Booked' : inPart ? 'yours to book' : cancelLine(it)}`}</Text>
                 </View>
-                <Text style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.ink, fontVariant: ['tabular-nums'] }}>{priceText(it.price)}</Text>
+                <Text testID="plan-item-price" style={{ fontFamily: fonts.uiBold, fontSize: 14.5, color: c.ink, fontVariant: ['tabular-nums'] }}>
+                  {it.state === 'booked' && !(it.price && it.price.amount_minor > 0) ? 'Booked · no deposit' : priceText(it.price)}
+                </Text>
               </Press>
             ))}
           </View>

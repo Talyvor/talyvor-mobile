@@ -1,0 +1,2917 @@
+[
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-34",
+  "name": "request",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "plan",
+      "at": "2026-10-22T09:30:00Z",
+      "about": "pl_paris",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T09:05:00Z",
+       "updated_at": "2026-10-22T09:30:00Z",
+       "days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-12-09T23:00:00Z",
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Paris",
+         "price": null,
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T09:41:00Z",
+      "message": {
+       "id": "71",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "The plan is above my $250.00 limit, so it needs your yes. I book all of it or none of it.",
+       "created_at": "2026-10-22T09:41:00Z"
+      }
+     },
+     {
+      "kind": "request",
+      "at": "2026-10-22T09:41:00Z",
+      "request": {
+       "approval_id": "apr_plan",
+       "amount": {
+        "minor": 56840,
+        "currency": "USD"
+       },
+       "payee": {
+        "kind": "merchant",
+        "id": "plan:pl_paris",
+        "name": "Sandbox test service"
+       },
+       "rule": "approval_above",
+       "asks_above": {
+        "minor": 25000,
+        "currency": "USD"
+       },
+       "left_this_month_after": {
+        "minor": 23160,
+        "currency": "USD"
+       },
+       "expires_at": "2026-10-23T09:41:00Z"
+      }
+     }
+    ]
+   },
+   "/api/agents/approvals": {
+    "approvals": [
+     {
+      "id": "apr_plan",
+      "agent_id": "agt_research",
+      "amount_ulxc": 0,
+      "model": "",
+      "status": "pending",
+      "created_at": "2026-10-22T09:41:00Z",
+      "expires_at": "2026-10-23T09:41:00Z",
+      "payee": {
+       "kind": "merchant",
+       "id": "plan:pl_paris",
+       "name": "Sandbox test service"
+      },
+      "memo": "USD 568.40 to book Paris for two · 4 bookings",
+      "paid_from": {
+       "kind": "account",
+       "account_id": "acc_r_usd",
+       "name": "Research’s dollar account",
+       "currency": "USD",
+       "amount_minor": 56840,
+       "balance_minor": 60000
+      },
+      "plan": {
+       "plan_id": "pl_paris",
+       "title": "Paris for two",
+       "items": [
+        {
+         "item_id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "amount_minor": 0
+        }
+       ],
+       "currency": "USD",
+       "total_minor": 56840,
+       "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris, 07:40",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-12-09T23:00:00Z",
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_quartet",
+        "service": "sandbox",
+        "ref": "test_it_quartet",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet, 20:00",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Paris",
+        "price": null,
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 12 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-12-*), which this tool cannot drive; the approved drawings are on the PR",
+  "scroll": "Research wants to book this plan"
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-34",
+  "name": "request",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "plan",
+      "at": "2026-10-22T09:30:00Z",
+      "about": "pl_paris",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T09:05:00Z",
+       "updated_at": "2026-10-22T09:30:00Z",
+       "days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-12-09T23:00:00Z",
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Paris",
+         "price": null,
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T09:41:00Z",
+      "message": {
+       "id": "71",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "The plan is above my $250.00 limit, so it needs your yes. I book all of it or none of it.",
+       "created_at": "2026-10-22T09:41:00Z"
+      }
+     },
+     {
+      "kind": "request",
+      "at": "2026-10-22T09:41:00Z",
+      "request": {
+       "approval_id": "apr_plan",
+       "amount": {
+        "minor": 56840,
+        "currency": "USD"
+       },
+       "payee": {
+        "kind": "merchant",
+        "id": "plan:pl_paris",
+        "name": "Sandbox test service"
+       },
+       "rule": "approval_above",
+       "asks_above": {
+        "minor": 25000,
+        "currency": "USD"
+       },
+       "left_this_month_after": {
+        "minor": 23160,
+        "currency": "USD"
+       },
+       "expires_at": "2026-10-23T09:41:00Z"
+      }
+     }
+    ]
+   },
+   "/api/agents/approvals": {
+    "approvals": [
+     {
+      "id": "apr_plan",
+      "agent_id": "agt_research",
+      "amount_ulxc": 0,
+      "model": "",
+      "status": "pending",
+      "created_at": "2026-10-22T09:41:00Z",
+      "expires_at": "2026-10-23T09:41:00Z",
+      "payee": {
+       "kind": "merchant",
+       "id": "plan:pl_paris",
+       "name": "Sandbox test service"
+      },
+      "memo": "USD 568.40 to book Paris for two · 4 bookings",
+      "paid_from": {
+       "kind": "account",
+       "account_id": "acc_r_usd",
+       "name": "Research’s dollar account",
+       "currency": "USD",
+       "amount_minor": 56840,
+       "balance_minor": 60000
+      },
+      "plan": {
+       "plan_id": "pl_paris",
+       "title": "Paris for two",
+       "items": [
+        {
+         "item_id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "amount_minor": 0
+        }
+       ],
+       "currency": "USD",
+       "total_minor": 56840,
+       "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris, 07:40",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-12-09T23:00:00Z",
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_quartet",
+        "service": "sandbox",
+        "ref": "test_it_quartet",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet, 20:00",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Paris",
+        "price": null,
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 12 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-12-*), which this tool cannot drive; the approved drawings are on the PR",
+  "scroll": "Research wants to book this plan",
+  "dark": true
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-34",
+  "name": "voided",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "plan",
+      "at": "2026-10-22T09:30:00Z",
+      "about": "pl_paris",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T09:05:00Z",
+       "updated_at": "2026-10-22T09:30:00Z",
+       "days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 19900,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-12-09T23:00:00Z",
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Paris",
+         "price": null,
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     },
+     {
+      "kind": "request",
+      "at": "2026-10-22T09:41:00Z",
+      "request": {
+       "approval_id": "apr_plan",
+       "amount": {
+        "minor": 56840,
+        "currency": "USD"
+       },
+       "payee": {
+        "kind": "merchant",
+        "id": "plan:pl_paris",
+        "name": "Sandbox test service"
+       },
+       "rule": "approval_above",
+       "asks_above": {
+        "minor": 25000,
+        "currency": "USD"
+       },
+       "left_this_month_after": {
+        "minor": 23160,
+        "currency": "USD"
+       },
+       "expires_at": "2026-10-23T09:41:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T09:44:00Z",
+      "message": {
+       "id": "72",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "The flight went up to $199.00, so I asked again.",
+       "created_at": "2026-10-22T09:44:00Z"
+      }
+     },
+     {
+      "kind": "request",
+      "at": "2026-10-22T09:44:00Z",
+      "request": {
+       "approval_id": "apr_new",
+       "amount": {
+        "minor": 58100,
+        "currency": "USD"
+       },
+       "payee": {
+        "kind": "merchant",
+        "id": "plan:pl_paris",
+        "name": "Sandbox test service"
+       },
+       "rule": "approval_above",
+       "asks_above": {
+        "minor": 25000,
+        "currency": "USD"
+       },
+       "left_this_month_after": {
+        "minor": 23160,
+        "currency": "USD"
+       },
+       "expires_at": "2026-10-23T09:41:00Z"
+      }
+     }
+    ]
+   },
+   "/api/agents/approvals": {
+    "approvals": [
+     {
+      "id": "apr_new",
+      "agent_id": "agt_research",
+      "amount_ulxc": 0,
+      "model": "",
+      "status": "pending",
+      "created_at": "2026-10-22T09:41:00Z",
+      "expires_at": "2026-10-23T09:41:00Z",
+      "payee": {
+       "kind": "merchant",
+       "id": "plan:pl_paris",
+       "name": "Sandbox test service"
+      },
+      "memo": "USD 581.00 to book Paris for two · 4 bookings",
+      "paid_from": {
+       "kind": "account",
+       "account_id": "acc_r_usd",
+       "name": "Research’s dollar account",
+       "currency": "USD",
+       "amount_minor": 58100,
+       "balance_minor": 60000
+      },
+      "plan": {
+       "plan_id": "pl_paris",
+       "title": "Paris for two",
+       "items": [
+        {
+         "item_id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "amount_minor": 19900,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "amount_minor": 0
+        }
+       ],
+       "currency": "USD",
+       "total_minor": 58100,
+       "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     },
+     {
+      "id": "apr_plan",
+      "agent_id": "agt_research",
+      "amount_ulxc": 0,
+      "model": "",
+      "status": "pending",
+      "created_at": "2026-10-22T09:41:00Z",
+      "expires_at": "2026-10-23T09:41:00Z",
+      "payee": {
+       "kind": "merchant",
+       "id": "plan:pl_paris",
+       "name": "Sandbox test service"
+      },
+      "memo": "USD 568.40 to book Paris for two · 4 bookings",
+      "paid_from": {
+       "kind": "account",
+       "account_id": "acc_r_usd",
+       "name": "Research’s dollar account",
+       "currency": "USD",
+       "amount_minor": 56840,
+       "balance_minor": 60000
+      },
+      "plan": {
+       "plan_id": "pl_paris",
+       "title": "Paris for two",
+       "items": [
+        {
+         "item_id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "amount_minor": 0
+        }
+       ],
+       "currency": "USD",
+       "total_minor": 56840,
+       "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris, 07:40",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 19900,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-12-09T23:00:00Z",
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_quartet",
+        "service": "sandbox",
+        "ref": "test_it_quartet",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet, 20:00",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Paris",
+        "price": null,
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 12 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-12-*), which this tool cannot drive; the approved drawings are on the PR",
+  "scroll": "The plan changed after Research asked, so this request no longer stands and nothing was booked. Research asks again with the new plan."
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-34",
+  "name": "voided",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "plan",
+      "at": "2026-10-22T09:30:00Z",
+      "about": "pl_paris",
+      "plan": {
+       "id": "pl_paris",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T09:05:00Z",
+       "updated_at": "2026-10-22T09:30:00Z",
+       "days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 19900,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-12-09T23:00:00Z",
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Trips",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Paris",
+         "price": null,
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     },
+     {
+      "kind": "request",
+      "at": "2026-10-22T09:41:00Z",
+      "request": {
+       "approval_id": "apr_plan",
+       "amount": {
+        "minor": 56840,
+        "currency": "USD"
+       },
+       "payee": {
+        "kind": "merchant",
+        "id": "plan:pl_paris",
+        "name": "Sandbox test service"
+       },
+       "rule": "approval_above",
+       "asks_above": {
+        "minor": 25000,
+        "currency": "USD"
+       },
+       "left_this_month_after": {
+        "minor": 23160,
+        "currency": "USD"
+       },
+       "expires_at": "2026-10-23T09:41:00Z"
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T09:44:00Z",
+      "message": {
+       "id": "72",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "The flight went up to $199.00, so I asked again.",
+       "created_at": "2026-10-22T09:44:00Z"
+      }
+     },
+     {
+      "kind": "request",
+      "at": "2026-10-22T09:44:00Z",
+      "request": {
+       "approval_id": "apr_new",
+       "amount": {
+        "minor": 58100,
+        "currency": "USD"
+       },
+       "payee": {
+        "kind": "merchant",
+        "id": "plan:pl_paris",
+        "name": "Sandbox test service"
+       },
+       "rule": "approval_above",
+       "asks_above": {
+        "minor": 25000,
+        "currency": "USD"
+       },
+       "left_this_month_after": {
+        "minor": 23160,
+        "currency": "USD"
+       },
+       "expires_at": "2026-10-23T09:41:00Z"
+      }
+     }
+    ]
+   },
+   "/api/agents/approvals": {
+    "approvals": [
+     {
+      "id": "apr_new",
+      "agent_id": "agt_research",
+      "amount_ulxc": 0,
+      "model": "",
+      "status": "pending",
+      "created_at": "2026-10-22T09:41:00Z",
+      "expires_at": "2026-10-23T09:41:00Z",
+      "payee": {
+       "kind": "merchant",
+       "id": "plan:pl_paris",
+       "name": "Sandbox test service"
+      },
+      "memo": "USD 581.00 to book Paris for two · 4 bookings",
+      "paid_from": {
+       "kind": "account",
+       "account_id": "acc_r_usd",
+       "name": "Research’s dollar account",
+       "currency": "USD",
+       "amount_minor": 58100,
+       "balance_minor": 60000
+      },
+      "plan": {
+       "plan_id": "pl_paris",
+       "title": "Paris for two",
+       "items": [
+        {
+         "item_id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "amount_minor": 19900,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "amount_minor": 0
+        }
+       ],
+       "currency": "USD",
+       "total_minor": 58100,
+       "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     },
+     {
+      "id": "apr_plan",
+      "agent_id": "agt_research",
+      "amount_ulxc": 0,
+      "model": "",
+      "status": "pending",
+      "created_at": "2026-10-22T09:41:00Z",
+      "expires_at": "2026-10-23T09:41:00Z",
+      "payee": {
+       "kind": "merchant",
+       "id": "plan:pl_paris",
+       "name": "Sandbox test service"
+      },
+      "memo": "USD 568.40 to book Paris for two · 4 bookings",
+      "paid_from": {
+       "kind": "account",
+       "account_id": "acc_r_usd",
+       "name": "Research’s dollar account",
+       "currency": "USD",
+       "amount_minor": 56840,
+       "balance_minor": 60000
+      },
+      "plan": {
+       "plan_id": "pl_paris",
+       "title": "Paris for two",
+       "items": [
+        {
+         "item_id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        {
+         "item_id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "amount_minor": 0
+        }
+       ],
+       "currency": "USD",
+       "total_minor": 56840,
+       "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     }
+    ]
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_paris",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris, 07:40",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 19900,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-12-09T23:00:00Z",
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Trips",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_quartet",
+        "service": "sandbox",
+        "ref": "test_it_quartet",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet, 20:00",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Paris",
+        "price": null,
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 12 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-12-*), which this tool cannot drive; the approved drawings are on the PR",
+  "scroll": "The plan changed after Research asked, so this request no longer stands and nothing was booked. Research asks again with the new plan.",
+  "dark": true
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-34",
+  "name": "parts",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "plan",
+      "at": "2026-10-22T09:30:00Z",
+      "about": "pl_trip",
+      "plan": {
+       "id": "pl_trip",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T09:05:00Z",
+       "updated_at": "2026-10-22T09:30:00Z",
+       "days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Skyline Air",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-12-09T23:00:00Z",
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Stays",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Paris",
+         "price": null,
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T09:41:00Z",
+      "message": {
+       "id": "73",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "I can’t book flights and a stay together yet. Here is what I can book now.",
+       "created_at": "2026-10-22T09:41:00Z"
+      }
+     }
+    ]
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_trip",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris, 07:40",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Skyline Air",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-12-09T23:00:00Z",
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Stays",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_quartet",
+        "service": "sandbox",
+        "ref": "test_it_quartet",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet, 20:00",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Paris",
+        "price": null,
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 12 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-12-*), which this tool cannot drive; the approved drawings are on the PR",
+  "scroll": "TRIP PROTECTION"
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-34",
+  "name": "parts",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "plan",
+      "at": "2026-10-22T09:30:00Z",
+      "about": "pl_trip",
+      "plan": {
+       "id": "pl_trip",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T09:05:00Z",
+       "updated_at": "2026-10-22T09:30:00Z",
+       "days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Skyline Air",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-12-09T23:00:00Z",
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Stays",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Paris",
+         "price": null,
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T09:41:00Z",
+      "message": {
+       "id": "73",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "I can’t book flights and a stay together yet. Here is what I can book now.",
+       "created_at": "2026-10-22T09:41:00Z"
+      }
+     }
+    ]
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_trip",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris, 07:40",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Skyline Air",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-12-09T23:00:00Z",
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Stays",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_quartet",
+        "service": "sandbox",
+        "ref": "test_it_quartet",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet, 20:00",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Paris",
+        "price": null,
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 12 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-12-*), which this tool cannot drive; the approved drawings are on the PR",
+  "scroll": "TRIP PROTECTION",
+  "dark": true
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-34",
+  "name": "parts-chosen",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "plan",
+      "at": "2026-10-22T09:30:00Z",
+      "about": "pl_trip",
+      "plan": {
+       "id": "pl_trip",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T09:05:00Z",
+       "updated_at": "2026-10-22T09:30:00Z",
+       "days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Skyline Air",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-12-09T23:00:00Z",
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Stays",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Paris",
+         "price": null,
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T09:41:00Z",
+      "message": {
+       "id": "73",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "I can’t book flights and a stay together yet. Here is what I can book now.",
+       "created_at": "2026-10-22T09:41:00Z"
+      }
+     }
+    ]
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_trip",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris, 07:40",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Skyline Air",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-12-09T23:00:00Z",
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Stays",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_quartet",
+        "service": "sandbox",
+        "ref": "test_it_quartet",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet, 20:00",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Paris",
+        "price": null,
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 12 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-12-*), which this tool cannot drive; the approved drawings are on the PR",
+  "scroll": "TRIP PROTECTION",
+  "press": [
+   "Choose the stay"
+  ]
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-34",
+  "name": "parts-chosen",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "plan",
+      "at": "2026-10-22T09:30:00Z",
+      "about": "pl_trip",
+      "plan": {
+       "id": "pl_trip",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T09:05:00Z",
+       "updated_at": "2026-10-22T09:30:00Z",
+       "days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Skyline Air",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-12-09T23:00:00Z",
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Stays",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Paris",
+         "price": null,
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Lune Tables",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     },
+     {
+      "kind": "message",
+      "at": "2026-10-22T09:41:00Z",
+      "message": {
+       "id": "73",
+       "author": "agent",
+       "author_id": "agt_research",
+       "body": "I can’t book flights and a stay together yet. Here is what I can book now.",
+       "created_at": "2026-10-22T09:41:00Z"
+      }
+     }
+    ]
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_trip",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris, 07:40",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Skyline Air",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-12-09T23:00:00Z",
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Stays",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_quartet",
+        "service": "sandbox",
+        "ref": "test_it_quartet",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet, 20:00",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Paris",
+        "price": null,
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Lune Tables",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 12 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-12-*), which this tool cannot drive; the approved drawings are on the PR",
+  "scroll": "TRIP PROTECTION",
+  "press": [
+   "Choose the stay"
+  ],
+  "dark": true
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-34",
+  "name": "booked-in-part",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "plan",
+      "at": "2026-10-22T09:30:00Z",
+      "about": "pl_trip",
+      "plan": {
+       "id": "pl_trip",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T09:05:00Z",
+       "updated_at": "2026-10-22T09:30:00Z",
+       "days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Skyline Air",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-12-09T23:00:00Z",
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Stays",
+         "test": true,
+         "state": "booked",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Paris",
+         "price": null,
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Lune Tables",
+         "test": true,
+         "state": "booked",
+         "added_at": "2026-10-22T09:05:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_trip",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris, 07:40",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Skyline Air",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-12-09T23:00:00Z",
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Stays",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_quartet",
+        "service": "sandbox",
+        "ref": "test_it_quartet",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet, 20:00",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Paris",
+        "price": null,
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Lune Tables",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 12 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-12-*), which this tool cannot drive; the approved drawings are on the PR",
+  "scroll": "PLAN"
+ },
+ {
+  "route": "/chats/agt_research",
+  "screen": "b69-34",
+  "name": "booked-in-part",
+  "phoneKey": true,
+  "answers": {
+   "/api/agents/agt_research/thread": {
+    "agent_id": "agt_research",
+    "read_at": null,
+    "items": [
+     {
+      "kind": "plan",
+      "at": "2026-10-22T09:30:00Z",
+      "about": "pl_trip",
+      "plan": {
+       "id": "pl_trip",
+       "agent_id": "agt_research",
+       "title": "Paris for two",
+       "people": 2,
+       "status": "draft",
+       "created_at": "2026-10-22T09:05:00Z",
+       "updated_at": "2026-10-22T09:30:00Z",
+       "days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+       ],
+       "items": [
+        {
+         "id": "it_fly",
+         "service": "sandbox",
+         "ref": "test_it_fly",
+         "kind": "flights",
+         "day": "2026-12-11",
+         "title": "London to Paris, 07:40",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 18640,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Skyline Air",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_stay",
+         "service": "sandbox",
+         "ref": "test_it_stay",
+         "kind": "stays",
+         "day": "2026-12-11",
+         "title": "Maison Verre, 2 nights",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 29800,
+          "currency": "USD"
+         },
+         "cancellable_until": "2026-12-09T23:00:00Z",
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Harbour Stays",
+         "test": true,
+         "state": "booked",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_quartet",
+         "service": "sandbox",
+         "ref": "test_it_quartet",
+         "kind": "events",
+         "day": "2026-12-12",
+         "title": "Nova Quartet, 20:00",
+         "where": "Paris",
+         "price": {
+          "amount_minor": 8400,
+          "currency": "USD"
+         },
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Orbit Tickets",
+         "test": true,
+         "state": "chosen",
+         "added_at": "2026-10-22T09:05:00Z"
+        },
+        {
+         "id": "it_table",
+         "service": "sandbox",
+         "ref": "test_it_table",
+         "kind": "tables",
+         "day": "2026-12-13",
+         "title": "Table for two, Chez Lune, 13:00",
+         "where": "Paris",
+         "price": null,
+         "cancellable_until": null,
+         "holds_until": "2026-10-22T10:01:00Z",
+         "source": "Lune Tables",
+         "test": true,
+         "state": "booked",
+         "added_at": "2026-10-22T09:05:00Z"
+        }
+       ],
+       "totals": [
+        {
+         "currency": "USD",
+         "total_minor": 56840,
+         "each_person_minor": 28420,
+         "items": 4
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "/api/agents/approvals": {
+    "approvals": []
+   },
+   "/api/plans": {
+    "plans": [
+     {
+      "id": "pl_trip",
+      "agent_id": "agt_research",
+      "title": "Paris for two",
+      "people": 2,
+      "status": "draft",
+      "created_at": "2026-10-22T09:05:00Z",
+      "updated_at": "2026-10-22T09:30:00Z",
+      "days": [
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13"
+      ],
+      "items": [
+       {
+        "id": "it_fly",
+        "service": "sandbox",
+        "ref": "test_it_fly",
+        "kind": "flights",
+        "day": "2026-12-11",
+        "title": "London to Paris, 07:40",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 18640,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Skyline Air",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_stay",
+        "service": "sandbox",
+        "ref": "test_it_stay",
+        "kind": "stays",
+        "day": "2026-12-11",
+        "title": "Maison Verre, 2 nights",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 29800,
+         "currency": "USD"
+        },
+        "cancellable_until": "2026-12-09T23:00:00Z",
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Harbour Stays",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_quartet",
+        "service": "sandbox",
+        "ref": "test_it_quartet",
+        "kind": "events",
+        "day": "2026-12-12",
+        "title": "Nova Quartet, 20:00",
+        "where": "Paris",
+        "price": {
+         "amount_minor": 8400,
+         "currency": "USD"
+        },
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Orbit Tickets",
+        "test": true,
+        "state": "chosen",
+        "added_at": "2026-10-22T09:05:00Z"
+       },
+       {
+        "id": "it_table",
+        "service": "sandbox",
+        "ref": "test_it_table",
+        "kind": "tables",
+        "day": "2026-12-13",
+        "title": "Table for two, Chez Lune, 13:00",
+        "where": "Paris",
+        "price": null,
+        "cancellable_until": null,
+        "holds_until": "2026-10-22T10:01:00Z",
+        "source": "Lune Tables",
+        "test": true,
+        "state": "booked",
+        "added_at": "2026-10-22T09:05:00Z"
+       }
+      ],
+      "totals": [
+       {
+        "currency": "USD",
+        "total_minor": 56840,
+        "each_person_minor": 28420,
+        "items": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "words": "report",
+  "why": "screen 12 is drawn in the talyvor-chat prototype (~/talyvor-queue/design/talyvor-chat/shots/talyvor-chat-screen-12-*), which this tool cannot drive; the approved drawings are on the PR",
+  "scroll": "PLAN",
+  "dark": true
+ }
+]

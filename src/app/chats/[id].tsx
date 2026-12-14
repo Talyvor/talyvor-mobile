@@ -40,8 +40,10 @@ export default function AgentChatScreen() {
       (r) => new Map((r.approvals ?? []).filter((a) => a.status === 'pending' && a.agent_id === id).map((a) => [a.id, a])),
       () => new Map<string, AgentApproval>(),
     )
-    const [summary, rules, thread, approvals] = await Promise.all([client.summary(id).catch(gone), client.rules(id).catch(gone), client.agentThread(id).catch(gone), waiting])
-    return summary && rules && thread ? { summary, rules, items: thread.items ?? [], approvals } : 'gone'
+    // B69.34 — the plans as Lens has them now, which a request to book one is judged against; unread, its card holds.
+    const plans = client.plans().catch(() => undefined)
+    const [summary, rules, thread, approvals, planList] = await Promise.all([client.summary(id).catch(gone), client.rules(id).catch(gone), client.agentThread(id).catch(gone), waiting, plans])
+    return summary && rules && thread ? { summary, rules, items: thread.items ?? [], approvals, plans: planList } : 'gone'
   }, [client, id])
   const { data, error, loading, reload } = useLoad(load)
 
@@ -202,7 +204,7 @@ export default function AgentChatScreen() {
       }>
       <LoadState loading={loading && !data} error={error} />
       {data === 'gone' ? <Body muted>This agent is not in your workspace.</Body> : null}
-      {agent ? <Thread agent={agent} items={all} peg={peg} approvals={loaded?.approvals} decided={decided} onDecided={onDecided} onChanged={reload} onShare={setSharing} onAnswered={answered} /> : null}
+      {agent ? <Thread agent={agent} items={all} peg={peg} approvals={loaded?.approvals} decided={decided} onDecided={onDecided} onChanged={reload} onShare={setSharing} onAnswered={answered} plans={loaded?.plans} onAsk={setText} /> : null}
       {said ? <Body style={{ color: c.danger }}>{said}</Body> : null}
       {agent ? <AddSheet open={adding} onClose={() => setAdding(false)} agentId={agent.id} agentName={agent.name} room={ADDED_MAX - added.length} onAdded={(a) => setAdded((now) => [...now, a])} /> : null}
       <PlanShareSheet plan={sharing} onClose={() => setSharing(null)} />

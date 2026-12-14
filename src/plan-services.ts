@@ -123,10 +123,10 @@ export function planSub(plan: Plan): string {
   return [planDates(plan.days ?? []), who].filter(Boolean).join(' · ')
 }
 
-/** The chosen items of a plan, by day: days in order, an item with no day last. */
+/** The chosen items of a plan, by day: days in order, an item with no day last. A booked item stays, saying so (B69.34). */
 export function chosenByDay(plan: Plan): { day: string; items: PlanItem[] }[] {
   const by = new Map<string, PlanItem[]>()
-  for (const it of (plan.items ?? []).filter((i) => i.state === 'chosen')) by.set(it.day ?? '', [...(by.get(it.day ?? '') ?? []), it])
+  for (const it of (plan.items ?? []).filter((i) => i.state === 'chosen' || i.state === 'booked')) by.set(it.day ?? '', [...(by.get(it.day ?? '') ?? []), it])
   return [...by.keys()].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b))).map((day) => ({ day, items: by.get(day) ?? [] }))
 }
 
@@ -149,7 +149,8 @@ export const planLink = (token: string) => `${config.bffUrl}/plan/${encodeURICom
 export const itemsLine = (n: number) => `${n} item${n === 1 ? '' : 's'}`
 
 /** A chat list row says "Plan ready: [title]" for an agent whose newest news is a plan it made with something in it, not
- * booked or cancelled. A row with a request waiting keeps "Needs your yes" (as the web's withPlans, suite B69.27). */
+ * cancelled. A row with a request waiting keeps "Needs your yes" (as the web's withPlans, suite B69.27). B69.34: a booked
+ * plan says "Booked: [title]" with the ticket mark, and one booked part by part "Booked in part: [title]" (suite B69.32). */
 export function withPlans(rows: readonly ChatRow[], plans: readonly Plan[]): ChatRow[] {
   const newest = new Map<string, Plan>()
   for (const p of plans) {
@@ -158,8 +159,10 @@ export function withPlans(rows: readonly ChatRow[], plans: readonly Plan[]): Cha
   }
   return rows.map((r) => {
     const p = r.kind === 'agent' ? newest.get(r.id) : undefined
-    if (!p || r.line === 'request' || !(p.items ?? []).length || (p.status !== 'draft' && p.status !== 'shared')) return r
+    if (!p || r.line === 'request' || !(p.items ?? []).length || p.status === 'cancelled') return r
     if (r.at && new Date(p.updated_at) < new Date(r.at)) return r
+    if (p.status === 'booked') return { ...r, line: 'booked' as const, preview: `Booked: ${p.title}`, at: p.updated_at }
+    if ((p.items ?? []).some((i) => i.state === 'booked')) return { ...r, line: 'booked' as const, preview: `Booked in part: ${p.title}`, at: p.updated_at }
     return { ...r, line: 'plan' as const, preview: `Plan ready: ${p.title}`, at: p.updated_at }
   })
 }

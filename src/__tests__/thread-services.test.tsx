@@ -327,13 +327,13 @@ test('the share sheet: In Talyvor waits for a group (a person needs this phoneâ€
   await waitFor(() => expect(sheet.queryByRole('switch', { name: 'The link is on' })).toBeNull())
 })
 
-test('the chat list says "Plan ready: [title]" for a plan newer than the row; a request waiting, an empty or a booked plan change nothing', async () => {
+test('the chat list says "Plan ready: [title]" for a plan newer than the row; a request waiting, an empty or a cancelled plan change nothing (B69.34: a booked one says Booked)', async () => {
   const row = { kind: 'agent' as const, id: 'ag_1', name: 'Juno', line: 'message' as const, preview: 'Hello', at: '2026-12-13T09:00:00Z', waiting: 0, unread: 0 }
   const p = { ...plan(), updated_at: '2026-12-13T09:40:00Z' } as Parameters<typeof withPlans>[1][number]
   expect(withPlans([row], [p])[0]).toEqual(expect.objectContaining({ line: 'plan', preview: 'Plan ready: Paris for two', at: '2026-12-13T09:40:00Z' }))
   expect(withPlans([{ ...row, line: 'request', waiting: 1 }], [p])[0].preview).toBe('Hello')
   expect(withPlans([row], [{ ...p, items: [] }])[0].preview).toBe('Hello')
-  expect(withPlans([row], [{ ...p, status: 'booked' }])[0].preview).toBe('Hello')
+  expect(withPlans([row], [{ ...p, status: 'cancelled' }])[0].preview).toBe('Hello')
   expect(withPlans([{ ...row, at: '2026-12-13T10:00:00Z' }], [p])[0].preview).toBe('Hello')
 
   await renderRouter('./src/app', { initialUrl: '/' })
