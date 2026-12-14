@@ -6,7 +6,7 @@ import { useAccount } from '@/account'
 import { Money } from '@/components/money'
 import { MoneyLabel, useMoneyLabels } from '@/components/money-label'
 import { BottomSheet } from '@/components/pay-sheet'
-import { Back, Body, Button, Card, Chip, Eyebrow, Headline, Row, Screen, useLoad } from '@/components/ui'
+import { Back, Bar, Body, Button, Card, Chip, Eyebrow, Headline, Row, Screen, useLoad } from '@/components/ui'
 import { openHelpMail } from '@/help-words'
 import {
   PLAN_CAPABILITY,
@@ -71,6 +71,35 @@ function Fact({ label, value, first }: { label: string; value: string; first?: b
       <Body muted>{label}</Body>
       <Body style={{ flexShrink: 1, textAlign: 'right', fontFamily: fonts.uiMedium }}>{value}</Body>
     </View>
+  )
+}
+
+/** B57.281 — the plan's agent answers in Pocket, as Pocket Live draws a month's "X of Y" (an agent's This month, a
+ * budget): their own card, the label and this month's figure on one line, the bar filled to the share used, and what
+ * happens after under it. With no limit there is nothing to fill or run out of: the figure alone. */
+function AnswersCard({ used, included }: { used: number; included: number }) {
+  const { c } = useTheme()
+  const value = answersUsed(used, included)
+  return (
+    <Card testID="plan-answers">
+      <View style={{ gap: 10 }}>
+        <View
+          accessible
+          accessibilityLabel={`${W.answers}: ${value}`}
+          style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+          <Body style={{ fontFamily: fonts.uiMedium }}>{W.answers}</Body>
+          <Text style={{ flexShrink: 1, textAlign: 'right', fontFamily: fonts.ui, fontSize: 13.5, lineHeight: 19, color: c.ink3, fontVariant: ['tabular-nums'] }}>
+            {value}
+          </Text>
+        </View>
+        {included >= 0 ? (
+          <>
+            <Bar value={included === 0 ? 1 : used / included} label={`${W.answers}: used this month`} />
+            <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, lineHeight: 19, color: c.ink3 }}>{W.answersAfter}</Text>
+          </>
+        ) : null}
+      </View>
+    </Card>
   )
 }
 
@@ -281,9 +310,8 @@ export default function PlanScreen() {
               <Fact first label={W.agents} value={agentsUsed(served.agents_used, served.agents)} />
               <Fact label={W.people} value={peopleOf(served.seats)} />
               {fee ? <Fact label={W.exchange} value={fee} /> : null}
-              {answers ? <Fact label={W.answers} value={answersUsed(answers.used, answers.included)} /> : null}
             </Card>
-            {answers && answers.included >= 0 ? <Body muted>{W.answersAfter}</Body> : null}
+            {answers ? <AnswersCard used={answers.used} included={answers.included} /> : null}
             {served.on_contract ? <Body muted>{W.onContract}</Body> : null}
           </View>
 

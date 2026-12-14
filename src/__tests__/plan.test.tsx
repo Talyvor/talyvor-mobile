@@ -212,12 +212,27 @@ test('Plan says how many of the plan’s included agent answers are used this mo
   expect(within(screen.getByTestId('ladder-personal_fleet')).getByText('530 agent answers a month included')).toBeTruthy()
 })
 
+// B57.281 — in Pocket, as Pocket Live draws a month's "X of Y" (an agent's This month, a budget): its own card with the
+// label and the figure on one line, the bar under them filled to what is used, and the line about after in the card.
+test('Plan draws the agent answers in their own card with a bar filled to the share used', async () => {
+  mockBff({ ...PERSONAL, answers_included: 213, answers_used: 143 } as Plan)
+  await renderRouter('./src/app', { initialUrl: '/settings/plan' })
+  await screen.findByTestId('plan-ladder')
+  const card = within(screen.getByTestId('plan-answers'))
+  expect(card.getByText('Agent answers')).toBeTruthy()
+  expect(card.getByText('143 of 213 used this month')).toBeTruthy()
+  expect(card.getByLabelText('Agent answers: used this month').props.accessibilityValue).toEqual({ min: 0, max: 100, now: 67 })
+  expect(card.getByText('After that, each answer is paid from the agent’s balance.')).toBeTruthy()
+})
+
 test('a plan with no limit on agent answers says only how many are used, and a read without them says nothing of them', async () => {
   mockBff({ ...PERSONAL, answers_included: -1, answers_used: 1204 } as Plan)
   const { unmount } = await renderRouter('./src/app', { initialUrl: '/settings/plan' })
   await screen.findByTestId('plan-ladder')
   expect(screen.getByLabelText('Agent answers: 1,204 used this month')).toBeTruthy()
   expect(screen.queryByText(/After that/)).toBeNull()
+  // B57.281 — with no limit there is nothing to fill: the card has no bar.
+  expect(within(screen.getByTestId('plan-answers')).queryByLabelText('Agent answers: used this month')).toBeNull()
   unmount()
 
   mockBff(PERSONAL)
