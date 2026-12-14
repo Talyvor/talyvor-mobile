@@ -12,6 +12,8 @@ import { failed } from './thread-services'
 // B69.44), as the web's B69.45: a glass block, the agent's, up to 330 wide, each question its label and its answers as
 // pills. A tap answers that question once, through the app server, and the answer reaches the agent as its owner's message.
 // Afterwards the block stays as a record: the chosen answer an ink pill with a tick, the others outlined. No money moves.
+// B57.285 — in Pocket (prototype src/chat3.css .qs, .qrow, .qans): the tick is the reference's ringed tick at 16, and
+// labels and pills are 650, Pocket's semibold.
 
 /** The answers chosen so far: Lens's record, or the answer this phone just gave before the thread is read again. */
 export function chosenAnswers(asked: ThreadQuestions, kept: Record<string, number>): (number | null)[] {
@@ -66,7 +68,7 @@ export function QuestionsBlock({
         const pick = chosen[i]
         return (
           <View key={q.id} testID={pick === null ? 'thread-question' : 'thread-question-answered'} accessibilityLabel={q.label} style={{ gap: 5 }}>
-            <Text style={{ fontFamily: fonts.uiBold, fontSize: 12, color: c.ink2 }}>{q.label}</Text>
+            <Text style={{ fontFamily: fonts.uiMedium, fontSize: 12, color: c.ink2 }}>{q.label}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {q.answers.map((a, n) =>
                 pick === null ? (
@@ -81,16 +83,16 @@ export function QuestionsBlock({
                     onPress={() => void answer(q.id, n)}
                     radius={17}
                     style={{ ...pill, boxShadow: `inset 0 0 0 1px ${c.line}`, opacity: busy ? 0.5 : 1 }}>
-                    <Text style={{ fontFamily: fonts.uiBold, fontSize: 14, color: c.ink2 }}>{a}</Text>
+                    <Text style={{ fontFamily: fonts.uiMedium, fontSize: 14, color: c.ink2 }}>{a}</Text>
                   </Press>
                 ) : n === pick ? (
                   <View key={n} testID="question-chosen" accessibilityLabel={`${a}, your answer`} style={{ ...pill, backgroundColor: c.ink }}>
-                    <Icon name="check" size={14} color={c.page} />
-                    <Text style={{ fontFamily: fonts.uiBold, fontSize: 14, color: c.page }}>{a}</Text>
+                    <Icon name="approvals" size={16} color={c.page} />
+                    <Text style={{ fontFamily: fonts.uiMedium, fontSize: 14, color: c.page }}>{a}</Text>
                   </View>
                 ) : (
                   <View key={n} testID="question-not-chosen" style={{ ...pill, boxShadow: `inset 0 0 0 1px ${c.line}` }}>
-                    <Text style={{ fontFamily: fonts.uiBold, fontSize: 14, color: c.ink2 }}>{a}</Text>
+                    <Text style={{ fontFamily: fonts.uiMedium, fontSize: 14, color: c.ink2 }}>{a}</Text>
                   </View>
                 ),
               )}
